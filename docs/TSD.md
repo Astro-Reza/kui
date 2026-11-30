@@ -1,6 +1,6 @@
 # TSD: KUI Volunteer Tracker
 
-Status: draft v0.5, 2026-11-30. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks.
+Status: draft v0.6, 2026-11-30. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
 
 ## 1. Repository root
 
@@ -14,20 +14,40 @@ GEMINI.md -> AGENTS.md   symlink
   skills/                tool-neutral skills (added when the first one exists)
 .claude/rules   -> ../.agents/rules    symlink (Claude Code)
 .agent/rules    -> ../.agents/rules    symlink (Antigravity)
+.github/
+  workflows/ci.yml       the pipeline in section 8
+  rulesets/main.json     the ruleset on main, compared with the live one by ruleset-present
+  pull_request_template.md
 docs/                    PRD.md, SDD.md, TSD.md, DESIGN.md
 design/                  tokens.json, baselines/
 ownership.json           branch → owner → owned paths
 gates/corrections.json   every agent correction → the gate that now prevents it
-tools/                   eslint-plugin-local, checks, token generator
-src/core, src/web
+tools/
+  eslint-plugin-local/   custom ESLint rules
+  checks/                structure and policy checks (section 5)
+  gates/                 gate self-tests (section 12)
+  tokens/                token generator
+src/core                 workspace package @kui/core
+src/web                  workspace package @kui/web (the Next.js app)
+package.json             root scripts: gate, gate:*, and the dev tool dependencies
+pnpm-workspace.yaml      packages: src/core, src/web, tools
+.node-version            Node.js LTS major, read by CI and Vercel
+lefthook.yml             local hooks (section 6)
+eslint.config.mjs, stylelint.config.mjs, .dependency-cruiser.cjs, knip.json,
+commitlint.config.mjs, vitest.config.ts, playwright.config.ts, tsconfig.base.json
 ```
 
-## 2. TypeScript
+`package.json` sets `packageManager` to an exact pnpm version and `engines.node` to the LTS major; `.npmrc` sets `engine-strict=true` and `save-exact=true`. Every dependency is pinned to an exact version chosen at scaffold time.
 
-- `tsconfig.base.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noPropertyAccessFromIndexSignature`, `useUnknownInCatchVariables`, `verbatimModuleSyntax`, `isolatedModules`, `forceConsistentCasingInFileNames`.
-- `src/core/tsconfig.json`: composite project. `lib: ["ES2023"]` with no DOM. `types: []`, so Node and React types are absent. No `paths` to `web`.
-- `src/web/tsconfig.json`: references core. Path alias `@core/*` maps only to `src/core/*/index.ts`.
-- `tsc -b` is the type gate. `any` is banned by lint, and `@ts-ignore`, `@ts-expect-error` and `@ts-nocheck` are banned.
+## 2. TypeScript and packages
+
+- `src/core` and `src/web` are separate pnpm workspace packages. pnpm links only declared dependencies, so `@kui/core`, whose only dependency is `zod`, cannot resolve `react`, `next`, a database driver or `@kui/web` at all.
+- `@kui/core/package.json` has an `exports` map with one entry per module (`"./tasks": "./tasks/index.ts"`, …) and nothing else. A deep import such as `@kui/core/tasks/status` fails to resolve. Next.js compiles it through `transpilePackages`.
+- `tsconfig.base.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noPropertyAccessFromIndexSignature`, `useUnknownInCatchVariables`, `verbatimModuleSyntax`, `isolatedModules`, `forceConsistentCasingInFileNames`, `moduleResolution: "bundler"`.
+- `src/core/tsconfig.json`: composite project. `lib: ["ES2023"]` with no DOM. `types: []`, so Node and React types are absent.
+- `src/web/tsconfig.json`: references core and imports it as `@kui/core/<module>`.
+- `tsc -b` is the type gate. `any` is banned by lint, and `@ts-ignore`, `@ts-expect-error` and `@ts-nocheck` are banned everywhere, tests included. A "must not compile" check is a gate self-test (section 12), not a directive in a file.
+- Every `tsconfig*.json` must parse with plain `JSON.parse`, so it cannot hold comments.
 
 ## 3. Dependencies and their reasons
 
@@ -49,10 +69,11 @@ src/core, src/web
 | vitest, @vitest/coverage-v8, @testing-library/react, happy-dom | dev | unit and component tests |
 | fast-check | dev | property tests for invariants |
 | @playwright/test, @axe-core/playwright | dev | end-to-end, visual and accessibility tests |
-| @commitlint/cli | dev | commit message gate |
+| @commitlint/cli | dev | commit message and PR title gate |
 | lefthook | dev | local git hooks |
+| yaml | dev (tools) | finds comments in YAML files for the no-comments check |
 
-A dependency not in this table fails the `deps-documented` check, which compares `package.json` with this table.
+A dependency not in this table fails the `deps-documented` check, which compares every workspace `package.json` with this table.
 
 ## 4. Lint configuration
 
@@ -60,10 +81,11 @@ A dependency not in this table fails the `deps-documented` check, which compares
 - `linterOptions.noInlineConfig: true` and `reportUnusedDisableDirectives: "error"`, so an agent cannot switch a rule off in a file.
 - typescript-eslint `strictTypeChecked` and `stylisticTypeChecked`.
 - `@typescript-eslint/no-explicit-any`, `no-non-null-assertion`, `ban-ts-comment` (all), `switch-exhaustiveness-check`, `no-floating-promises`: error.
-- `no-restricted-globals` and `no-restricted-properties`: `setTimeout`, `setInterval`, `requestAnimationFrame` outside `design-system/components` (no timers as fixes).
-- `no-restricted-syntax`: `style={{…}}` JSX attributes with literal values; string literals matching color, px or rem patterns in `.tsx` files.
+- `no-restricted-globals` and `no-restricted-properties`: `setTimeout`, `setInterval`, `requestAnimationFrame`, `requestIdleCallback`, everywhere. v1 has no motion (DESIGN.md section 7), so no folder needs a timer.
+- `no-restricted-syntax`: object keys `refreshInterval`, `refetchInterval`, `pollInterval` (polling options); `style={{…}}` JSX attributes with literal values; string literals matching color, px or rem patterns in `.tsx` files; `Date.now()`, `new Date()` with no argument and `Math.random()` in `src`.
+- `no-restricted-imports` in `src/core`: `react`, `next`, `next/*`, `node:*`, `better-auth`, `drizzle-orm`, `@libsql/*`, `@kui/web`. A second layer behind package resolution, with a clear message.
 - `playwright/no-wait-for-timeout`, `playwright/no-force-option`: error.
-- `local/no-comments`: every comment is an error, in every file type the linter reads.
+- `local/no-comments`: every comment is an error in every file ESLint reads. Directives that are not comments (`"use server"`, `"use client"`) are allowed. The generated `next-env.d.ts` is git-ignored and not linted.
 - `local/feature-public-entry`: imports into `web/features/<x>/` from outside `<x>` must target `index.ts`.
 - `local/action-through-guard`: a `"use server"` export must be the result of `adminAction(...)` or `volunteerAction(...)` (INV-S1).
 - `local/no-retry`: bans identifiers and packages named like `retry`, `p-retry`, `backoff`, and loops around `await` with a counter and a catch. A panel's "Try again" button is allowed, because the user triggers it; it re-runs the panel's query once per click.
@@ -79,25 +101,40 @@ A dependency not in this table fails the `deps-documented` check, which compares
 ### Stylelint
 - `scale-unlimited/declaration-strict-value` requires `var(--…)` for `color`, `background-color`, `border-color`, `fill`, `stroke`, `font-family`, `font-size`, `font-weight`, `line-height`, `margin*`, `padding*`, `gap`, `border-radius`, `box-shadow`, `border-width`. Allowed keywords: `inherit`, `currentColor`, `transparent`, `0`, `none`, `auto`.
 - `color-no-hex`, `color-named: never`, `function-disallowed-list: [rgb, rgba, hsl, hsla]`.
+- `property-disallowed-list: [/^transition/, /^animation/]` until motion tokens exist (DESIGN.md section 7).
 - `comment-no-empty` plus the `no-comments` check from `tools/checks`.
 - Files under `src/web/design-system/tokens/` are the only exception, and they are generated.
 
-## 5. Structure checks (`tools/checks`, run by `pnpm gate:structure`)
+## 5. Structure and policy checks (`tools/checks`)
+
+Each check is a plain Node script with an id, run by `pnpm gate:structure` or `pnpm gate:policy`. Each prints its id with every failure.
+
+Structure:
 - **feature-shape**: every folder in `src/web/features` has `index.ts` and at least one `*.test.tsx`; no nested feature folders.
-- **markdown-allowlist**: the only `.md` files allowed are `README.md`, `AGENTS.md`, `docs/PRD.md`, `docs/SDD.md`, `docs/TSD.md`, `docs/DESIGN.md`, and files under `.agents/`. Any other `.md` fails.
+- **markdown-allowlist**: the only `.md` files allowed are `README.md`, `AGENTS.md`, `docs/PRD.md`, `docs/SDD.md`, `docs/TSD.md`, `docs/DESIGN.md`, `.github/pull_request_template.md`, and files under `.agents/`. Any other `.md` fails.
+- **no-comments-config**: comments in files ESLint and Stylelint do not read fail too. YAML files are parsed with `yaml` and fail on any comment node; JSON files must parse with `JSON.parse`.
 - **agent-pointers**: `CLAUDE.md` and `GEMINI.md` are symlinks to `AGENTS.md`; `.claude/rules` and `.agent/rules` are symlinks to `.agents/rules`. When `.agents/skills` exists, `.claude/skills` must link to it.
 - **tokens-fresh**: regenerates tokens from `design/tokens.json` and fails if the result differs from the committed files.
-- **deps-documented**: every dependency in `package.json` appears in TSD section 3.
-- **corrections-gated**: every entry in `gates/corrections.json` names a gate id that exists (an ESLint rule, dependency-cruiser rule, Stylelint rule, check, or test id). An entry without a gate must say `"gate": null` and give a `reason`.
+- **deps-documented**: every dependency in a workspace `package.json` appears in section 3.
+- **corrections-gated**: every entry in `gates/corrections.json` names a gate id from section 12 that exists. An entry without a gate must say `"gate": null` and give a `reason`.
+- **invariants-covered**: see section 9.
+
+Policy (needs the pull request context, so it runs in CI only):
+- **branch-name**, **owned-paths**, **ownership-disjoint**, **one-pr-per-branch**: section 6.
+- **pr-title**: commitlint on the pull request title, because a squash merge makes it the commit on `main`.
+- **pr-body**: the description must contain the template's two headings, "Gates passed" and "Invariants verified", and must not cite size: it fails on patterns such as `lines? (of code|changed|added|removed)`, `LOC`, `files? changed`, `[+-]\d+ / [+-]\d+` and `diff size`.
+- **ruleset-present**: reads the live ruleset on `main` through the GitHub API and fails if it differs from `.github/rulesets/main.json`.
 
 ## 6. Branching and ownership
-- **Default branch protection** (GitHub ruleset on `main`): no direct pushes; pull request required; all CI jobs required; branch must be up to date; linear history; branch deleted on merge.
-- **Branch name**: CI job `policy` requires `^(claude|antigravity)/[a-z0-9-]+$`, and the suffix must be a key in `ownership.json`.
-- **ownership.json**: `{ "<branch>": { "owner": "<agent>", "paths": ["src/web/features/projects/**", …] } }`. Written by the orchestrator before work starts.
-- **Owned paths**: CI fails when a PR changes a file outside its branch's `paths`. Two branches may not list overlapping paths; the `ownership-disjoint` check enforces that.
-- **Local hook** (lefthook `pre-commit`): rejects commits on `main`, and rejects commits when `$AGENT_ID` does not match the branch owner in `ownership.json`.
-- **Commit messages** (lefthook `commit-msg` and CI): commitlint with `header-max-length 60`, `body-empty`, `footer-empty` (except the required attribution trailers), `subject-case lower-case`, `subject-full-stop never`, and type enum `feat fix refactor test build ci chore docs`.
+- **Default branch protection** (GitHub ruleset on `main`, kept in `.github/rulesets/main.json`): no direct pushes, no force pushes, no deletion; pull request required; all required CI jobs pass; branch up to date; linear history; squash merge only. Repository setting: delete the head branch on merge.
+- **Branch name**: `branch-name` requires `^(claude|antigravity)/[a-z0-9-]+$`, and the whole name must be a key in `ownership.json`.
+- **ownership.json**: `{ "<branch>": { "owner": "<agent>", "paths": ["src/web/features/projects/**", …] } }`. Written by the orchestrator before work starts, on its own branch `claude/ownership`, which owns only `ownership.json`.
+- **Read from the base**: CI reads `ownership.json` from `main`, never from the pull request, so a branch cannot grant itself paths. Bootstrap: while `main` has no `ownership.json`, only a pull request that adds it may pass `owned-paths`, and it must also add `.github/rulesets/main.json`.
+- **Owned paths**: CI fails when a PR changes a file outside its branch's `paths`. Two branches may not list overlapping paths; `ownership-disjoint` enforces that. Gate configuration (`*.config.*`, `.dependency-cruiser.cjs`, `knip.json`, `tsconfig*.json`, `tools/`, `.github/`, `lefthook.yml`) is owned only by a gates branch, so a feature branch cannot relax a gate.
+- **Local hooks** (lefthook): `pre-commit` rejects commits on `main` and runs the staged-file lint; `commit-msg` runs commitlint; `pre-push` runs `pnpm gate:fast` (types, lint, structure, unit tests). Hooks can be skipped locally, so CI repeats every one of them.
+- **Commit messages** (hook and CI): commitlint with `header-max-length 60`, `body-empty`, `subject-case lower-case`, `subject-full-stop never`, type enum `feat fix refactor test build ci chore docs`, and a footer allowlist that accepts only the attribution trailers `Co-Authored-By` and `Claude-Session`.
 - **Rebase before PR**: the ruleset's "require branch up to date" plus linear history.
+- **Cloud sessions**: the cloud harness names its branch itself (for example `claude/project-thread-xxxx`). The orchestrator's assignment names the `<agent>/<folder>` branch explicitly (confirmed by REZA 2026-11-30), and that explicit name is what the session pushes to. If a harness branch is ever pushed instead, `branch-name` fails it.
 
 ## 6a. Sign-in limits
 - Per username: Better Auth rate limiting is not used for this; a pure `lockout` function in `core/people` decides from the stored failed-attempt timestamps and the injected `Clock` (INV-S5).
@@ -111,36 +148,45 @@ A dependency not in this table fails the `deps-documented` check, which compares
 - Integration tests for the Turso adapter run against a local libSQL file database, never a remote one.
 
 ## 7. Tests
-- **Vitest**: `src/core/**/*.test.ts` (unit and property), `src/web/**/*.test.tsx` (components with happy-dom).
-- **fast-check**: every invariant in SDD section 7 has a test whose name starts with its id, for example `INV-E1 active enrollments never exceed spots`. The `invariants-covered` check fails if an id in the SDD has no test.
+- **Vitest**: `src/core/**/*.test.ts` (unit and property), `src/web/**/*.test.tsx` (components with happy-dom), `tools/**/*.test.ts` (checks, lint rules and gate self-tests).
+- **fast-check**: every invariant in SDD section 7 has a test whose name starts with its id, for example `INV-E1 active enrollments never exceed spots`. Section 9 says how this is checked.
 - **Playwright**: each feature has `*.e2e.ts`. It runs against `next build` with the mock adapter and a fixed clock (`2027-12-08`, the date in the design). Both color schemes are covered.
 - **axe**: every e2e route runs an axe scan. Serious and critical findings fail.
 - **Visual comparison**: Playwright screenshots are compared with `design/baselines/<frame>.png`. The difference is reported on the PR, not used as a gate, because font rendering differs between Figma and browsers.
-- **Coverage**: `src/core` must have 100% branch coverage. No coverage target applies to `web`, where e2e tests cover behavior.
+- **Coverage**: `src/core` must have 100% branch coverage, set as a per-directory threshold in `vitest.config.ts`. No coverage target applies to `web`, where e2e tests cover behavior.
 - **Determinism**: tests use the injected `Clock` and seeded fixtures. `Date.now`, `new Date()` without arguments and `Math.random` are banned in `src` by lint.
 
-## 8. CI pipeline (GitHub Actions, every job required)
-1. `install`: pnpm install with the frozen lockfile.
-2. `policy`: branch name, owned paths, ownership disjoint, commit messages.
-3. `types`: `tsc -b`.
-4. `lint`: ESLint, Stylelint, dependency-cruiser, Knip, Prettier check.
-5. `structure`: all checks in section 5, plus `invariants-covered`.
-6. `test`: Vitest with coverage.
-7. `build`: `next build`.
-8. `e2e`: Playwright, axe, visual report.
-9. `verify`: the verification layer (section 9).
+## 8. CI pipeline
+
+GitHub Actions, one workflow, triggered on `pull_request` and on pushes to `main`. Every step is a `pnpm` script, so the same command runs on a laptop, in any agent's sandbox and in CI.
+
+| Job | Command | Required |
+|---|---|---|
+| `install` | `pnpm install --frozen-lockfile` | yes |
+| `policy` | `pnpm gate:policy` (branch name, owned paths, ownership disjoint, one PR per branch, commits, PR title, PR body, ruleset present) | yes |
+| `types` | `pnpm gate:types` (`tsc -b`) | yes |
+| `lint` | `pnpm gate:lint` (ESLint, Stylelint, dependency-cruiser, Knip, Prettier check) | yes |
+| `structure` | `pnpm gate:structure` (section 5, including `invariants-covered`) | yes |
+| `gates-selftest` | `pnpm gate:selftest` (section 12) | yes |
+| `test` | `pnpm gate:test` (Vitest with coverage) | yes |
+| `build` | `pnpm gate:build` (`next build`) | yes |
+| `e2e` | `pnpm gate:e2e` (Playwright, axe, visual report) | yes |
+| `review` | AI reviewer, section 9 | no (advisory) |
+
+`pnpm gate` runs every required job in order and is what an agent runs before opening a pull request. No required job calls an AI model, needs an agent's credentials, or reads Figma; `design/tokens.json` and `design/baselines/` are committed snapshots.
 
 ## 9. Verification layer
-A job runs an AI reviewer (Claude through the GitHub Action) with a fixed prompt kept in `.agents/rules/verify.md`. It must output JSON in a fixed schema, and the job fails unless every field passes:
 
-- `goal_restated`: restates the PR's stated goal and confirms the diff delivers it, and nothing more.
-- `invariants_touched`: lists the invariant ids the diff touches, and confirms each has a test in the diff or already passing.
-- `states_covered`: for a feature PR, confirms every state in the Figma frames plus empty, loading and error exist and the additions are flagged.
-- `design_reuse`: confirms no new component duplicates one in `design-system`.
-- `scope`: confirms the PR is one whole feature, one cross-folder refactor, or one gate change.
-- `bugs`: lists suspected bugs with file and line. Any entry fails the job.
+The verification layer has two parts. The mechanical part is required and needs no agent. The judgment part is an AI reviewer whose result is advisory.
 
-The reviewer is advisory to the human. Antigravity review comes after all gates pass.
+### Mechanical checks built from the SDD invariants
+SDD section 7a gives each invariant an owner path and a kind. From that table:
+- **invariants-covered**: for each invariant whose owner path exists, a test whose name starts with the id must exist and must have run in the same CI run. An invariant whose owner path does not exist yet is listed as "not yet owned" in the job summary, not failed. This lets the check run from Phase 3, before any domain code exists.
+- **invariant-kind**: the test for an invariant matches its kind. *Property*: the test file imports `fast-check`. *e2e*: the test is in a `*.e2e.ts` file. *Lint* and *type*: the test is a gate self-test in `tools/gates` that writes the violating code and expects the gate to fail. *Component*: a `*.test.tsx` file. An invariant with two kinds needs a test of each.
+- **invariants-touched**: maps the changed paths of the pull request to invariant owners and writes the list of ids into the job summary. The PR description's "Invariants verified" heading must name each of them; `pr-body` checks that.
+
+### AI reviewer (advisory)
+The `review` job runs a reviewer with the fixed prompt in `.agents/rules/verify.md` and posts its JSON as a PR comment. It receives the `invariants-touched` list, the diff, the SDD and the Figma frames the PR names. A false field or a non-empty `bugs` list marks the job red, but the job is not required, so a missing or changed AI provider never blocks a merge. The reviewer that runs it is replaceable; the prompt and the JSON schema are the contract. A finding states the input and the wrong result, never a hedge. Antigravity review comes after all required gates pass.
 
 ## 10. Design tokens pipeline
 1. `design/tokens.json` is exported from the Figma variables (Primitives and Tokens collections, Dark and Light modes), text styles and effect styles.
@@ -151,33 +197,104 @@ The reviewer is advisory to the human. Antigravity review comes after all gates 
 
 ## 11. Enforcement of each hard rule
 
-| Rule | Mechanism |
-|---|---|
-| One folder per feature | `feature-shape` check; `feature-isolation` dependency rule |
-| Import bans between the two main directories | TypeScript project references; dependency-cruiser `core-not-to-web`, `core-no-io`, `web-to-core-public-only` |
-| No comments in code | ESLint `local/no-comments`; Stylelint comment check; `noInlineConfig` |
-| No unsolicited markdown | `markdown-allowlist` check |
-| No quick fixes (timers, sleeps, retries, polling) | ESLint bans on timers and retry patterns; `playwright/no-wait-for-timeout`. Root-cause analysis itself is judgment: one prose line in AGENTS.md |
-| Terse commit messages | commitlint in `commit-msg` hook and CI |
-| Corrections become gates | `gates/corrections.json` plus the `corrections-gated` check |
-| No size metrics | Not mechanically enforceable. No size labels or size checks exist in CI, and the PR template asks for gates passed and invariants verified only. One prose line in AGENTS.md |
-| One owner per branch | `ownership.json`, `ownership-disjoint`, owned-paths CI check, pre-commit owner check |
-| Never commit to an unowned branch or main | Ruleset on `main`; pre-commit hook |
-| Branch only when assigned | Branch name must be a key in `ownership.json` |
-| Branch naming `<agent>/<folder>` | `policy` job regex |
-| No two agents in one folder | `ownership-disjoint` check |
-| Separate working directories | Not mechanically enforceable from the repo. Prose line in AGENTS.md; local threads use `git worktree` |
-| Rebase and all gates before PR | Ruleset "require up to date" and required jobs |
-| PR only for complete work | `verify` job field `scope`. Partly judgment |
-| One PR per branch at a time; delete after merge | Ruleset auto-delete. A `policy` step fails if another open PR uses the same head branch |
-| Problems found outside your folder are reported, not fixed | Owned-paths check rejects the fix |
-| AGENTS.md single source; pointers only | `agent-pointers` check |
-| Lint, test and CI independent of agents | All gates are plain pnpm scripts; no agent tool is required to run them |
-| Don't weaken strictness | Config files are owned only by gate-change branches; `verify` flags any relaxation |
-| No dependency without reason | `deps-documented` check |
-| No hardcoded colors, sizes and fonts | Stylelint strict values; ESLint literal bans; `tokens-fresh` |
+"Full" means a required gate fails on every violation. "Partial" means a gate catches the common forms and a narrow prose line covers the rest. "Prose" means no gate is possible.
+
+| Rule | Mechanism | Strength |
+|---|---|---|
+| One folder per feature | `feature-shape`; `feature-isolation`; `local/feature-public-entry` | Full |
+| Import bans between the two main directories | pnpm workspace resolution and the `exports` map; TypeScript project references; `core-not-to-web`, `core-no-io`, `web-to-core-public-only`; `no-restricted-imports` | Full |
+| No comments in code | `local/no-comments`; `no-comments-config`; Stylelint comment check; `noInlineConfig` | Full |
+| No unsolicited markdown | `markdown-allowlist` | Full |
+| No quick fixes (timers, sleeps, retries, polling) | Timer bans; polling-option bans; `local/no-retry`; `playwright/no-wait-for-timeout` | Partial. A hand-written loop that waits without a timer or a counter is judgment. Prose: "Find the cause; never retry, wait or poll." |
+| Terse commit messages | commitlint in `commit-msg` hook and `policy`; `pr-title` for squash commits | Full |
+| Corrections become gates | `gates/corrections.json`; `corrections-gated` | Partial. A gate can check that a recorded correction names a real gate, not that a correction was recorded. Prose: "Record every correction." |
+| No size metrics | `pr-body` rejects size wording; the PR template has no size field; no size labels or checks in CI | Partial. Size in chat or other text outside the PR is prose. |
+| One owner per branch | `ownership.json` read from `main`; `ownership-disjoint`; `owned-paths` | Full |
+| Never commit to main | Ruleset on `main`; `ruleset-present`; `pre-commit` hook | Full on GitHub; the local hook is a convenience |
+| Never commit to a branch you do not own | `owned-paths` | Partial. Git cannot tell which agent pushed. A push outside the owner's paths fails; a push inside them by another agent is prose. |
+| Branch only when assigned | Branch name must be a key in `ownership.json` | Full |
+| Branch naming `<agent>/<folder>` | `branch-name` | Full |
+| No two agents in one folder | `ownership-disjoint` | Full |
+| Separate working directories | Not enforceable from the repository | Prose |
+| Rebase and all gates before PR | Ruleset "up to date"; required jobs block merge; `pre-push` runs `gate:fast` | Partial. GitHub cannot stop a PR from being opened, only merged. Prose: "Run `pnpm gate` before opening." |
+| PR only for complete work | `review` field `scope`, advisory | Prose, with advisory review |
+| One PR per branch at a time; delete after merge | `one-pr-per-branch`; delete-on-merge setting | Full |
+| Problems found outside your folder are reported, not fixed | `owned-paths` rejects the fix | Full |
+| AGENTS.md single source; pointers only | `agent-pointers` | Full |
+| Lint, test and CI independent of agents | Every required job is a `pnpm` script; no required job calls an AI model or needs an agent; `review` is not required | Full |
+| Don't weaken strictness | Gate configuration owned only by a gates branch; `gates-selftest` fails if a gate stops catching its violation | Full for every gate in section 12 |
+| No dependency without reason | `deps-documented` | Full |
+| No hardcoded colors, sizes, fonts or motion | Stylelint strict values and property ban; ESLint literal bans; `tokens-fresh` | Full |
+
+## 12. Gate catalogue and self-tests
+
+Every gate has an id. `gates/corrections.json` and PRs refer to these ids. Each gate has a self-test in `tools/gates/<id>.test.ts` that copies a small clean fixture project into a temporary directory, runs the gate and expects it to pass, then writes one violation, runs the gate again and expects it to fail with the id in its output. Nothing that violates a gate is ever committed; the violation exists only in the temporary directory. A gate that stops catching its violation fails `gates-selftest`, so relaxing a configuration is itself caught.
+
+| Id | Tool | Violation written by the self-test |
+|---|---|---|
+| `types` | tsc | a `string` assigned to a `number` in core |
+| `core-no-dom` | tsc | `document.title` in core |
+| `core-no-react` | pnpm resolution | `import "react"` in core |
+| `core-deep-import` | `exports` map | `import "@kui/core/tasks/status"` in web |
+| `core-not-to-web` | dependency-cruiser | a core file imports a web file |
+| `core-no-io` | dependency-cruiser | `import "node:fs"` in core |
+| `web-to-core-public-only` | dependency-cruiser | web imports a core internal by relative path |
+| `feature-isolation` | dependency-cruiser | `features/projects` imports `features/task-board` |
+| `app-thin` | dependency-cruiser | `web/app` imports a feature's internal file |
+| `no-circular` | dependency-cruiser | two modules import each other |
+| `no-comments` | ESLint `local/no-comments` | `//` and `/* */` in `.ts` and `.tsx` |
+| `no-comments-config` | check | a `#` comment in a workflow, a comment in `tsconfig.json` |
+| `no-comments-css` | Stylelint and check | `/* */` in a `.module.css` |
+| `no-inline-config` | ESLint `noInlineConfig` | `eslint-disable-next-line` |
+| `ban-ts-comment` | ESLint | `@ts-expect-error` |
+| `no-explicit-any` | ESLint | `let x: any` |
+| `no-timers` | ESLint | `setTimeout` in a feature |
+| `no-polling` | ESLint | `refetchInterval: 1000` |
+| `no-retry` | ESLint `local/no-retry` | a counter loop around `await` with a catch |
+| `no-wait-for-timeout` | ESLint playwright | `page.waitForTimeout(500)` |
+| `determinism` | ESLint | `Date.now()` and `Math.random()` in `src` |
+| `action-through-guard` | ESLint `local/action-through-guard` | a bare `"use server"` export (INV-S1) |
+| `feature-public-entry` | ESLint `local/feature-public-entry` | import of `features/x/Foo.tsx` from outside |
+| `token-values-css` | Stylelint | `color: #fff`, `padding: 12px`, `transition: all` (INV-D1) |
+| `token-values-tsx` | ESLint | `style={{ color: "#fff" }}` (INV-D1) |
+| `tokens-fresh` | check | a hand edit in `tokens.css` (INV-D2) |
+| `feature-shape` | check | a feature folder without `index.ts` |
+| `markdown-allowlist` | check | `notes.md` at the root |
+| `agent-pointers` | check | `CLAUDE.md` as a regular file |
+| `deps-documented` | check | a dependency missing from section 3 |
+| `corrections-gated` | check | an entry naming an unknown gate id |
+| `invariants-covered` | check | an owned invariant without a test |
+| `invariant-kind` | check | a Property invariant tested without fast-check |
+| `knip` | Knip | an unused export |
+| `format` | Prettier | a misformatted file |
+| `commit-msg` | commitlint | `Fixed the board.` and a message with a body |
+| `pr-title` | commitlint | a PR title over 60 characters |
+| `pr-body` | check | a description saying "+120 / -40 lines" |
+| `branch-name` | check | `feature/x`, and a valid name missing from `ownership.json` |
+| `owned-paths` | check | a change outside the branch's paths |
+| `ownership-disjoint` | check | two branches owning `src/core/**` |
+| `one-pr-per-branch` | check | a second open PR from the same head |
+| `ruleset-present` | check | a ruleset JSON that differs from the live one |
+| `coverage-core` | Vitest | an untested branch in core |
+| `axe` | Playwright | an image without alt text on a fixture route (INV-D3) |
+
+Gates on the GitHub side (the ruleset itself) cannot run in a temporary directory. Their proof in Phase 3 is a direct push to `main` that GitHub rejects, recorded in the pull request.
+
+## 13. Phase 3 build order
+
+One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/features`, and one pull request.
+
+1. Workspace, pinned toolchain, empty `@kui/core` and `@kui/web` packages, root scripts.
+2. TypeScript projects; then ESLint, Stylelint, dependency-cruiser, Knip, Prettier; then the checks in section 5.
+3. `tools/gates` with the self-test harness; one self-test per row of section 12, each first run against the gate before the gate is configured (red), then after (green).
+4. `vitest.config.ts`, `playwright.config.ts` with one fixture route for the axe self-test.
+5. lefthook and commitlint.
+6. `.github/workflows/ci.yml`, `ownership.json` (bootstrap rule in section 6), `.github/rulesets/main.json`, the PR template.
+7. REZA, as repository admin, applies the ruleset and the delete-on-merge setting. The first push to `main` after that is attempted directly and must be rejected.
+8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
+- 2026-11-30 v0.6: REZA confirmed: AI review advisory with plain, evidence-only findings; squash merge only; cloud sessions push to the assigned branch name; REZA applies the main ruleset in Phase 3. Phase 2 proposal. Core is a workspace package with an exports map; all timers banned (no motion in v1); motion properties banned in CSS; no-comments for YAML and JSON; ownership read from main; squash merge with PR title gate; pr-body size check; ruleset-present; AI review advisory and mechanical invariant checks required; gate catalogue with self-tests (section 12); Phase 3 build order (section 13); strength column in section 11.
 - 2026-11-30 v0.5: Turso (libSQL) replaces PostgreSQL; database section 6b.
 - 2026-11-30 v0.4: README in the allowlist; .claude/rules pointer; app-thin allows re-exported route handlers.
 - 2026-11-30 v0.3: sign-in limits (section 6a).

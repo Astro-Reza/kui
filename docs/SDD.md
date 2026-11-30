@@ -1,6 +1,6 @@
 # SDD: KUI Volunteer Tracker
 
-Status: draft v0.7, 2026-11-30. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
+Status: draft v0.8, 2026-11-30. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
 
 ## 1. Goals that shape the architecture
 1. Many agents can work in parallel without touching the same files.
@@ -36,9 +36,9 @@ src/
 
 **Import ban, both directions:**
 - `core` imports nothing from `web`, and no framework or I/O package (React, Next.js, node:fs, database drivers, Better Auth). Its only third-party dependency is Zod.
-- `web` imports `core` only through each module's public entry, `@core/<module>`. It never reaches into a module's internals.
+- `web` imports `core` only through each module's public entry, `@kui/core/<module>`. It never reaches into a module's internals.
 
-The ban is enforced three ways (TSD section 5): separate TypeScript projects (core cannot resolve web paths or DOM and Node types), dependency-cruiser rules, and ESLint `no-restricted-imports`.
+The ban is enforced four ways (TSD sections 2 and 4): `core` and `web` are separate pnpm workspace packages, so `core` cannot even resolve a package it does not declare; `core`'s `exports` map exposes module entries only; separate TypeScript projects (core has no DOM or Node types); and dependency-cruiser plus ESLint `no-restricted-imports`.
 
 ## 4. Directory layout
 
@@ -182,6 +182,34 @@ These are what the verification layer checks. Each one has an id that tests and 
 - **INV-D2** Every screen in the design renders in Dark and Light with no token missing in either mode. *Token generator check and e2e screenshots in both modes*
 - **INV-D3** No serious or critical axe violations on any route. *e2e*
 
+### 7a. Invariant owners and kinds
+
+The mechanical verification checks (TSD section 9) read this table. An invariant is checked once its owner path exists. Kinds: Property (fast-check), Type (a gate self-test that expects the compile to fail), Lint (a gate self-test), Component (`*.test.tsx`), Integration (`*.test.ts` in the owner), e2e (`*.e2e.ts`). Invariants marked with an assumption rest on PRD assumptions that REZA has not yet confirmed; their tests change if the assumption does.
+
+| Id | Kind | Owner |
+|---|---|---|
+| INV-E1, INV-E2, INV-E4, INV-E6 | Property | `src/core/enrollment` |
+| INV-E3 (A7) | Property | `src/core/enrollment` |
+| INV-E5 | Property | `src/core/enrollment` |
+| INV-E5 | e2e | `src/web/features/project-enrollment` |
+| INV-T1, INV-T4, INV-T5 | Property | `src/core/tasks` |
+| INV-T1a (A8) | Property | `src/core/tasks` |
+| INV-T2, INV-T3 | Type, Property | `src/core/tasks` |
+| INV-T6 | Property | `src/core/projects` |
+| INV-P1, INV-P2, INV-P3, INV-P4, INV-P5 | Property | `src/core/points` |
+| INV-G1, INV-G2 (A9) | Property | `src/core/projects` |
+| INV-A1, INV-A2 | Property | `src/core/analytics` |
+| INV-A3 | Integration | `src/web/features/report-export` |
+| INV-S1 | Lint | `tools/gates` |
+| INV-S2 | e2e | `src/web/features/my-progress` |
+| INV-S3, INV-S5 | Property | `src/core/people` |
+| INV-S3, INV-S4, INV-S5 | e2e | `src/web/features/auth` |
+| INV-U1 | Component | `src/web/design-system/components` |
+| INV-D1 | Lint | `tools/gates` |
+| INV-D2 | Lint | `tools/tokens` |
+| INV-D2 | e2e | `src/web/design-system/components` |
+| INV-D3 | e2e | `tools/gates` |
+
 ## 8. Key interfaces
 
 ```ts
@@ -229,6 +257,7 @@ The use cases in `core` are pure. A Server Action loads the records through the 
 - Work on a shared area (`core/*`, `design-system`, `shell`, `tools`, configuration) is its own assignment, serialized.
 
 ## Changelog
+- 2026-11-30 v0.8: core and web are workspace packages, imports use `@kui/core/<module>`; section 7a gives each invariant an owner path and a kind for the mechanical checks.
 - 2026-11-30 v0.7: persistence is Turso (libSQL) with Drizzle, per REZA; SQLite storage conventions; cancelled tasks are permanent.
 - 2026-11-30 v0.6: SignInFailure record; nullable division for staff admins; project transitions (INV-T6); task advance rules (INV-T1a); cancelled projects and tasks in goals (INV-G1, INV-G2); wrong_division error; route handler and dock composition rules.
 - 2026-11-30 v0.5: INV-S5 sign-in lockout.

@@ -1,6 +1,6 @@
 # Verification layer
 
-Run on every pull request after all mechanical gates pass. Read the pull request description, the diff, the SDD invariants and the Figma frames the change claims to implement.
+Run on every pull request after all mechanical gates pass. The result is advisory; it is not a required check (TSD section 9). Read the `invariants-touched` list from the job summary, the pull request description, the diff, the SDD invariants and the Figma frames the change claims to implement.
 
 Output exactly this JSON. The check fails if any boolean is false or `bugs` is not empty.
 
@@ -29,4 +29,4 @@ Output exactly this JSON. The check fails if any boolean is false or `bugs` is n
 - `design_reuse`: no new component duplicates one in `design-system`, and no literal design values appear.
 - `scope_complete`: a whole feature, one refactor, or one gate. Not partial work.
 - `gates_weakened`: any relaxed lint, type, test or CI setting.
-- `bugs`: only concrete, located defects.
+- `bugs`: only concrete, located defects. Each `issue` states the input and the wrong result it produces, in one plain sentence. No "might", "could" or "consider"; a defect that cannot be shown is left out.

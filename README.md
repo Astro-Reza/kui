@@ -9,7 +9,7 @@ Phase 1 (concept design) is complete. The repository holds the design and archit
 | Phase | Scope | State |
 |---|---|---|
 | 1 | PRD, structured Figma file and DESIGN.md, SDD and TSD | done |
-| 2 | Verification layer and foundation | next |
+| 2 | Verification layer and foundation | proposed (TSD v0.6) |
 | 3 | Repository scaffold with every gate proven by a failing and a passing run | planned |
 | 4 | Design system: Figma tokens to code tokens, shared components | planned |
 | 5 | Features, one folder and one branch each | planned |
@@ -35,6 +35,6 @@ TypeScript, Next.js (App Router) and React, CSS Modules with tokens generated fr
 
 ## How work happens
 
-- `main` is protected. Every change goes through a pull request from a branch named `<agent>/<folder>`.
+- `main` is protected by a ruleset once Phase 3 applies it. Every change goes through a pull request from a branch named `<agent>/<folder>`.
 - One branch has one owner and covers one feature folder or one shared area.
 - A pull request opens only when every gate passes. Review is by gates passed and invariants verified, never by size.
