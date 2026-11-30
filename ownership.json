@@ -58,10 +58,9 @@
       "commitlint.config.mjs",
       "vitest.config.ts",
       "playwright.config.ts",
+      "drizzle.config.ts",
       "tsconfig.base.json",
-      "src/core/package.json",
       "src/core/tsconfig.json",
-      "src/web/package.json",
       "src/web/tsconfig.json",
       "src/web/next.config.ts"
     ]
@@ -77,12 +76,14 @@
       "src/core/points/**",
       "src/core/analytics/**",
       "src/core/admin/**",
-      "src/core/ports/**"
+      "src/core/workspace/**",
+      "src/core/ports/**",
+      "src/core/package.json"
     ]
   },
   "claude/server": {
     "owner": "claude",
-    "paths": ["src/web/server/**", "drizzle/**"]
+    "paths": ["src/web/server/**", "drizzle/**", "src/web/package.json"]
   },
   "claude/admin-home": {
     "owner": "claude",
