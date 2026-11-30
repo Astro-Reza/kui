@@ -1,6 +1,6 @@
 # PRD: KUI Volunteer Tracker (Dashboard IO)
 
-Status: draft v0.6, 2026-11-30. A living document; every change is recorded in the changelog at the end.
+Status: draft v0.7, 2026-11-30. A living document; every change is recorded in the changelog at the end.
 Sources: Figma "Dashboard-IO-UNJ" (Admin and Volunteer sections), the AD/ART draft of 27 Nov 2026, REZA's answers of 30 Nov 2026.
 
 ## 1. Who it is for
@@ -104,7 +104,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - **Enrollable task**: status Backlog (not on hold, not cancelled) or Preparation, at least one spot left, project not finished or cancelled. Preparation tasks still take enrollments (confirmed by REZA, Q3).
 - **Division tasks**: Media & Design and Administration tasks can be taken only by volunteers of that division. General tasks are open to everyone. (confirmed by REZA, 2026-11-30)
 - **Project status**: Planned, In Progress, Finished, plus On Hold (returns to where it was) and Cancelled (final). Tasks of an on-hold project cannot take new enrollments. *(Assumption A7)*
-- **Task advance**: one step at a time. An on-hold Backlog task must be taken off hold before it advances. A cancelled task never advances. *(Assumption A8)*
+- **Task advance**: one step at a time. An on-hold Backlog task must be taken off hold before it advances. Cancelled is permanent: a cancelled task never advances or returns to Backlog. *(Assumption A8)*
 - **Cancelled work and goals**: a cancelled project has no goal status and is left out of goal counts. Points enrolled on a cancelled task do not count toward On track. *(Assumption A9)*
 - **Withdraw**: allowed until the task enters In Progress, after a confirm dialog. A volunteer who withdrew can enroll again while spots remain. *(Assumption A2)*
 - **Enroll**: the volunteer selects one or more tasks, then confirms them together in a confirm bar.
@@ -120,7 +120,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - **Completed on time**: Finished tasks whose completion date is on or before their due date, divided by all Finished tasks. Shown as "—" when there are none.
 - **Theme**: Dark and Light, following the system setting. The manual switch is undesigned.
 - **Volunteer delete**: archives the volunteer. Their history stays in the analytics. *(Assumption A5)*
-- **Data**: v1 runs on seeded mock data. Mock data stands in for real data until the persistence adapter lands.
+- **Data**: v1 runs on seeded mock data. Mock data stands in for real data until the Turso persistence adapter lands. The app is deployed on Vercel.
 
 ## 7. Out of scope for v1
 - Password reset and self sign-up
@@ -147,6 +147,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - A6 (2026-11-30): division tasks are restricted to that division's volunteers; promoted from assumption to requirement.
 
 ## Changelog
+- 2026-11-30 v0.7: deployment on Vercel with Turso; cancelled tasks are permanent (A8).
 - 2026-11-30 v0.6: assumptions A7 to A9 on project status, task advance and cancelled work.
 - 2026-11-30 v0.5: Q8 and Q9 resolved.
 - 2026-11-30 v0.4: approved missing states and dialogs added (DESIGN.md §10); Q8 and Q9 opened.
