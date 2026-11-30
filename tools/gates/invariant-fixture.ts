@@ -17,3 +17,31 @@ export const enrollmentTests = (withFastCheck: boolean, only: readonly string[] 
     ),
   ].join("\n"),
 });
+
+const taskIds = ["INV-T1", "INV-T1a", "INV-T4", "INV-T5"];
+
+export const tasksOwner: FileSet = {
+  "src/core/tasks/index.ts": [
+    "export type Task =",
+    '  | { readonly status: "backlog"; readonly backlogReason: "blocked" }',
+    '  | { readonly status: "finished"; readonly backlogReason: "none" };',
+    "",
+  ].join("\n"),
+};
+
+export const tasksTests = (withTypeAssertion: boolean): FileSet => ({
+  "src/core/tasks/tasks.test.ts": [
+    'import fc from "fast-check";',
+    withTypeAssertion ? 'import { expectTypeOf, test } from "vitest";' : 'import { test } from "vitest";',
+    'import type { Task } from "./index";',
+    "",
+    ...taskIds.map(
+      (id) => `test("${id} holds", () => {\n  fc.assert(fc.property(fc.nat(), () => true));\n});\n`,
+    ),
+    ...["INV-T2", "INV-T3"].map((id) =>
+      withTypeAssertion
+        ? `test("${id} holds", () => {\n  expectTypeOf<{ status: "finished"; backlogReason: "blocked" }>().not.toMatchTypeOf<Task>();\n  fc.assert(fc.property(fc.nat(), () => true));\n});\n`
+        : `test("${id} holds", () => {\n  const task: Task = { status: "finished", backlogReason: "none" };\n  fc.assert(fc.property(fc.nat(), () => task.status === "finished"));\n});\n`,
+    ),
+  ].join("\n"),
+});
