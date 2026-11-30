@@ -61,13 +61,13 @@ Shell on every screen: App Header (62 h) → Body = Sidebar (391 w) + Main (fill
 | text/primary | #FFFFFF | #1E1E1E |
 | text/secondary | #E5E5E5 | #2B2B2B |
 | text/subtle | #A3A3A3 | #4C4C4C |
-| text/muted | #929292 (Figma #7A7A7A) | #5C5C5C |
+| text/muted | #929292 (neutral/350) | #5C5C5C |
 | text/placeholder | #E5E5E5 60% | #5C5C5C |
 | text/accent | #00F0FF | #006369 |
 | text/on-accent, text/on-danger | #1E1E1E | #FFFFFF |
 | text/on-topbar | #FFFFFF | #FFFFFF |
 | text/success | #5BBF8A | #1F7A4D |
-| text/danger | #EA736B (Figma #E5675F) | #B8352E (Figma #C23B33) |
+| text/danger | #EA736B (red/350) | #B8352E (red/650) |
 
 ### Icon
 | Token | Dark | Light |
@@ -252,7 +252,7 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
 - **Tokens proposed, not added**:
   - `border/focus`, today `icon/accent`
   - `bg/skeleton`, today `bg/button-secondary`. In Light, `bg/raised` equals `bg/button-secondary` (#EBEBEB), so skeleton bars inside raised rows are invisible.
-- **Contrast**: Figma `text/muted` Dark (#7A7A7A) reads 3.3:1 on `bg/canvas`, and `text/danger` is just under 4.5:1 in both modes. Code uses the AA values in section 3, and a selected table row shows muted text in `text/subtle`. Figma should be updated to match, pending REZA's decision.
+- **Contrast** (REZA approved 30 Nov): `text/muted` Dark was #7A7A7A (3.3:1 on `bg/canvas`) and `text/danger` was just under 4.5:1 in both modes. New primitives `neutral/350`, `red/350` and `red/650` carry the AA values in section 3 in both Figma and code. `icon/muted`, `bg/button-danger` and `icon/danger` keep their old primitives. In code, a selected table row shows muted text in `text/subtle`.
 - **User Profile notification icon**: left out of code, because notifications are out of scope for v1. The slot takes an optional action instead.
   - `overlay/scrim` for the backdrop behind dialogs. No scrim is drawn yet, because no existing token fits.
 - **Rate limit**: how many attempts are allowed, and how long is the wait? Should the wait be shown as a countdown?
@@ -268,7 +268,7 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
   - Layouts narrower than 1920 px
 
 ## Changelog
-- 2026-11-30 v0.5: Phase 4 design system. Section 8 maps every component to code, with Code Connect status; component size tokens; grid scale corrected; `text/muted` Dark and `text/danger` raised to AA contrast, pending REZA's decision.
+- 2026-11-30 v0.5: Phase 4 design system. Section 8 maps every component to code, with Code Connect status; component size tokens; grid scale corrected; `text/muted` Dark and `text/danger` raised to AA contrast through new primitives, approved by REZA and applied in Figma.
 - 2026-11-30 v0.4: added the Administration Tasks panel to the admin Homepage, Dark and Light (REZA, Q9).
 - 2026-11-30 v0.3: REZA approved section 10. Removed the review flags, added the Administration tab to the Tab Bar component, and renamed the Figma page to "Missing States · approved".
 - 2026-11-30 v0.2: added section 10, the missing states and dialogs drawn for review on the Figma page "Missing States · for review", and the new components in section 8.
