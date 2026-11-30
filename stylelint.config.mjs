@@ -42,6 +42,10 @@ export default {
       ["rgb", "rgba", "hsl", "hsla"],
       { message: "[token-values-css] Color functions are banned; use a token (INV-D1)." },
     ],
+    "unit-disallowed-list": [
+      ["px", "rem", "em"],
+      { message: "[token-values-css] Length units are banned; use a token (INV-D1)." },
+    ],
     "property-disallowed-list": [
       ["/^transition/", "/^animation/"],
       { message: "[token-values-css] Motion is banned until motion tokens exist (INV-D1)." },
