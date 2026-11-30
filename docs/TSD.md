@@ -1,6 +1,6 @@
 # TSD: KUI Volunteer Tracker
 
-Status: draft v0.6, 2026-11-30. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
+Status: draft v0.7, 2026-11-30. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
 
 ## 1. Repository root
 
@@ -30,7 +30,7 @@ tools/
 src/core                 workspace package @kui/core
 src/web                  workspace package @kui/web (the Next.js app)
 package.json             root scripts: gate, gate:*, and the dev tool dependencies
-pnpm-workspace.yaml      packages: src/core, src/web, tools
+pnpm-workspace.yaml      packages: src/core, src/web, tools; onlyBuiltDependencies
 .node-version            Node.js LTS major, read by CI and Vercel
 lefthook.yml             local hooks (section 6)
 eslint.config.mjs, stylelint.config.mjs, .dependency-cruiser.cjs, knip.json,
@@ -54,24 +54,26 @@ commitlint.config.mjs, vitest.config.ts, playwright.config.ts, tsconfig.base.jso
 | Package | Where | Reason |
 |---|---|---|
 | next, react, react-dom | web | framework |
-| zod | core, web | boundary validation and inferred types |
+| zod | core, web, tools | boundary validation and inferred types; in `tools`, the schema of the reviewer's JSON |
 | better-auth | web | password hashing and database sessions without custom crypto |
 | drizzle-orm, drizzle-kit, @libsql/client | web (after mock phase) | typed schema and migrations on Turso |
 | exceljs | web | XLSX export |
 | @react-pdf/renderer | web | PDF export |
-| typescript, eslint, typescript-eslint, @eslint/js | dev | type and lint gates |
+| typescript, eslint, typescript-eslint, @eslint/js | dev | type and lint gates. TypeScript is 6.0 and ESLint is 9 because typescript-eslint supports TypeScript below 6.1 and eslint-plugin-react supports ESLint 9 |
 | eslint-plugin-react, eslint-plugin-react-hooks, @next/eslint-plugin-next | dev | framework rules |
 | eslint-plugin-playwright | dev | bans `waitForTimeout` and other unstable test patterns |
 | dependency-cruiser | dev | architecture boundaries |
 | stylelint, stylelint-config-standard, stylelint-declaration-strict-value | dev | token-only CSS |
 | knip | dev | unused files, exports and dependencies |
 | prettier | dev | formatting |
-| vitest, @vitest/coverage-v8, @testing-library/react, happy-dom | dev | unit and component tests |
+| vitest, @vitest/coverage-v8, @testing-library/react, @testing-library/dom, happy-dom | dev | unit and component tests; `@testing-library/dom` is the peer that `@testing-library/react` requires |
 | fast-check | dev | property tests for invariants |
 | @playwright/test, @axe-core/playwright | dev | end-to-end, visual and accessibility tests |
 | @commitlint/cli | dev | commit message and PR title gate |
 | lefthook | dev | local git hooks |
 | yaml | dev (tools) | finds comments in YAML files for the no-comments check |
+| @anthropic-ai/sdk | dev (tools) | the advisory `review` job calls Claude through the official SDK |
+| @types/node, @types/react, @types/react-dom, @types/estree | dev | type declarations: Node for `tools`, React for `web`, ESTree nodes for the custom ESLint rules |
 
 A dependency not in this table fails the `deps-documented` check, which compares every workspace `package.json` with this table.
 
@@ -294,6 +296,7 @@ One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/fe
 8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
+- 2026-11-30 v0.7: Phase 3 scaffold. Pinned TypeScript 6.0 and ESLint 9 for plugin compatibility; added `@types/*`, `@testing-library/dom` and `@anthropic-ai/sdk` with reasons; commitlint uses a local `body-trailers-only` rule in place of `body-empty`, so only the two attribution trailers may follow the subject; `gate:types` is `next typegen` then `tsc -b src/web tools`; the `axe` self-test scans a fixture page through `tools/gates/axe-cli.ts`, and INV-D3 runs on the root route in `tools/gates/axe.e2e.ts`; `invariants-covered --results` checks that each invariant test ran and passed in the job's report.
 - 2026-11-30 v0.6: REZA confirmed: AI review advisory with plain, evidence-only findings; squash merge only; cloud sessions push to the assigned branch name; REZA applies the main ruleset in Phase 3. Phase 2 proposal. Core is a workspace package with an exports map; all timers banned (no motion in v1); motion properties banned in CSS; no-comments for YAML and JSON; ownership read from main; squash merge with PR title gate; pr-body size check; ruleset-present; AI review advisory and mechanical invariant checks required; gate catalogue with self-tests (section 12); Phase 3 build order (section 13); strength column in section 11.
 - 2026-11-30 v0.5: Turso (libSQL) replaces PostgreSQL; database section 6b.
 - 2026-11-30 v0.4: README in the allowlist; .claude/rules pointer; app-thin allows re-exported route handlers.

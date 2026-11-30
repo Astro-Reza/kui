@@ -4,13 +4,13 @@ A dashboard for the International Office (KUI) volunteer team at Universitas Neg
 
 ## Status
 
-Phase 1 (concept design) is complete. The repository holds the design and architecture documents only. No application code exists yet.
+Phases 1 and 2 are complete. Phase 3 adds the repository scaffold and its gates. No feature code exists yet.
 
 | Phase | Scope | State |
 |---|---|---|
 | 1 | PRD, structured Figma file and DESIGN.md, SDD and TSD | done |
-| 2 | Verification layer and foundation | proposed (TSD v0.6) |
-| 3 | Repository scaffold with every gate proven by a failing and a passing run | planned |
+| 2 | Verification layer and foundation | done (TSD v0.6) |
+| 3 | Repository scaffold with every gate proven by a failing and a passing run | in review |
 | 4 | Design system: Figma tokens to code tokens, shared components | planned |
 | 5 | Features, one folder and one branch each | planned |
 | 6 | Report every correction and the gate that now prevents it | planned |
@@ -32,6 +32,10 @@ Design source: [Figma, Dashboard IO](https://www.figma.com/design/WqwbailLITfP3B
 ## Planned stack
 
 TypeScript, Next.js (App Router) and React, CSS Modules with tokens generated from Figma, Zod, Better Auth, Turso (libSQL) with Drizzle after a mock-data phase, Vitest, fast-check and Playwright, deployed on Vercel. SDD section 2 gives the reason for each choice.
+
+## Getting started
+
+Node.js 22 and pnpm 10. `pnpm install` also installs the git hooks. `pnpm gate` runs every required check.
 
 ## How work happens
 

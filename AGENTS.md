@@ -9,7 +9,12 @@ The single source of truth for every AI agent in this repository. `CLAUDE.md` an
 4. `docs/DESIGN.md`: tokens, components and states.
 
 ## Current phase
-Phase 1 is done. The Phase 2 proposal is TSD sections 9, 11, 12 and 13. No code exists yet, so the gates in TSD are planned, not running. Until Phase 3 proves them, follow the rules below by hand. Once a gate exists, the gate is the rule.
+Phases 1 and 2 are done. Phase 3 adds the scaffold and every gate in TSD section 12, each proven by a self-test. A gate that exists is the rule. Rules no gate covers stay in `.agents/rules/`.
+
+## Commands
+- `pnpm gate`: every required job, in CI order. Run it before opening a pull request.
+- `pnpm gate:fast`: types, lint, structure and unit tests. The pre-push hook runs it.
+- `pnpm tokens`: regenerate `src/web/design-system/tokens` from `design/tokens.json`.
 
 ## Structure
 - `src/core`: pure domain logic. Imports nothing from `src/web` and no framework or I/O package.
