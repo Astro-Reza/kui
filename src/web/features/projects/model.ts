@@ -23,7 +23,8 @@ export interface ProjectStats {
 }
 
 export type Loaded<T> =
-  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: "unavailable" };
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly error: "unavailable" | "unauthorized" };
 
 export interface ProjectsQueries {
   readonly now: () => string;
