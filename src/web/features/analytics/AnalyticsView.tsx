@@ -23,10 +23,10 @@ export function AnalyticsView({ range, data }: AnalyticsViewProps) {
     <div className={styles["page"]}>
       <header className={styles["header"]}>
         <div className={styles["titles"]}>
-          <Text as="h1" variant="heading-h3" tone="primary">
+          <Text as="h1" variant="ui-title" tone="primary">
             Analytics
           </Text>
-          <Text variant="ui-caption" tone="subtle">
+          <Text variant="ui-caption-medium" tone="muted">
             {`${periodCopy[period].current}, ${rangeLabel(range.startsOn, range.endsOn)}`}
           </Text>
         </div>
