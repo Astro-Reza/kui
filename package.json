@@ -15,10 +15,12 @@
     "gate:structure": "node tools/checks/run.ts structure",
     "gate:policy": "node tools/checks/run.ts policy",
     "gate:selftest": "vitest run --project gates --reporter default --reporter json --outputFile.json reports/selftest.json && node tools/checks/run.ts invariants-covered --results reports/selftest.json",
-    "gate:test": "vitest run --project core --project web --coverage --reporter default --reporter json --outputFile.json reports/unit.json && node tools/checks/run.ts invariants-covered --results reports/unit.json",
+    "gate:test": "vitest run --project core --project web --project server --coverage --reporter default --reporter json --outputFile.json reports/unit.json && node tools/checks/run.ts invariants-covered --results reports/unit.json",
     "gate:build": "pnpm --filter @kui/web build",
     "gate:e2e": "playwright test && node tools/checks/run.ts invariants-covered --results reports/e2e.json",
-    "tokens": "node tools/tokens/write.ts"
+    "tokens": "node tools/tokens/write.ts",
+    "db:generate": "pnpm --filter @kui/tools exec drizzle-kit generate --config db/drizzle.config.ts",
+    "db:migrate": "pnpm --filter @kui/tools exec drizzle-kit migrate --config db/drizzle.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
