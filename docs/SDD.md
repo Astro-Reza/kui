@@ -1,6 +1,6 @@
 # SDD: KUI Volunteer Tracker
 
-Status: draft v0.1, 2026-11-30. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
+Status: draft v0.6, 2026-11-30. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
 
 ## 1. Goals that shape the architecture
 1. Many agents can work in parallel without touching the same files.
@@ -96,33 +96,39 @@ Each feature folder under `src/web/features/` has the same shape:
 | `admin-home` | admin | admin homepage panels |
 | `projects` | both | project list, stats, search, sort, recently opened (role-specific stats) |
 | `task-board` | both | kanban (admin columns; volunteer columns derived from enrollment) |
-| `task-list` | admin | General Task and Media and Design list tabs with stats |
-| `volunteers` | admin | volunteers table, filters, selection, bulk archive |
+| `task-list` | admin | General Task, Media and Design, and Administration list tabs with stats; create task dialog |
+| `volunteers` | admin | volunteers table, filters, selection, add, edit, archive (single and bulk) |
 | `analytics` | admin | admin analytics page |
 | `volunteer-home` | volunteer | volunteer homepage panels |
 | `project-enrollment` | volunteer | project detail, enroll, confirm, withdraw, goal |
 | `my-progress` | volunteer | volunteer analytics page |
+| `task-control` | admin | task control panel: status, backlog reason, points, review of enrollments |
+| `project-control` | admin | project control panel; create project dialog |
 | `report-export` | both | CSV, XLSX and PDF export of Volunteers, Analytics and My Progress |
 
 Rules: a feature never imports another feature. Shared UI goes to `design-system`, shared logic goes to `core`. Routes in `web/app` import features only through `index.ts`.
 
 ## 6. Data model
 
+`SignInFailure` is keyed by the typed username, so unknown usernames lock the same way as real ones and the lockout never reveals which accounts exist (INV-S4).
+
 All aggregates (points totals, ranks, progress, on-time rate) are computed from these records and are never stored.
 
 ```
-User        id, username, name, email, nim, role(admin|volunteer),
-            position(ketua_tim|sekretaris|ketua_hospitality|ketua_media_design|ketua_administration|member),
-            division(media_design|administration), archivedAt?
+User        id, username, name, email, nim?, role(admin|volunteer),
+            position(ketua_tim|sekretaris|ketua_hospitality|ketua_media_design|ketua_administration|member|staff),
+            division(media_design|administration)  required when role=volunteer, absent for KUI staff admins,
+            archivedAt?
 Project     id, title, type(camp|event|conference|other), startsOn, endsOn,
             status(planned|in_progress|on_hold|cancelled|finished), pointsTarget, createdAt, updatedAt
-Task        id, projectId, title, category(general|media_design), dueOn, points, spots,
+Task        id, projectId, title, category(general|media_design|administration), dueOn, points, spots,
             status(backlog|preparation|in_progress|finished), backlogReason(none|on_hold|cancelled),
             position, completedOn?, createdAt, updatedAt
 Enrollment  id, taskId, userId, state(enrolled|withdrawn|in_review|confirmed|rejected),
             enrolledAt, withdrawnAt?, reviewedAt?, reviewedBy?, confirmedPoints?
 OpenTab     userId, kind(task|project), refId, openedAt, position
 RecentView  userId, kind(task|project), refId, viewedAt
+SignInFailure  username (normalized string, not a user id), at
 Session     managed by Better Auth
 ```
 
@@ -135,12 +141,15 @@ These are what the verification layer checks. Each one has an id that tests and 
 ### Enrollment
 - **INV-E1** Active enrollments of a task (state enrolled, in_review or confirmed) never exceed its spots. *Property*
 - **INV-E2** A volunteer has at most one non-withdrawn enrollment per task. *Property*
-- **INV-E3** Enroll succeeds only for an enrollable task: status backlog with reason none, or preparation; at least one spot; project not finished or cancelled. *Property*
+- **INV-E3** Enroll succeeds only for an enrollable task: status backlog with reason none, or preparation; at least one spot; project status planned or in_progress (not on_hold, cancelled or finished). *Property*
+- **INV-E6** A volunteer can enroll in a task of category media_design or administration only if their division matches; general tasks are open to every volunteer (PRD requirement, confirmed 2026-11-30). *Property*
 - **INV-E4** Withdraw succeeds only while the task is backlog or preparation. *Property*
 - **INV-E5** Only users with role volunteer can enroll, and only for themselves. *Property and e2e*
 
 ### Tasks and projects
 - **INV-T1** Task status moves only forward: backlog → preparation → in_progress → finished. *Property; the status type exposes only legal transition functions*
+- **INV-T1a** A task advances one status at a time; a backlog task advances only when its reason is none; a cancelled task never advances. *Property*
+- **INV-T6** Project status moves planned → in_progress → finished. on_hold is reachable from planned or in_progress and returns to the status it left; cancelled is reachable from any non-finished status and is terminal. *Property*
 - **INV-T2** backlogReason is none unless status is backlog. *Type (discriminated union) and property*
 - **INV-T3** completedOn is set if and only if status is finished. *Type and property*
 - **INV-T4** Points are a non-negative integer and can change only while status is not finished. *Property*
@@ -154,7 +163,8 @@ These are what the verification layer checks. Each one has an id that tests and 
 - **INV-P5** The sum of per-division points equals total points for the same period. *Property*
 
 ### Goals and analytics
-- **INV-G1** Project goal status is exactly one of Achieved, On track, Enroll in more, Not achieved, decided by the rule in PRD section 6. *Property (total and exclusive)*
+- **INV-G1** For a project that is not cancelled, goal status is exactly one of Achieved, On track, Enroll in more, Not achieved, decided by the rule in PRD section 6. A cancelled project has no goal status and is excluded from goal counts. *Property (total and exclusive)*
+- **INV-G2** Enrollments on a cancelled task (backlog reason cancelled) never count toward enrolled or in-review points. *Property*
 - **INV-A1** Completed-on-time is between 0 and 1, and undefined when there are no finished tasks. *Property*
 - **INV-A2** Period comparisons use the previous period of the same length. *Property*
 - **INV-A3** Exports in CSV, XLSX and PDF contain the same rows and values as the screen for the same filters and period. *Integration test that renders all three and compares*
@@ -162,6 +172,9 @@ These are what the verification layer checks. Each one has an id that tests and 
 ### Access and data
 - **INV-S1** Every Server Action checks the session and role before reading input. *Lint rule: actions must be created through `adminAction` or `volunteerAction` helpers*
 - **INV-S2** A volunteer can read only their own enrollments, progress and goals. *e2e*
+- **INV-S4** Sign-in failure messages are identical for an unknown username, a wrong password and an archived account. *e2e*
+- **INV-S5** A username with 5 failed sign-ins in the last 15 minutes cannot sign in until 15 minutes after the fifth failure, even with the right password; a success resets the count. *Property (pure lockout function with an injected clock) and e2e*
+- **INV-U1** Every panel renders exactly one of: content, empty, no results, loading, error. An error in one panel never removes another panel's content. *Component tests*
 - **INV-S3** Archived users cannot sign in, are excluded from rankings and lists, and keep their confirmed history. *Property and e2e*
 
 ### Structure and design
@@ -188,10 +201,12 @@ interface EnrollmentRepository {
 }
 
 enroll(input: { task: Task; project: Project; existing: Enrollment[]; actor: User; now: Instant })
-  : Result<Enrollment, 'not_volunteer' | 'not_enrollable' | 'full' | 'already_enrolled'>
+  : Result<Enrollment, 'not_volunteer' | 'wrong_division' | 'not_enrollable' | 'full' | 'already_enrolled'>
 withdraw(input: { enrollment: Enrollment; task: Task; actor: User; now: Instant })
   : Result<Enrollment, 'not_owner' | 'too_late'>
-advanceTask(task: Task, to: TaskStatus, today: LocalDate): Result<Task, 'illegal_transition'>
+advanceTask(task: Task, today: LocalDate): Result<Task, 'on_hold' | 'cancelled' | 'already_finished'>
+setProjectStatus(project: Project, to: ProjectStatus): Result<Project, 'illegal_transition'>
+lockout(failures: SignInFailure[], now: Instant): { locked: false } | { locked: true; until: Instant }
 setPoints(task: Task, points: number): Result<Task, 'finished' | 'invalid_points'>
 review(e: Enrollment, task: Task, actor: User, decision: 'confirm' | 'reject', now: Instant)
   : Result<Enrollment, 'not_admin' | 'not_in_review'>
@@ -205,7 +220,8 @@ The use cases in `core` are pure. A Server Action loads the records through the 
 ## 9. Request flow
 - **Reads**: a route renders a feature's Server Component, which calls `queries.ts`, which uses the repositories from `web/server/adapters` and the pure functions from `core`.
 - **Writes**: a `<form>` posts to a Server Action. The action goes through `adminAction` or `volunteerAction` (session, role, Zod), then the core use case, then the repository save, then `revalidatePath`.
-- **Export**: a Route Handler builds the same view model as the screen, then hands it to the CSV, XLSX or PDF writer.
+- **Export**: a Route Handler builds the same view model as the screen, then hands it to the CSV, XLSX or PDF writer. The handler is exported from the `report-export` entry; the file in `web/app` only re-exports it. The Better Auth handler is exported from the `auth` entry the same way.
+- **Composition across features**: features never import each other. The Open Tabs Dock renders links to URLs (`/tasks/[id]/control`, `/projects/[id]/control`). The route files in `web/app` decide which feature renders at each URL, so `web/app` is the only place where features meet.
 
 ## 10. Multi-agent model
 - The orchestrator assigns a feature folder or core module and a branch `<agent>/<folder>` before work starts. The assignment is recorded in `ownership.json`.
@@ -213,4 +229,9 @@ The use cases in `core` are pure. A Server Action loads the records through the 
 - Work on a shared area (`core/*`, `design-system`, `shell`, `tools`, configuration) is its own assignment, serialized.
 
 ## Changelog
+- 2026-11-30 v0.6: SignInFailure record; nullable division for staff admins; project transitions (INV-T6); task advance rules (INV-T1a); cancelled projects and tasks in goals (INV-G1, INV-G2); wrong_division error; route handler and dock composition rules.
+- 2026-11-30 v0.5: INV-S5 sign-in lockout.
+- 2026-11-30 v0.4: task-control and project-control features; INV-S4 and INV-U1 from the approved states.
+- 2026-11-30 v0.3: INV-E6 is a confirmed requirement.
+- 2026-11-30 v0.2: task category adds administration; INV-E6 added for division-restricted categories.
 - 2026-11-30 v0.1: first draft.

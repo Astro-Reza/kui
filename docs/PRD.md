@@ -1,6 +1,6 @@
 # PRD: KUI Volunteer Tracker (Dashboard IO)
 
-Status: draft v0.1, 2026-11-30. A living document; every change is recorded in the changelog at the end.
+Status: draft v0.6, 2026-11-30. A living document; every change is recorded in the changelog at the end.
 Sources: Figma "Dashboard-IO-UNJ" (Admin and Volunteer sections), the AD/ART draft of 27 Nov 2026, REZA's answers of 30 Nov 2026.
 
 ## 1. Who it is for
@@ -27,7 +27,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 
 - **Project**: a camp, event or conference with dates, a type, contributors, and a points target per volunteer set by the admin.
 - **Task**: work inside a project. It has a category, a due date, a points value, and a number of spots.
-  - Categories in the design: **General** (anyone can take it, including Hospitality duty) and **Media & Design** (specialized). See open question Q1.
+  - Categories: **General** (anyone can take it, including Hospitality duty), **Media & Design** and **Administration**. The two division categories are specialized tasks for that division.
 - **Task status** (admin view): Backlog, Preparation, In Progress, Finished.
   - Backlog means the task is being prepared. A Backlog task may be marked **On hold** or **Cancelled** as a sub-category.
 - **Enrollment**: a volunteer joining a task. An enrolled volunteer can withdraw.
@@ -40,14 +40,19 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 ## 5. User flows
 
 ### Shared
-1. **Sign in** with username and password, with an optional "Keep me signed in". Wrong credentials show an error (state to be designed).
+1. **Sign in** with username and password, with an optional "Keep me signed in".
+   - One generic error covers a wrong username, a wrong password and an archived account.
+   - After 5 failed attempts for the same username within 15 minutes, sign-in for that username is locked for 15 minutes. The message shows the clock time it unlocks (for example "Try again after 18:25"), not a live countdown. A successful sign-in resets the count. Separately, each IP address is limited to 20 sign-in requests per minute.
+   - An expired session keeps the username and asks for the password again.
+   - "Forgot password" is hidden in v1.
+2a. **Account menu** has Sign out only. The theme follows the system.
 2. **Navigate** with the sidebar. The current page is highlighted. The header shows the date and the account icon.
 3. **Open Tabs Dock**: opening a task or project adds a tab. X closes it.
 
 ### Admin
-4. **Homepage**: shows the top performing volunteer overall and per division, ongoing projects with progress, the latest projects, upcoming General tasks, and upcoming Media & Design tasks.
+4. **Homepage**: shows the top performing volunteer overall and per division, ongoing projects with progress, the latest projects, and upcoming tasks in three panels: General, Media & Design, and Administration.
 5. **Projects**: stats (Projects, Finished, In Progress, On Hold, Cancelled), Recently Opened, and the project list. Search, Sort, View and Create.
-6. **Tasks**: tabs for the Kanban Board, General Task and Media and Design.
+6. **Tasks**: tabs for the Kanban Board, General Task, Media and Design, and Administration. The Administration tab is not drawn yet; it mirrors the Media and Design tab.
    - The kanban has Backlog, Preparation, In Progress and Finished columns.
    - The General Task tab shows stats, recently opened tasks, and the task list.
 7. **Volunteers**: a table of volunteers (name, email, division, role, points against the top scorer, active tasks, last active).
@@ -81,12 +86,28 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
     - Project goals table: confirmed and pending points against the target, tasks done and open, and status.
     - Period switch and export.
 
+### Admin dialogs (DESIGN.md §10.5)
+15. **Create project** and **Create task**. A task has a category (General, Media & Design or Administration), a due date, points and spots.
+16. **Task control panel**, opened from the task's tab in the Open Tabs Dock.
+    - While the task is active: move its status forward, set a backlog reason, and change its points.
+    - Once the task is finished: confirm or reject each enrollment in review.
+17. **Project control panel**, opened from the project's tab.
+18. **Add volunteer** and **Edit volunteer**. **Remove volunteer** (single or bulk) archives them.
+
+### States (DESIGN.md §10.1)
+19. Every panel has its own empty, no-results, loading and error state. "Try again" reloads only that panel, and one failing panel never blanks the page. The empty-state action shows only when the viewer can fix it.
+
 ### Exports
 14. Volunteers, Analytics and My Progress export to **CSV, XLSX and PDF**. An export carries the same rows and values the screen shows for the same filters and period.
 
 ## 6. Feature behavior rules
-- **Enrollable task**: status Backlog (not on hold, not cancelled) or Preparation, at least one spot left, project not finished or cancelled. *(Assumption A1)*
-- **Withdraw**: allowed until the task enters In Progress. *(Assumption A2)*
+- **Enrollable task**: status Backlog (not on hold, not cancelled) or Preparation, at least one spot left, project not finished or cancelled. Preparation tasks still take enrollments (confirmed by REZA, Q3).
+- **Division tasks**: Media & Design and Administration tasks can be taken only by volunteers of that division. General tasks are open to everyone. (confirmed by REZA, 2026-11-30)
+- **Project status**: Planned, In Progress, Finished, plus On Hold (returns to where it was) and Cancelled (final). Tasks of an on-hold project cannot take new enrollments. *(Assumption A7)*
+- **Task advance**: one step at a time. An on-hold Backlog task must be taken off hold before it advances. A cancelled task never advances. *(Assumption A8)*
+- **Cancelled work and goals**: a cancelled project has no goal status and is left out of goal counts. Points enrolled on a cancelled task do not count toward On track. *(Assumption A9)*
+- **Withdraw**: allowed until the task enters In Progress, after a confirm dialog. A volunteer who withdrew can enroll again while spots remain. *(Assumption A2)*
+- **Enroll**: the volunteer selects one or more tasks, then confirms them together in a confirm bar.
 - **Points editing**: allowed until the task is Finished. Confirmed points keep the value they had when confirmed.
 - **Point confirmation**: when a task is Finished, each of its enrollments goes into review. An admin confirms or rejects each one. The control for this lives in the task control panel opened from the dock (next design objective).
 - **Performance points**: the sum of confirmed points in the current membership period. *(Assumption A3)*
@@ -109,16 +130,26 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - Facility and room logging (ART Pasal 11–12)
 - Certificates, letters and attendance (Sekretaris and Administration duties)
 - A separate permission set for team leads or division heads
-- Every screen listed in `knowledge/claude/next-design-objectives.md` until it is designed
+- Still undesigned, so not built: Sort and View options, panel "…" menus, sidebar global search results, the Reports page, Edit Profile
 
 ## 8. Open questions
-- **Q1.** Task categories: the design has General and Media & Design. Do Administration-division tasks exist as a third category, or do they count as General?
 - **Q2.** Who is an admin: all BPH members and KUI staff, or only some of them?
-- **Q3.** Does "Preparation" mean the task is closed to new enrollments, or is it still open (A1 assumes open)?
 - **Q4.** Do performance points and ranks reset each membership period, or count from the start of membership (A3)?
 - **Q5.** Should a rejected point confirmation be possible, and does the volunteer see why?
 - **Q6.** Is the points target one number for all volunteers in a project, or set per volunteer?
 - **Q7.** What do the "vs last quarter" comparisons use when the period is 4 weeks or Year: the previous period of the same length?
 
+## Resolved questions
+- Q1 (2026-11-30): Administration is its own task category, like Media & Design.
+- Q3 (2026-11-30): Preparation tasks are still open for enrollment.
+- Q8 (2026-11-30): 5 failed attempts per username in 15 minutes lock that username for 15 minutes, showing the unlock time; 20 requests per minute per IP.
+- Q9 (2026-11-30): the admin homepage gets an Upcoming Administration tasks panel.
+- A6 (2026-11-30): division tasks are restricted to that division's volunteers; promoted from assumption to requirement.
+
 ## Changelog
+- 2026-11-30 v0.6: assumptions A7 to A9 on project status, task advance and cancelled work.
+- 2026-11-30 v0.5: Q8 and Q9 resolved.
+- 2026-11-30 v0.4: approved missing states and dialogs added (DESIGN.md §10); Q8 and Q9 opened.
+- 2026-11-30 v0.3: division-restricted tasks confirmed as a requirement.
+- 2026-11-30 v0.2: Administration task category added; Preparation stays enrollable; Q1 and Q3 resolved.
 - 2026-11-30 v0.1: first draft from the Phase 1 audit, the AD/ART and REZA's answers.
