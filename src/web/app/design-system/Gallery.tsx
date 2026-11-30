@@ -368,7 +368,6 @@ export function Gallery() {
       sidebar={
         <Sidebar
           entries={nav}
-          activeHref="/design-system"
           search={<SearchField variant="sidebar" label="Search" />}
           user={{ name: account.name, role: account.role }}
         />
@@ -485,6 +484,9 @@ export function Gallery() {
       </Section>
 
       <Section title="Panels and states">
+        <div className={styles["panel"]}>
+          <SectionHeader title="Top performing volunteer" as="h3" icon="trophy" />
+        </div>
         {panelStates.map((state, index) => (
           <div key={index} className={styles["panel"]}>
             <Panel
