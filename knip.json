@@ -4,7 +4,7 @@
     ".": {},
     "src/core": {},
     "src/web": {
-      "entry": ["design-system/tokens/tokens.ts"]
+      "entry": ["design-system/tokens/tokens.ts", "**/*.e2e.ts"]
     },
     "tools": {
       "entry": ["**/*.test.ts", "**/*.e2e.ts", "gates/axe-cli.ts"]
