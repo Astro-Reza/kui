@@ -134,7 +134,7 @@ Policy (needs the pull request context, so it runs in CI only):
 - **Local hooks** (lefthook): `pre-commit` rejects commits on `main` and runs the staged-file lint; `commit-msg` runs commitlint; `pre-push` runs `pnpm gate:fast` (types, lint, structure, unit tests). Hooks can be skipped locally, so CI repeats every one of them.
 - **Commit messages** (hook and CI): commitlint with `header-max-length 60`, `body-empty`, `subject-case lower-case`, `subject-full-stop never`, type enum `feat fix refactor test build ci chore docs`, and a footer allowlist that accepts only the attribution trailers `Co-Authored-By` and `Claude-Session`.
 - **Rebase before PR**: the ruleset's "require branch up to date" plus linear history.
-- **Cloud sessions**: the cloud harness names its branch itself (for example `claude/project-thread-xxxx`). The orchestrator's assignment names the `<agent>/<folder>` branch explicitly, and that explicit name is what the session pushes to. If a harness branch is ever pushed instead, `branch-name` fails it.
+- **Cloud sessions**: the cloud harness names its branch itself (for example `claude/project-thread-xxxx`). The orchestrator's assignment names the `<agent>/<folder>` branch explicitly (confirmed by REZA 2026-11-30), and that explicit name is what the session pushes to. If a harness branch is ever pushed instead, `branch-name` fails it.
 
 ## 6a. Sign-in limits
 - Per username: Better Auth rate limiting is not used for this; a pure `lockout` function in `core/people` decides from the stored failed-attempt timestamps and the injected `Clock` (INV-S5).
@@ -186,7 +186,7 @@ SDD section 7a gives each invariant an owner path and a kind. From that table:
 - **invariants-touched**: maps the changed paths of the pull request to invariant owners and writes the list of ids into the job summary. The PR description's "Invariants verified" heading must name each of them; `pr-body` checks that.
 
 ### AI reviewer (advisory)
-The `review` job runs a reviewer with the fixed prompt in `.agents/rules/verify.md` and posts its JSON as a PR comment. It receives the `invariants-touched` list, the diff, the SDD and the Figma frames the PR names. A false field or a non-empty `bugs` list marks the job red, but the job is not required, so a missing or changed AI provider never blocks a merge. The reviewer that runs it is replaceable; the prompt and the JSON schema are the contract. Antigravity review comes after all required gates pass.
+The `review` job runs a reviewer with the fixed prompt in `.agents/rules/verify.md` and posts its JSON as a PR comment. It receives the `invariants-touched` list, the diff, the SDD and the Figma frames the PR names. A false field or a non-empty `bugs` list marks the job red, but the job is not required, so a missing or changed AI provider never blocks a merge. The reviewer that runs it is replaceable; the prompt and the JSON schema are the contract. A finding states the input and the wrong result, never a hedge. Antigravity review comes after all required gates pass.
 
 ## 10. Design tokens pipeline
 1. `design/tokens.json` is exported from the Figma variables (Primitives and Tokens collections, Dark and Light modes), text styles and effect styles.
@@ -294,7 +294,7 @@ One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/fe
 8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
-- 2026-11-30 v0.6: Phase 2 proposal. Core is a workspace package with an exports map; all timers banned (no motion in v1); motion properties banned in CSS; no-comments for YAML and JSON; ownership read from main; squash merge with PR title gate; pr-body size check; ruleset-present; AI review advisory and mechanical invariant checks required; gate catalogue with self-tests (section 12); Phase 3 build order (section 13); strength column in section 11.
+- 2026-11-30 v0.6: REZA confirmed: AI review advisory with plain, evidence-only findings; squash merge only; cloud sessions push to the assigned branch name; REZA applies the main ruleset in Phase 3. Phase 2 proposal. Core is a workspace package with an exports map; all timers banned (no motion in v1); motion properties banned in CSS; no-comments for YAML and JSON; ownership read from main; squash merge with PR title gate; pr-body size check; ruleset-present; AI review advisory and mechanical invariant checks required; gate catalogue with self-tests (section 12); Phase 3 build order (section 13); strength column in section 11.
 - 2026-11-30 v0.5: Turso (libSQL) replaces PostgreSQL; database section 6b.
 - 2026-11-30 v0.4: README in the allowlist; .claude/rules pointer; app-thin allows re-exported route handlers.
 - 2026-11-30 v0.3: sign-in limits (section 6a).
