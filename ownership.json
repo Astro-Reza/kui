@@ -6,7 +6,8 @@
   "claude/docs": {
     "owner": "claude",
     "paths": [
-      "docs/**",
+      "docs/PRD.md",
+      "docs/SDD.md",
       "README.md",
       "AGENTS.md",
       "CLAUDE.md",
@@ -16,21 +17,29 @@
       ".agent/**"
     ]
   },
-  "claude/foundation": {
+  "claude/design-system": {
+    "owner": "claude",
+    "paths": [
+      "src/web/design-system/**",
+      "src/web/shell/**",
+      "src/web/app/**",
+      "design/**",
+      "tools/tokens/**",
+      "docs/DESIGN.md",
+      "docs/TSD.md"
+    ]
+  },
+  "claude/gates": {
     "owner": "claude",
     "paths": [
       ".github/**",
-      "tools/**",
       "gates/**",
-      "design/**",
-      "src/core/shared/**",
-      "src/core/package.json",
-      "src/core/tsconfig.json",
-      "src/web/package.json",
-      "src/web/tsconfig.json",
-      "src/web/next.config.ts",
-      "src/web/app/**",
-      "src/web/design-system/tokens/**",
+      "tools/checks/**",
+      "tools/gates/**",
+      "tools/eslint-plugin-local/**",
+      "tools/review/**",
+      "tools/package.json",
+      "tools/tsconfig.json",
       "package.json",
       "pnpm-lock.yaml",
       "pnpm-workspace.yaml",
@@ -47,7 +56,12 @@
       "commitlint.config.mjs",
       "vitest.config.ts",
       "playwright.config.ts",
-      "tsconfig.base.json"
+      "tsconfig.base.json",
+      "src/core/package.json",
+      "src/core/tsconfig.json",
+      "src/web/package.json",
+      "src/web/tsconfig.json",
+      "src/web/next.config.ts"
     ]
   }
 }
