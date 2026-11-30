@@ -8,9 +8,13 @@
     "start": "next start"
   },
   "dependencies": {
+    "@kui/core": "workspace:*",
+    "@libsql/client": "0.18.0",
+    "drizzle-orm": "0.45.4",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",
