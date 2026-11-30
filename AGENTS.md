@@ -9,11 +9,11 @@ The single source of truth for every AI agent in this repository. `CLAUDE.md` an
 4. `docs/DESIGN.md`: tokens, components and states.
 
 ## Current phase
-Phase 1 is done. No code exists yet, so the gates in TSD are planned, not running. Until Phase 3 proves them, follow the rules below by hand. Once a gate exists, the gate is the rule.
+Phase 1 is done. The Phase 2 proposal is TSD sections 9, 11, 12 and 13. No code exists yet, so the gates in TSD are planned, not running. Until Phase 3 proves them, follow the rules below by hand. Once a gate exists, the gate is the rule.
 
 ## Structure
 - `src/core`: pure domain logic. Imports nothing from `src/web` and no framework or I/O package.
-- `src/web`: Next.js, React, CSS, adapters. Imports `src/core` only through `@core/<module>`.
+- `src/web`: Next.js, React, CSS, adapters. Imports `src/core` only through `@kui/core/<module>`.
 - `src/web/features/<feature>`: one folder per user-visible feature. Features never import each other. `src/web/app` is the only place they meet.
 - Shared UI goes to `src/web/design-system`. Shared logic goes to `src/core`.
 

@@ -1,6 +1,6 @@
 # Verification layer
 
-Run on every pull request after all mechanical gates pass. Read the pull request description, the diff, the SDD invariants and the Figma frames the change claims to implement.
+Run on every pull request after all mechanical gates pass. The result is advisory; it is not a required check (TSD section 9). Read the `invariants-touched` list from the job summary, the pull request description, the diff, the SDD invariants and the Figma frames the change claims to implement.
 
 Output exactly this JSON. The check fails if any boolean is false or `bugs` is not empty.
 
