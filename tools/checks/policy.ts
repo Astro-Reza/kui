@@ -212,6 +212,12 @@ const subsetDifferences = (expected: Json, actual: Json, path: string): string[]
     : [`${path} is ${JSON.stringify(actual)} on GitHub, ${JSON.stringify(expected)} in the file`];
 };
 
+const hiddenFromToken = (expected: JsonObject, live: Json): JsonObject => {
+  if (!isObject(live) || "bypass_actors" in live) return expected;
+  console.log("[ruleset-present] bypass_actors is hidden from this token, so it is not compared");
+  return Object.fromEntries(Object.entries(expected).filter(([key]) => key !== "bypass_actors"));
+};
+
 interface RulesetSummary {
   readonly id: number;
   readonly name: string;
@@ -221,7 +227,7 @@ interface RulesetSummary {
 export const rulesetPresent: Check = {
   id: "ruleset-present",
   run: async (context) => {
-    const expected = JSON.parse(read(context.root, ".github/rulesets/main.json")) as Json & {
+    const expected = JSON.parse(read(context.root, ".github/rulesets/main.json")) as JsonObject & {
       readonly name: string;
     };
     const path = context.env["KUI_LIVE_RULESET"];
@@ -234,7 +240,8 @@ export const rulesetPresent: Check = {
       if (match === undefined) return [`no ruleset named ${expected.name} is active on GitHub`];
       live = (await githubApi(context, `/rulesets/${String(match.id)}`)) as Json;
     }
-    return subsetDifferences(expected, live, "ruleset");
+    const comparable = hiddenFromToken(expected, live);
+    return subsetDifferences(comparable, live, "ruleset");
   },
 };
 
