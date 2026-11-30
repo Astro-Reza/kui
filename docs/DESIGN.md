@@ -1,6 +1,6 @@
 # DESIGN.md: Dashboard IO visual system
 
-Status: v0.2, 2026-11-30. Living document; changes are recorded in the changelog.
+Status: v0.4, 2026-11-30. Living document; changes are recorded in the changelog.
 Source: Figma `WqwbailLITfP3B4TbWuvXe`, page "Main WebApp Design" (components on page "Components"). Values below were read from the Figma variables on 2026-11-30. `design/tokens.json` in the repo will be generated from the same variables and is the single source of truth for code.
 
 ## 1. Principles
@@ -180,15 +180,14 @@ There are no motion tokens or prototype transitions in the file. v1 uses no anim
 | Avatar, Division Tag | Size × Division; Division (4) | `Avatar`, `DivisionTag` |
 | Volunteer Table Header, Volunteer Row, Table Footer, Page Item, Selection Bar | Row: Default, Hover, Selected | `DataTable` parts |
 | Scrollbar | — | CSS only |
-| *Review Flag* (addition) | — | none; design-review marker only |
-| *State / Empty* (addition) | Title, Body, Icon, Show Action | `EmptyState` |
-| *State / Error* (addition) | Title, Body, Show Action | `ErrorState` |
-| *Skeleton* (addition) | resize to content | `Skeleton` |
-| *Inline Alert* (addition) | Tone: Danger, Info | `InlineAlert` |
-| *Dialog Header* (addition) | Title | `Dialog` (header part) |
-| *Menu Item* (addition) | Default, Hover, Selected | `Menu`, `MenuItem` |
-| *Focus Ring* (addition) | — | CSS `:focus-visible` outline |
-| *Enroll Task Row* (addition) | Available, Selected, Full, Enrolled, Started | `EnrollTaskRow` (project-enrollment) |
+| *State / Empty* (added 30 Nov) | Title, Body, Icon, Show Action | `EmptyState` |
+| *State / Error* (added 30 Nov) | Title, Body, Show Action | `ErrorState` |
+| *Skeleton* (added 30 Nov) | resize to content | `Skeleton` |
+| *Inline Alert* (added 30 Nov) | Tone: Danger, Info | `InlineAlert` |
+| *Dialog Header* (added 30 Nov) | Title | `Dialog` (header part) |
+| *Menu Item* (added 30 Nov) | Default, Hover, Selected | `Menu`, `MenuItem` |
+| *Focus Ring* (added 30 Nov) | — | CSS `:focus-visible` outline |
+| *Enroll Task Row* (added 30 Nov) | Available, Selected, Full, Enrolled, Started | `EnrollTaskRow` (project-enrollment) |
 
 Code Connect mappings are added in Phase 4 if the Figma plan supports them.
 
@@ -202,11 +201,11 @@ Code Connect mappings are added in Phase 4 if the Figma plan supports them.
 - **Light-mode contrast to check**: the "On Track" chip text and avatar icons in the volunteer Light frames.
 - Three stray Inter 36 text layers, one per section.
 - Text style drift (section 4).
-- Missing states and the undesigned screens that the PRD defines are now drawn for review (section 10). What is still undesigned is listed in 10.6.
+- Missing states and the undesigned screens that the PRD defines are drawn and approved (section 10). What is still undesigned is listed in 10.6.
 
-## 10. Additions for review (30 Nov 2026)
+## 10. Missing states and dialogs (approved 30 Nov 2026)
 
-All of this is waiting for REZA's review. It lives on its own Figma page, **"Missing States · for review"**, so nothing on "Main WebApp Design" changed. Each board and frame carries a yellow **ADDITION FOR REVIEW** flag (the Review Flag component). Every board is drawn once and shown in Dark and Light through the Tokens collection modes. No token, text style or effect style was added. The new local components sit on the Components page in the frame "Additions for review (30 Nov 2026)".
+REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missing States · approved"**. The review flags were removed after approval. Every board is drawn once and shown in Dark and Light through the Tokens collection modes. No token, text style or effect style was added. The new local components sit on the Components page in the frame "Additions (approved by REZA, 30 Nov 2026)".
 
 ### 10.1 Empty, loading and error
 - **Empty**: State / Empty inside the panel. It shows a muted icon on `bg/raised`, a title (UI/Heading, `text/primary`), a body (UI/Body, `text/subtle`) and an optional Secondary Compact Button. The action shows only when the viewer can fix the emptiness: admins get "Create project", "Create task" or "Add volunteer"; volunteers get "Browse projects".
@@ -237,7 +236,8 @@ All of this is waiting for REZA's review. It lives on its own Figma page, **"Mis
 - **Withdraw**: available while the task is Backlog or Preparation (A2). It opens a confirm dialog with a Danger "Withdraw" button. Re-enrolling is allowed while spots remain (INV-E2 counts only non-withdrawn enrollments).
 
 ### 10.5 Administration category and dialogs
-- **Administration** is a task category alongside General and Media & Design (REZA, 30 Nov). The Tasks page gets a fourth tab, "Administration", with the same stats, Recently Opened and task list. In the review frames the Tab Bar is detached. After approval, add the tab to the Tab Bar component. In the data model, `Task.category` becomes `general | media_design | administration`.
+- **Administration** is a task category alongside General and Media & Design (REZA, 30 Nov). The Tasks page gets a fourth tab, "Administration", with the same stats, Recently Opened and task list. The Tab Bar component now has the fourth tab, so every Tasks screen on "Main WebApp Design" shows it. In the data model, `Task.category` becomes `general | media_design | administration`.
+- **Admin Homepage**: a third task panel, "Administration Tasks", sits next to Upcoming Tasks and Media & Design Tasks (REZA, Q9). It is a copy of the Media & Design panel, and the three panels share the row at 343 px each. This is on "Main WebApp Design", Dark `2031:3` and Light `2051:1544`.
 - **Dialogs**: Dialog Header (Heading/H3 and X), body, and a right-aligned footer of Compact Buttons. Each dialog sits on `bg/surface` with a `border/default` stroke, `radius/card` and Shadow/Card, 560 wide (720 for control panels).
   - Admin: Create project, Create task (with Category including Administration), Task control panel (active: status forward only, backlog reason, points), Task control panel (finished: confirm or reject each enrollment in review), Project control panel, Add volunteer (Edit uses the same layout), and Remove volunteer, single and bulk. Remove archives the volunteer (A5).
   - Form field error: the field border turns `icon/danger`, with a UI/Caption Medium `text/danger` message under it.
@@ -248,7 +248,6 @@ All of this is waiting for REZA's review. It lives on its own Figma page, **"Mis
   - `border/focus`, today `icon/accent`
   - `bg/skeleton`, today `bg/button-secondary`
   - `overlay/scrim` for the backdrop behind dialogs. No scrim is drawn yet, because no existing token fits.
-- **Admin homepage**: should it get an "Upcoming Administration tasks" panel next to Upcoming Tasks and Media & Design Tasks? It is not drawn, because it changes the homepage layout.
 - **Rate limit**: how many attempts are allowed, and how long is the wait? Should the wait be shown as a countdown?
 - **Q5**: should Reject exist, and does the volunteer see a reason? Reject is drawn but waits on this answer.
 - **Q6**: is the points target one number per project, or set per volunteer? It is drawn as one number.
@@ -262,5 +261,7 @@ All of this is waiting for REZA's review. It lives on its own Figma page, **"Mis
   - Layouts narrower than 1920 px
 
 ## Changelog
+- 2026-11-30 v0.4: added the Administration Tasks panel to the admin Homepage, Dark and Light (REZA, Q9).
+- 2026-11-30 v0.3: REZA approved section 10. Removed the review flags, added the Administration tab to the Tab Bar component, and renamed the Figma page to "Missing States · approved".
 - 2026-11-30 v0.2: added section 10, the missing states and dialogs drawn for review on the Figma page "Missing States · for review", and the new components in section 8.
 - 2026-11-30 v0.1: first version after restructuring the volunteer section and rebuilding its Light mode.

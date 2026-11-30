@@ -1,17 +1,18 @@
 # TSD: KUI Volunteer Tracker
 
-Status: draft v0.1, 2026-11-30. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks.
+Status: draft v0.4, 2026-11-30. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks.
 
 ## 1. Repository root
 
 ```
 AGENTS.md                single source of truth for agents
+README.md                human entry point
 CLAUDE.md -> AGENTS.md   symlink
 GEMINI.md -> AGENTS.md   symlink
 .agents/
-  skills/                tool-neutral skills
   rules/                 tool-neutral rules
-.claude/skills  -> ../.agents/skills   symlink
+  skills/                tool-neutral skills (added when the first one exists)
+.claude/rules   -> ../.agents/rules    symlink (Claude Code)
 .agent/rules    -> ../.agents/rules    symlink (Antigravity)
 docs/                    PRD.md, SDD.md, TSD.md, DESIGN.md
 design/                  tokens.json, baselines/
@@ -65,14 +66,14 @@ A dependency not in this table fails the `deps-documented` check, which compares
 - `local/no-comments`: every comment is an error, in every file type the linter reads.
 - `local/feature-public-entry`: imports into `web/features/<x>/` from outside `<x>` must target `index.ts`.
 - `local/action-through-guard`: a `"use server"` export must be the result of `adminAction(...)` or `volunteerAction(...)` (INV-S1).
-- `local/no-retry`: bans identifiers and packages named like `retry`, `p-retry`, `backoff`, and loops around `await` with a counter and a catch.
+- `local/no-retry`: bans identifiers and packages named like `retry`, `p-retry`, `backoff`, and loops around `await` with a counter and a catch. A panel's "Try again" button is allowed, because the user triggers it; it re-runs the panel's query once per click.
 
 ### dependency-cruiser
 - `core-not-to-web`: `^src/core` must not import `^src/web`.
 - `core-no-io`: `^src/core` may import only `zod` from `node_modules`, and no `node:` builtins.
 - `web-to-core-public-only`: `^src/web` may import `^src/core/[^/]+/index\.ts$` only.
 - `feature-isolation`: `^src/web/features/([^/]+)/` must not import `^src/web/features/(?!\1)`.
-- `app-thin`: `^src/web/app` may import only features, shell and design-system entries.
+- `app-thin`: `^src/web/app` may import only `features/*/index.ts`, `shell` and `design-system` entries. Route Handlers (export, auth) are exported from feature entries and only re-exported in `web/app`.
 - `no-circular`, `no-orphans`: error.
 
 ### Stylelint
@@ -83,8 +84,8 @@ A dependency not in this table fails the `deps-documented` check, which compares
 
 ## 5. Structure checks (`tools/checks`, run by `pnpm gate:structure`)
 - **feature-shape**: every folder in `src/web/features` has `index.ts` and at least one `*.test.tsx`; no nested feature folders.
-- **markdown-allowlist**: the only `.md` files allowed are `AGENTS.md`, `docs/PRD.md`, `docs/SDD.md`, `docs/TSD.md`, `docs/DESIGN.md`, and files under `.agents/`. Any other `.md` fails.
-- **agent-pointers**: `CLAUDE.md` and `GEMINI.md` are symlinks to `AGENTS.md`; `.claude/skills` and `.agent/rules` are symlinks into `.agents/`.
+- **markdown-allowlist**: the only `.md` files allowed are `README.md`, `AGENTS.md`, `docs/PRD.md`, `docs/SDD.md`, `docs/TSD.md`, `docs/DESIGN.md`, and files under `.agents/`. Any other `.md` fails.
+- **agent-pointers**: `CLAUDE.md` and `GEMINI.md` are symlinks to `AGENTS.md`; `.claude/rules` and `.agent/rules` are symlinks to `.agents/rules`. When `.agents/skills` exists, `.claude/skills` must link to it.
 - **tokens-fresh**: regenerates tokens from `design/tokens.json` and fails if the result differs from the committed files.
 - **deps-documented**: every dependency in `package.json` appears in TSD section 3.
 - **corrections-gated**: every entry in `gates/corrections.json` names a gate id that exists (an ESLint rule, dependency-cruiser rule, Stylelint rule, check, or test id). An entry without a gate must say `"gate": null` and give a `reason`.
@@ -95,8 +96,13 @@ A dependency not in this table fails the `deps-documented` check, which compares
 - **ownership.json**: `{ "<branch>": { "owner": "<agent>", "paths": ["src/web/features/projects/**", …] } }`. Written by the orchestrator before work starts.
 - **Owned paths**: CI fails when a PR changes a file outside its branch's `paths`. Two branches may not list overlapping paths; the `ownership-disjoint` check enforces that.
 - **Local hook** (lefthook `pre-commit`): rejects commits on `main`, and rejects commits when `$AGENT_ID` does not match the branch owner in `ownership.json`.
-- **Commit messages** (lefthook `commit-msg` and CI): commitlint with `header-max-length 60`, `body-empty`, `footer-empty` (except the required attribution trailers), `subject-case lower-case`, `subject-full-stop never`, and type enum `feat fix refactor test build ci chore`.
+- **Commit messages** (lefthook `commit-msg` and CI): commitlint with `header-max-length 60`, `body-empty`, `footer-empty` (except the required attribution trailers), `subject-case lower-case`, `subject-full-stop never`, and type enum `feat fix refactor test build ci chore docs`.
 - **Rebase before PR**: the ruleset's "require branch up to date" plus linear history.
+
+## 6a. Sign-in limits
+- Per username: Better Auth rate limiting is not used for this; a pure `lockout` function in `core/people` decides from the stored failed-attempt timestamps and the injected `Clock` (INV-S5).
+- Per IP: a Vercel Firewall rule allows 20 POST requests per minute to the sign-in route.
+- No timer runs in the browser; the message shows the unlock clock time.
 
 ## 7. Tests
 - **Vitest**: `src/core/**/*.test.ts` (unit and property), `src/web/**/*.test.tsx` (components with happy-dom).
@@ -166,4 +172,7 @@ The reviewer is advisory to the human. Antigravity review comes after all gates 
 | No hardcoded colors, sizes and fonts | Stylelint strict values; ESLint literal bans; `tokens-fresh` |
 
 ## Changelog
+- 2026-11-30 v0.4: README in the allowlist; .claude/rules pointer; app-thin allows re-exported route handlers.
+- 2026-11-30 v0.3: sign-in limits (section 6a).
+- 2026-11-30 v0.2: clarified that user-triggered "Try again" is not an automatic retry.
 - 2026-11-30 v0.1: first draft.
