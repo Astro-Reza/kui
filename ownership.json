@@ -6,7 +6,8 @@
   "claude/docs": {
     "owner": "claude",
     "paths": [
-      "docs/**",
+      "docs/PRD.md",
+      "docs/SDD.md",
       "README.md",
       "AGENTS.md",
       "CLAUDE.md",
@@ -16,38 +17,16 @@
       ".agent/**"
     ]
   },
-  "claude/foundation": {
+  "claude/design-system": {
     "owner": "claude",
     "paths": [
-      ".github/**",
-      "tools/**",
-      "gates/**",
-      "design/**",
-      "src/core/shared/**",
-      "src/core/package.json",
-      "src/core/tsconfig.json",
-      "src/web/package.json",
-      "src/web/tsconfig.json",
-      "src/web/next.config.ts",
+      "src/web/design-system/**",
+      "src/web/shell/**",
       "src/web/app/**",
-      "src/web/design-system/tokens/**",
-      "package.json",
-      "pnpm-lock.yaml",
-      "pnpm-workspace.yaml",
-      ".npmrc",
-      ".node-version",
-      ".gitignore",
-      ".prettierrc.json",
-      ".prettierignore",
-      "lefthook.yml",
-      "eslint.config.mjs",
-      "stylelint.config.mjs",
-      ".dependency-cruiser.cjs",
-      "knip.json",
-      "commitlint.config.mjs",
-      "vitest.config.ts",
-      "playwright.config.ts",
-      "tsconfig.base.json"
+      "design/**",
+      "tools/tokens/**",
+      "docs/DESIGN.md",
+      "docs/TSD.md"
     ]
   }
 }
