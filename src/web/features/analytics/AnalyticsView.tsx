@@ -32,7 +32,7 @@ export function AnalyticsView({ range, data }: AnalyticsViewProps) {
         </div>
         <div className={styles["actions"]}>
           <PeriodSwitch period={period} />
-          <ExportMenu period={period} />
+          <ExportMenu period={period} enabled={false} />
         </div>
       </header>
       <KpiRow period={period} load={data.kpis} />

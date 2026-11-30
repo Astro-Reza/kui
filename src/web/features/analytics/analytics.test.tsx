@@ -270,6 +270,11 @@ describe("chart", () => {
   });
 });
 
+test("export stays disabled until the report export route exists", () => {
+  render(<AnalyticsView range={range} data={ready} />);
+  expect(screen.getByRole("button", { name: "Export report" }).hasAttribute("disabled")).toBe(true);
+});
+
 test("exports link to the report route with the format and period", () => {
   expect(exportHref("xlsx", "4w")).toBe("/analytics/export?format=xlsx&period=4w");
 });

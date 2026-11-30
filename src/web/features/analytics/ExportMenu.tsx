@@ -14,10 +14,21 @@ export const exportHref = (format: ExportFormat, period: Period): string =>
 
 const menuId = "analytics-export";
 
-export function ExportMenu({ period }: { readonly period: Period }) {
+interface ExportMenuProps {
+  readonly period: Period;
+  readonly enabled: boolean;
+}
+
+export function ExportMenu({ period, enabled }: ExportMenuProps) {
   return (
     <>
-      <Button variant="secondary" size="compact" icon="line-download" popoverTarget={menuId}>
+      <Button
+        variant="secondary"
+        size="compact"
+        icon="line-download"
+        popoverTarget={menuId}
+        disabled={!enabled}
+      >
         Export report
       </Button>
       <Menu id={menuId} label="Export report">
