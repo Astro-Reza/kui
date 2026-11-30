@@ -64,7 +64,7 @@ export interface VolunteersProps {
   readonly onAdd: (draft: VolunteerDraft) => Promise<Outcome>;
   readonly onEdit: (id: string, draft: VolunteerDraft) => Promise<Outcome>;
   readonly onRemove: (ids: readonly string[]) => Promise<Outcome>;
-  readonly onExport: (format: ExportFormat, filters: VolunteerFilters) => void;
+  readonly onExport?: ((format: ExportFormat, filters: VolunteerFilters) => void) | undefined;
 }
 
 type Editing =
@@ -284,22 +284,24 @@ export function Volunteers({ load, onReload, onAdd, onEdit, onRemove, onExport }
             variant="secondary"
             icon="line-download"
             popoverTarget="volunteers-export"
-            disabled={load.kind !== "ready"}
+            disabled={onExport === undefined || load.kind !== "ready"}
           >
             Export
           </Button>
-          <Menu id="volunteers-export" label="Export volunteers">
-            {exportFormats.map((format) => (
-              <MenuItem
-                key={format}
-                onSelect={() => {
-                  onExport(format, filters);
-                }}
-              >
-                {exportLabel[format]}
-              </MenuItem>
-            ))}
-          </Menu>
+          {onExport !== undefined && (
+            <Menu id="volunteers-export" label="Export volunteers">
+              {exportFormats.map((format) => (
+                <MenuItem
+                  key={format}
+                  onSelect={() => {
+                    onExport(format, filters);
+                  }}
+                >
+                  {exportLabel[format]}
+                </MenuItem>
+              ))}
+            </Menu>
+          )}
           {addButton}
         </div>
       </div>

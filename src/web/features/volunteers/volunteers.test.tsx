@@ -299,6 +299,12 @@ describe("volunteers page", () => {
     expect(screen.getByLabelText("Username").getAttribute("aria-invalid")).toBe("true");
   });
 
+  test("export stays disabled until an export handler is given", () => {
+    renderPage(ready, { onExport: undefined });
+    expect(screen.getByRole("button", { name: "Export" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByRole("menuitem", { name: "CSV", hidden: true })).toBeNull();
+  });
+
   test("export sends the chosen format with the current filters", () => {
     const props = renderPage(ready);
     fireEvent.change(screen.getByRole("combobox", { name: "Role" }), { target: { value: "member" } });
