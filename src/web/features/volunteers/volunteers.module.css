@@ -68,6 +68,7 @@
 .fieldset {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-grid-2);
   margin: 0;
   padding: 0;

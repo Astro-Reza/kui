@@ -87,7 +87,7 @@ const columns = (order: PointsOrder, onSort: () => void): readonly DataColumn[] 
   { key: "division", header: "Division", width: "division" },
   { key: "role", header: "Role", width: "role" },
   { key: "points", header: "Points", width: "points", sort: order, onSort },
-  { key: "active", header: "Active tasks", width: "count" },
+  { key: "active", header: "Active tasks", width: "count", align: "end" },
   { key: "lastActive", header: "Last active", width: "date" },
   { key: "actions", header: "Actions", width: "actions", align: "end" },
 ];
@@ -179,6 +179,7 @@ export function Volunteers({ load, onReload, onAdd, onEdit, onRemove, onExport }
   const current = Math.min(page, pages);
   const shown = pageOf(visible, current);
   const counts = divisionCounts(all);
+  const countOf = (count: number) => (load.kind === "ready" ? { count } : {});
   const chosen = all.filter((volunteer) => selected.has(volunteer.id));
 
   const changeFilters = (next: VolunteerFilters) => {
@@ -320,11 +321,11 @@ export function Volunteers({ load, onReload, onAdd, onEdit, onRemove, onExport }
             name="volunteers-division"
             value={filters.division}
             segments={[
-              { value: "all", label: "All", count: counts.all },
+              { value: "all", label: "All", ...countOf(counts.all) },
               ...divisions.map((division) => ({
                 value: division,
                 label: divisionName[division],
-                count: counts[division],
+                ...countOf(counts[division]),
               })),
             ]}
             onChange={(value) => {
