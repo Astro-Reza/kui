@@ -1,0 +1,124 @@
+# PRD: KUI Volunteer Tracker (Dashboard IO)
+
+Status: draft v0.1, 2026-11-30. A living document; every change is recorded in the changelog at the end.
+Sources: Figma "Dashboard-IO-UNJ" (Admin and Volunteer sections), the AD/ART draft of 27 Nov 2026, REZA's answers of 30 Nov 2026.
+
+## 1. Who it is for
+
+| User | Who they are | What they need |
+|---|---|---|
+| Admin | BPH (Ketua Tim, Sekretaris, Ketua Bagian Hospitality, Ketua Divisi Media & Design, Ketua Divisi Administration) and KUI staff | Plan projects and tasks, set points, see who does what, measure performance, export reports |
+| Volunteer | Active UNJ students selected into the team (identified by NIM) | Find tasks to join, track their own tasks, points, rank and project goals |
+
+There are two sections in v1: Admin and Volunteer. Finer roles (team lead, division head) are data labels on a person, not separate permission sets.
+
+## 2. Problem
+
+The KUI volunteer team runs camps, events and conferences with tasks spread across two divisions plus a Hospitality duty that every volunteer must do. Today the team cannot see in one place who is enrolled in what, how points add up, or whether each project's goals are on track. Performance evaluation (mid-term at month 6, end of the one-year period) needs that record.
+
+## 3. Organization model (from the AD/ART)
+
+- Divisions: **Media & Design** and **Administration**. Every volunteer belongs to exactly one.
+- **Hospitality** is not a division. It is a mandatory duty for every volunteer (the buddy role), coordinated by the Ketua Bagian Hospitality.
+- Positions: Ketua Tim, Sekretaris, Ketua Bagian Hospitality, Ketua Divisi Media & Design, Ketua Divisi Administration, Anggota (member).
+- A membership period is one calendar year (two semesters).
+
+## 4. Core concepts
+
+- **Project**: a camp, event or conference with dates, a type, contributors, and a points target per volunteer set by the admin.
+- **Task**: work inside a project. It has a category, a due date, a points value, and a number of spots.
+  - Categories in the design: **General** (anyone can take it, including Hospitality duty) and **Media & Design** (specialized). See open question Q1.
+- **Task status** (admin view): Backlog, Preparation, In Progress, Finished.
+  - Backlog means the task is being prepared. A Backlog task may be marked **On hold** or **Cancelled** as a sub-category.
+- **Enrollment**: a volunteer joining a task. An enrolled volunteer can withdraw.
+  - In the volunteer view, a task the volunteer joined that has not started appears under **Enrolled**. After that it follows the task's status: Preparation, In Progress, Finished.
+- **Open for enrollment**: the tasks, and the projects containing them, that a volunteer can still join.
+- **Points**: the admin sets a task's points when creating it and can change them while the task is still active. Points count toward a volunteer's performance only after an admin confirms them. Points in review are not counted.
+- **Project goal** (per volunteer, per project): Achieved, On track, Enroll in more, or Not achieved.
+- **Open Tabs Dock**: the tasks and projects the user currently has open. X closes a tab. Opening a tab is where the admin will control a task or project (designed later).
+
+## 5. User flows
+
+### Shared
+1. **Sign in** with username and password, with an optional "Keep me signed in". Wrong credentials show an error (state to be designed).
+2. **Navigate** with the sidebar. The current page is highlighted. The header shows the date and the account icon.
+3. **Open Tabs Dock**: opening a task or project adds a tab. X closes it.
+
+### Admin
+4. **Homepage**: shows the top performing volunteer overall and per division, ongoing projects with progress, the latest projects, upcoming General tasks, and upcoming Media & Design tasks.
+5. **Projects**: stats (Projects, Finished, In Progress, On Hold, Cancelled), Recently Opened, and the project list. Search, Sort, View and Create.
+6. **Tasks**: tabs for the Kanban Board, General Task and Media and Design.
+   - The kanban has Backlog, Preparation, In Progress and Finished columns.
+   - The General Task tab shows stats, recently opened tasks, and the task list.
+7. **Volunteers**: a table of volunteers (name, email, division, role, points against the top scorer, active tasks, last active).
+   - Search by name or email. Filter by division (segmented) and by role.
+   - Select rows to bulk delete. Each row has edit and delete. Export and Add volunteer.
+8. **Analytics**:
+   - Four KPIs (active volunteers, tasks completed, average points per volunteer per week, completed on time), each compared with the previous period.
+   - Average points per week, this period against the previous one.
+   - Top volunteers, volunteers by division, tasks by status, active projects, and the top performer of each division.
+   - Period: 4 weeks, Quarter or Year. Export.
+
+### Volunteer
+9. **Homepage**:
+   - Profile card, Performance Points (confirmed only), Overall Rank and Division Rank.
+   - Next Tasks: enrolled tasks, soonest due first, with days left and status. "View all tasks" opens the Task page.
+   - My Projects: progress toward the target, with an On track or Enroll in more chip.
+   - Open for Enrollment: Enroll opens the project page.
+   - Project Goals: counts of Achieved, In progress and Not achieved.
+10. **Projects**:
+    - Stats: Open for Enrollment, Enrolled, In Progress, Finished, Goals Achieved. Clicking a stat filters the list.
+    - Recently Opened, and all projects (newest first). "View tasks" opens Project Detail.
+11. **Project Detail and enrollment**:
+    - Tasks You Can Take shows division, due date, points and spots left. Enroll marks a task Selected, then the volunteer confirms. Full tasks are disabled. A volunteer can withdraw.
+    - Your Goal Here shows the target, with a bar split into earned and enrolled points and how many more points are needed.
+    - Your Tasks in This Project.
+12. **Task**: a kanban with Enrolled, Preparation, In Progress and Finished columns. Each card shows the title, project, due date, division and points.
+13. **My Progress**:
+    - Four KPIs (total points, leaderboard rank, tasks completed, completed on time) against the last period.
+    - Points per week against the division average over the last 12 weeks.
+    - Top volunteers, with the volunteer highlighted and the gap to first and third place.
+    - Project goals table: confirmed and pending points against the target, tasks done and open, and status.
+    - Period switch and export.
+
+### Exports
+14. Volunteers, Analytics and My Progress export to **CSV, XLSX and PDF**. An export carries the same rows and values the screen shows for the same filters and period.
+
+## 6. Feature behavior rules
+- **Enrollable task**: status Backlog (not on hold, not cancelled) or Preparation, at least one spot left, project not finished or cancelled. *(Assumption A1)*
+- **Withdraw**: allowed until the task enters In Progress. *(Assumption A2)*
+- **Points editing**: allowed until the task is Finished. Confirmed points keep the value they had when confirmed.
+- **Point confirmation**: when a task is Finished, each of its enrollments goes into review. An admin confirms or rejects each one. The control for this lives in the task control panel opened from the dock (next design objective).
+- **Performance points**: the sum of confirmed points in the current membership period. *(Assumption A3)*
+- **Ranks**: Overall Rank compares a volunteer with all active volunteers. Division Rank compares them only within their own division. Ties share a rank (1, 2, 2, 4). *(Assumption A4)*
+- **Project goal status** for a volunteer on a project:
+  - Achieved: confirmed points are at or above the target.
+  - Not achieved: the project is finished and confirmed points are below the target.
+  - On track: confirmed, in-review and enrolled points together reach the target.
+  - Enroll in more: everything else.
+- **Completed on time**: Finished tasks whose completion date is on or before their due date, divided by all Finished tasks. Shown as "—" when there are none.
+- **Theme**: Dark and Light, following the system setting. The manual switch is undesigned.
+- **Volunteer delete**: archives the volunteer. Their history stays in the analytics. *(Assumption A5)*
+- **Data**: v1 runs on seeded mock data. Mock data stands in for real data until the persistence adapter lands.
+
+## 7. Out of scope for v1
+- Password reset and self sign-up
+- Notifications
+- Layouts narrower than 1920 px
+- Hospitality duty rostering and confirmation (ART Pasal 9)
+- Facility and room logging (ART Pasal 11–12)
+- Certificates, letters and attendance (Sekretaris and Administration duties)
+- A separate permission set for team leads or division heads
+- Every screen listed in `knowledge/claude/next-design-objectives.md` until it is designed
+
+## 8. Open questions
+- **Q1.** Task categories: the design has General and Media & Design. Do Administration-division tasks exist as a third category, or do they count as General?
+- **Q2.** Who is an admin: all BPH members and KUI staff, or only some of them?
+- **Q3.** Does "Preparation" mean the task is closed to new enrollments, or is it still open (A1 assumes open)?
+- **Q4.** Do performance points and ranks reset each membership period, or count from the start of membership (A3)?
+- **Q5.** Should a rejected point confirmation be possible, and does the volunteer see why?
+- **Q6.** Is the points target one number for all volunteers in a project, or set per volunteer?
+- **Q7.** What do the "vs last quarter" comparisons use when the period is 4 weeks or Year: the previous period of the same length?
+
+## Changelog
+- 2026-11-30 v0.1: first draft from the Phase 1 audit, the AD/ART and REZA's answers.
