@@ -1,0 +1,126 @@
+.display-stat,
+.heading-h2,
+.heading-h3,
+.body-large,
+.body-medium,
+.label-section,
+.body-small,
+.caption-bold,
+.caption-regular,
+.micro-bold,
+.micro-regular,
+.ui-display,
+.ui-metric,
+.ui-title,
+.ui-heading,
+.ui-body,
+.ui-body-medium,
+.ui-caption,
+.ui-caption-medium {
+  margin: 0;
+  font-family: var(--font-family-sans);
+  line-height: var(--line-height-auto);
+}
+
+.display-stat {
+  font-size: var(--font-size-display-stat);
+  font-weight: var(--font-weight-bold);
+}
+
+.heading-h2 {
+  font-size: var(--font-size-heading-h2);
+  font-weight: var(--font-weight-bold);
+}
+
+.heading-h3 {
+  font-size: var(--font-size-heading-h3);
+  font-weight: var(--font-weight-bold);
+}
+
+.body-large {
+  font-size: var(--font-size-body-large);
+  font-weight: var(--font-weight-regular);
+}
+
+.body-medium {
+  font-size: var(--font-size-body-medium);
+  font-weight: var(--font-weight-regular);
+}
+
+.label-section {
+  font-size: var(--font-size-label-section);
+  font-weight: var(--font-weight-bold);
+}
+
+.body-small {
+  font-size: var(--font-size-body-small);
+  font-weight: var(--font-weight-extrabold);
+}
+
+.caption-bold {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-bold);
+}
+
+.caption-regular {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-regular);
+}
+
+.micro-bold {
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-bold);
+}
+
+.micro-regular {
+  font-size: var(--font-size-micro);
+  font-weight: var(--font-weight-regular);
+}
+
+.ui-display {
+  font-size: var(--font-size-ui-display);
+  font-weight: var(--font-weight-extrabold);
+  line-height: var(--line-height-ui-compact);
+}
+
+.ui-metric {
+  font-size: var(--font-size-ui-metric);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-ui-compact);
+}
+
+.ui-title {
+  font-size: var(--font-size-ui-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-ui-compact);
+}
+
+.ui-heading {
+  font-size: var(--font-size-ui-heading);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-ui);
+}
+
+.ui-body {
+  font-size: var(--font-size-ui-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-ui);
+}
+
+.ui-body-medium {
+  font-size: var(--font-size-ui-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-ui);
+}
+
+.ui-caption {
+  font-size: var(--font-size-ui-caption);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-ui);
+}
+
+.ui-caption-medium {
+  font-size: var(--font-size-ui-caption-medium);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-ui);
+}

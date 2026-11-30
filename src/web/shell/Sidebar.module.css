@@ -1,0 +1,22 @@
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: var(--size-sidebar);
+  background-color: var(--color-bg-surface);
+  border-right: var(--border-width-default) solid var(--color-border-default);
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}

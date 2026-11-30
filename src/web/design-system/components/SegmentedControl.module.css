@@ -1,0 +1,46 @@
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-grid-1);
+  padding: var(--space-grid-1);
+  background-color: var(--color-bg-header);
+  border: var(--border-width-default) solid var(--color-border-hairline);
+  border-radius: var(--radius-control);
+}
+
+.segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-grid-2);
+  padding: var(--space-grid-1) var(--space-grid-3);
+  border: var(--border-width-default) solid transparent;
+  border-radius: var(--radius-inner);
+  cursor: pointer;
+}
+
+.label {
+  color: var(--color-text-subtle);
+}
+
+.count {
+  color: var(--color-text-muted);
+}
+
+.segment:hover {
+  background-color: var(--color-bg-row-hover);
+}
+
+.segment:has(:checked) {
+  background-color: var(--color-bg-raised);
+  border-color: var(--color-border-hairline);
+}
+
+.segment:has(:checked) .label {
+  color: var(--color-text-primary);
+}
+
+.segment:has(:focus-visible) {
+  outline: var(--border-width-focus) solid var(--color-icon-accent);
+  outline-offset: var(--space-2xs);
+}

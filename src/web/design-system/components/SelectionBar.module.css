@@ -1,0 +1,25 @@
+.bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-grid-4);
+  padding: var(--space-grid-2) var(--space-grid-3) var(--space-grid-2) var(--space-grid-4);
+  background-color: var(--color-bg-raised);
+  border: var(--border-width-default) solid var(--color-border-hairline);
+  border-radius: var(--radius-control);
+}
+
+.summary {
+  color: var(--color-text-primary);
+}
+
+.divider {
+  align-self: stretch;
+  width: var(--border-width-default);
+  background-color: var(--color-border-hairline);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-grid-2);
+}

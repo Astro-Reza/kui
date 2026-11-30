@@ -1,0 +1,44 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-grid-3);
+  width: 100%;
+}
+
+.rank {
+  flex: none;
+  min-width: var(--size-checkbox);
+  color: var(--color-text-muted);
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-grid-2);
+  min-width: 0;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-grid-2);
+}
+
+.group {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-grid-2);
+  min-width: 0;
+  margin: 0;
+}
+
+.primary {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

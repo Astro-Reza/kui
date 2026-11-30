@@ -1,0 +1,28 @@
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  margin: 0;
+  padding: 0;
+  color: var(--color-icon-muted);
+  background-color: transparent;
+  border: none;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.button:hover:enabled {
+  background-color: var(--color-bg-raised);
+}
+
+.danger:hover:enabled {
+  color: var(--color-icon-danger);
+}

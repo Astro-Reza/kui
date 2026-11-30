@@ -1,0 +1,30 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-grid-2);
+  color: var(--color-text-subtle);
+  white-space: nowrap;
+}
+
+.dot {
+  flex: none;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: var(--radius-full);
+}
+
+.head {
+  background-color: var(--color-lanyard-head);
+}
+
+.hospitality {
+  background-color: var(--color-lanyard-hospitality);
+}
+
+.media {
+  background-color: var(--color-lanyard-media);
+}
+
+.admin {
+  background-color: var(--color-lanyard-admin);
+}

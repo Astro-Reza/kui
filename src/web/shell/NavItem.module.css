@@ -1,0 +1,26 @@
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+
+.icon {
+  color: var(--color-icon-default);
+}
+
+.item:hover {
+  background-color: var(--color-bg-row-hover);
+}
+
+.item[aria-current="page"] {
+  color: var(--color-text-accent);
+  background-color: var(--color-bg-selected);
+}
+
+.item[aria-current="page"] .icon {
+  color: var(--color-icon-accent);
+}

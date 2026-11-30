@@ -1,0 +1,46 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  padding: var(--space-md) var(--space-3xl);
+  background-color: var(--color-bg-topbar);
+  border-bottom: var(--border-width-default) solid var(--color-border-topbar);
+}
+
+.brand,
+.meta {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.brand {
+  gap: var(--space-md);
+}
+
+.meta {
+  gap: var(--space-xl);
+}
+
+.logo {
+  flex: none;
+  width: var(--size-logo);
+  height: var(--size-logo);
+}
+
+.account {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-grid-3);
+}

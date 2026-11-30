@@ -1,0 +1,38 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-canvas);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.default,
+.wide {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+
+.default {
+  padding: var(--space-xl);
+}
+
+.wide {
+  padding: var(--space-grid-6);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xl);
+  min-width: 0;
+}

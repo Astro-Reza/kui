@@ -1,0 +1,37 @@
+.meter {
+  display: block;
+  width: 100%;
+  height: var(--size-meter);
+  overflow: hidden;
+  background: var(--color-chart-track);
+  border: none;
+  border-radius: var(--radius-full);
+  appearance: none;
+}
+
+.meter::-webkit-meter-bar {
+  height: var(--size-meter);
+  background: var(--color-chart-track);
+  border: none;
+  border-radius: var(--radius-full);
+}
+
+.neutral::-webkit-meter-optimum-value {
+  background: var(--color-chart-neutral-strong);
+  border-radius: var(--radius-full);
+}
+
+.accent::-webkit-meter-optimum-value {
+  background: var(--color-chart-accent);
+  border-radius: var(--radius-full);
+}
+
+.neutral::-moz-meter-bar {
+  background: var(--color-chart-neutral-strong);
+  border-radius: var(--radius-full);
+}
+
+.accent::-moz-meter-bar {
+  background: var(--color-chart-accent);
+  border-radius: var(--radius-full);
+}
