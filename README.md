@@ -31,7 +31,7 @@ Design source: [Figma, Dashboard IO](https://www.figma.com/design/WqwbailLITfP3B
 
 ## Planned stack
 
-TypeScript, Next.js (App Router) and React, CSS Modules with tokens generated from Figma, Zod, Better Auth, PostgreSQL with Drizzle after a mock-data phase, Vitest, fast-check and Playwright, deployed on Vercel. SDD section 2 gives the reason for each choice.
+TypeScript, Next.js (App Router) and React, CSS Modules with tokens generated from Figma, Zod, Better Auth, Turso (libSQL) with Drizzle after a mock-data phase, Vitest, fast-check and Playwright, deployed on Vercel. SDD section 2 gives the reason for each choice.
 
 ## How work happens
 

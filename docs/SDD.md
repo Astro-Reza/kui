@@ -1,6 +1,6 @@
 # SDD: KUI Volunteer Tracker
 
-Status: draft v0.6, 2026-11-30. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
+Status: draft v0.7, 2026-11-30. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
 
 ## 1. Goals that shape the architecture
 1. Many agents can work in parallel without touching the same files.
@@ -18,7 +18,7 @@ Status: draft v0.6, 2026-11-30. Living document; every change is recorded in the
 | Styling | CSS Modules and CSS custom properties generated from Figma tokens | Plain CSS can be gated by Stylelint so that only token values pass |
 | Validation | Zod | One schema validates input at every boundary and infers its type |
 | Auth | Better Auth (username and password, database sessions) | Avoids hand-written crypto and session code; has a memory adapter for the mock phase |
-| Persistence (after mock phase) | PostgreSQL with Drizzle | Typed schema and migrations make schema drift a compile error |
+| Persistence (after mock phase) | Turso (libSQL, SQLite-compatible) with Drizzle | REZA's choice for Vercel; Drizzle's typed schema and migrations make schema drift a compile error. Better Auth uses the same Drizzle connection |
 | Charts | Hand-built SVG components in the design system | Two chart types only; a library would bring its own styling outside the tokens |
 | Export | CSV written directly; XLSX with exceljs; PDF with @react-pdf/renderer | Three formats requested; each library covers one |
 | Tests | Vitest, Testing Library, fast-check, Playwright, axe-core | Unit, property, component, end-to-end, accessibility |
@@ -64,7 +64,7 @@ src/
     server/
       adapters/
         mock/        in-memory repositories seeded with deterministic fixtures
-        postgres/    Drizzle repositories (after the mock phase)
+        turso/       Drizzle repositories on libSQL (after the mock phase)
       auth/          Better Auth wiring
       actions/       Server Action helpers: session, role check, validation
       export/        CSV, XLSX and PDF writers
@@ -132,7 +132,7 @@ SignInFailure  username (normalized string, not a user id), at
 Session     managed by Better Auth
 ```
 
-Dates without a time (`startsOn`, `endsOn`, `dueOn`, `completedOn`) are calendar dates in Asia/Jakarta.
+Dates without a time (`startsOn`, `endsOn`, `dueOn`, `completedOn`) are calendar dates in Asia/Jakarta, stored as ISO `YYYY-MM-DD` text. Instants are stored as ISO 8601 UTC text. Enums are text columns with CHECK constraints, because SQLite has no enum type. Two databases: one for Production, one for Preview and local development.
 
 ## 7. Invariants
 
@@ -148,7 +148,7 @@ These are what the verification layer checks. Each one has an id that tests and 
 
 ### Tasks and projects
 - **INV-T1** Task status moves only forward: backlog → preparation → in_progress → finished. *Property; the status type exposes only legal transition functions*
-- **INV-T1a** A task advances one status at a time; a backlog task advances only when its reason is none; a cancelled task never advances. *Property*
+- **INV-T1a** A task advances one status at a time; a backlog task advances only when its reason is none; on_hold can return to none, but cancelled is permanent and the task never advances. *Property*
 - **INV-T6** Project status moves planned → in_progress → finished. on_hold is reachable from planned or in_progress and returns to the status it left; cancelled is reachable from any non-finished status and is terminal. *Property*
 - **INV-T2** backlogReason is none unless status is backlog. *Type (discriminated union) and property*
 - **INV-T3** completedOn is set if and only if status is finished. *Type and property*
@@ -229,6 +229,7 @@ The use cases in `core` are pure. A Server Action loads the records through the 
 - Work on a shared area (`core/*`, `design-system`, `shell`, `tools`, configuration) is its own assignment, serialized.
 
 ## Changelog
+- 2026-11-30 v0.7: persistence is Turso (libSQL) with Drizzle, per REZA; SQLite storage conventions; cancelled tasks are permanent.
 - 2026-11-30 v0.6: SignInFailure record; nullable division for staff admins; project transitions (INV-T6); task advance rules (INV-T1a); cancelled projects and tasks in goals (INV-G1, INV-G2); wrong_division error; route handler and dock composition rules.
 - 2026-11-30 v0.5: INV-S5 sign-in lockout.
 - 2026-11-30 v0.4: task-control and project-control features; INV-S4 and INV-U1 from the approved states.
