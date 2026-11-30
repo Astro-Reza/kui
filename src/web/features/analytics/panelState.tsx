@@ -15,7 +15,7 @@ interface PanelCopy<T> {
   readonly empty?: (data: T) => Empty | null;
 }
 
-export function ReloadPanel({ period }: { readonly period: Period }) {
+function ReloadPanel({ period }: { readonly period: Period }) {
   return (
     <form method="get">
       <input type="hidden" name="period" value={period} />

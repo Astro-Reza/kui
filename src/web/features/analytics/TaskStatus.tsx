@@ -20,8 +20,7 @@ const rows: readonly { readonly key: keyof TaskStatusCounts; readonly label: str
   { key: "cancelled", label: "Cancelled" },
 ];
 
-export const totalTasks = (counts: TaskStatusCounts): number =>
-  rows.reduce((sum, row) => sum + counts[row.key], 0);
+const totalTasks = (counts: TaskStatusCounts): number => rows.reduce((sum, row) => sum + counts[row.key], 0);
 
 export function TaskStatus({ period, load }: TaskStatusProps) {
   const state = panelState({

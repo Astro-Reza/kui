@@ -16,7 +16,7 @@ export const periodCopy: Readonly<Record<Period, PeriodCopy>> = {
 
 export const periods: readonly Period[] = ["4w", "quarter", "year"];
 
-export const isPeriod = (value: string): value is Period => periods.some((period) => period === value);
+const isPeriod = (value: string): value is Period => periods.some((period) => period === value);
 
 export const parsePeriod = (value: string | readonly string[] | undefined): Period =>
   typeof value === "string" && isPeriod(value) ? value : "quarter";
@@ -64,7 +64,7 @@ export const shortDate = (isoDate: string): string => {
   return `${String(day)} ${month}`;
 };
 
-export const longDate = (isoDate: string): string => `${shortDate(isoDate)} ${parts(isoDate).year}`;
+const longDate = (isoDate: string): string => `${shortDate(isoDate)} ${parts(isoDate).year}`;
 
 export const rangeLabel = (startsOn: string, endsOn: string): string =>
   `${shortDate(startsOn)} – ${longDate(endsOn)}`;
