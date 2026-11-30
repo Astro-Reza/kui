@@ -2,12 +2,13 @@ import type { Enrollment } from "../enrollment/enrollment";
 import type { User } from "../people/user";
 import { inPeriod, jakartaDate, type Period, type UserId } from "../shared";
 
-export const confirmedIn = (enrollment: Enrollment, period: Period): number =>
+export const isConfirmedIn = (enrollment: Enrollment, period: Period): boolean =>
   enrollment.state === "confirmed" &&
   enrollment.reviewedAt !== null &&
-  inPeriod(jakartaDate(enrollment.reviewedAt), period)
-    ? (enrollment.confirmedPoints ?? 0)
-    : 0;
+  inPeriod(jakartaDate(enrollment.reviewedAt), period);
+
+export const confirmedIn = (enrollment: Enrollment, period: Period): number =>
+  isConfirmedIn(enrollment, period) ? (enrollment.confirmedPoints ?? 0) : 0;
 
 export const performancePoints = (enrollments: readonly Enrollment[], period: Period): number =>
   enrollments.reduce((sum, e) => sum + confirmedIn(e, period), 0);
@@ -25,6 +26,9 @@ export const pointsByUser = (
   return totals;
 };
 
+export const competitionRank = (points: number, field: readonly number[]): number =>
+  1 + field.filter((other) => other > points).length;
+
 export const ranks = (
   volunteers: readonly User[],
   points: ReadonlyMap<UserId, number>,
@@ -32,5 +36,6 @@ export const ranks = (
   const ranked = volunteers
     .filter((v) => v.role === "volunteer" && v.archivedAt === null)
     .map((v) => ({ id: v.id, points: points.get(v.id) ?? 0 }));
-  return new Map(ranked.map((v) => [v.id, 1 + ranked.filter((other) => other.points > v.points).length]));
+  const field = ranked.map((v) => v.points);
+  return new Map(ranked.map((v) => [v.id, competitionRank(v.points, field)]));
 };

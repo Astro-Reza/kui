@@ -31,7 +31,7 @@ export const ongoingProjects = (snapshot: Snapshot): ProjectCard[] =>
   snapshot.projects
     .filter((p) => p.status === "in_progress")
     .map((p) => projectCard(snapshot, p))
-    .sort((a, b) => (a.endsOn < b.endsOn ? -1 : a.endsOn > b.endsOn ? 1 : 0));
+    .sort((a, b) => a.endsOn.localeCompare(b.endsOn));
 
 export const latestProjects = (snapshot: Snapshot): ProjectCard[] =>
   snapshot.projects.map((p) => projectCard(snapshot, p)).sort(newestFirst);

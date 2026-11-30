@@ -1,9 +1,10 @@
 import { isActiveEnrollment } from "../enrollment/enrollment";
-import { activeVolunteers, type Division, type Position } from "../people/user";
+import { activeVolunteers, type Division, type Position, type Volunteer } from "../people/user";
 import type { Project, ProjectStatus, ProjectType } from "../projects/project";
-import { pointsByUser, ranks } from "../points/totals";
+import { competitionRank, isConfirmedIn, performancePoints } from "../points/totals";
 import {
   daysBetween,
+  periodLength,
   type Instant,
   type LocalDate,
   type Period,
@@ -28,6 +29,9 @@ export interface VolunteerStanding {
   readonly points: number;
   readonly rank: number;
   readonly divisionRank: number;
+  readonly tasksDone: number;
+  readonly activeTasks: number;
+  readonly averageWeeklyPoints: number;
 }
 
 export interface ProjectCard {
@@ -68,31 +72,43 @@ export interface TaskRow {
   readonly updatedAt: Instant;
 }
 
-export const standings = (snapshot: Snapshot, period: Period): VolunteerStanding[] => {
-  const volunteers = activeVolunteers(snapshot.users);
-  const points = pointsByUser(volunteers, snapshot.enrollments, period);
-  const overall = ranks(volunteers, points);
-  const withinDivision = (division: Division): Map<UserId, number> =>
-    ranks(
-      volunteers.filter((v) => v.division === division),
-      points,
-    );
-  const divisionRanks = new Map([
-    ["media_design", withinDivision("media_design")],
-    ["administration", withinDivision("administration")],
-  ] as const);
-  return volunteers
-    .map((v) => ({
-      userId: v.id,
-      name: v.name,
-      division: v.division,
-      position: v.position,
-      points: points.get(v.id) ?? 0,
-      rank: overall.get(v.id) ?? 0,
-      divisionRank: divisionRanks.get(v.division)?.get(v.id) ?? 0,
+export interface RankedVolunteer {
+  readonly volunteer: Volunteer;
+  readonly standing: VolunteerStanding;
+}
+
+export const rankedVolunteers = (snapshot: Snapshot, period: Period): RankedVolunteer[] => {
+  const unfinished = new Set(snapshot.tasks.filter((t) => t.status !== "finished").map((t) => t.id));
+  const weeks = periodLength(period) / 7;
+  const scored = activeVolunteers(snapshot.users).map((volunteer) => {
+    const mine = snapshot.enrollments.filter((e) => e.userId === volunteer.id);
+    return { volunteer, mine, points: performancePoints(mine, period) };
+  });
+  const field = scored.map((s) => s.points);
+  return scored
+    .map(({ volunteer, mine, points }) => ({
+      volunteer,
+      standing: {
+        userId: volunteer.id,
+        name: volunteer.name,
+        division: volunteer.division,
+        position: volunteer.position,
+        points,
+        rank: competitionRank(points, field),
+        divisionRank: competitionRank(
+          points,
+          scored.filter((s) => s.volunteer.division === volunteer.division).map((s) => s.points),
+        ),
+        tasksDone: mine.filter((e) => isConfirmedIn(e, period)).length,
+        activeTasks: mine.filter((e) => e.state === "enrolled" && unfinished.has(e.taskId)).length,
+        averageWeeklyPoints: points / weeks,
+      },
     }))
-    .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
+    .sort((a, b) => a.standing.rank - b.standing.rank || a.standing.name.localeCompare(b.standing.name));
 };
+
+export const standings = (snapshot: Snapshot, period: Period): VolunteerStanding[] =>
+  rankedVolunteers(snapshot, period).map((r) => r.standing);
 
 export const projectCard = (snapshot: Snapshot, project: Project): ProjectCard => {
   const tasks = snapshot.tasks.filter((t) => t.projectId === project.id && !isCancelled(t));
@@ -149,4 +165,4 @@ export const taskRow = (snapshot: Snapshot, task: Task, today: LocalDate): TaskR
 };
 
 export const newestFirst = <T extends { readonly createdAt: Instant }>(a: T, b: T): number =>
-  a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0;
+  b.createdAt.localeCompare(a.createdAt);

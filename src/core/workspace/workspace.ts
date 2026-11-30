@@ -18,7 +18,7 @@ export const recentFirst = (
 ): RecentView[] =>
   views
     .filter((v) => v.userId === userId && v.kind === kind)
-    .sort((a, b) => (a.viewedAt < b.viewedAt ? 1 : a.viewedAt > b.viewedAt ? -1 : 0));
+    .sort((a, b) => b.viewedAt.localeCompare(a.viewedAt));
 
 export const recordView = (views: readonly RecentView[], view: RecentView): RecentView[] => [
   ...views.filter((v) => !(v.userId === view.userId && v.kind === view.kind && v.refId === view.refId)),

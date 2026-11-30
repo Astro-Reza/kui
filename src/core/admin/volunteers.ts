@@ -1,6 +1,6 @@
 import type { Division, Position } from "../people/user";
 import { jakartaDate, membershipYear, type Instant, type LocalDate, type UserId } from "../shared";
-import { standings } from "./rows";
+import { rankedVolunteers } from "./rows";
 import type { Snapshot } from "./snapshot";
 
 export interface VolunteerFilter {
@@ -24,6 +24,7 @@ export interface VolunteerRow {
 }
 
 export interface VolunteerTable {
+  readonly today: LocalDate;
   readonly topPoints: number;
   readonly rows: readonly VolunteerRow[];
 }
@@ -36,12 +37,9 @@ export const volunteerTable = (
   filter: VolunteerFilter,
   today: LocalDate,
 ): VolunteerTable => {
-  const all = standings(snapshot, membershipYear(today));
+  const all = rankedVolunteers(snapshot, membershipYear(today));
   const needle = filter.query.trim().toLowerCase();
-  const finished = new Set(snapshot.tasks.filter((t) => t.status === "finished").map((t) => t.id));
-  const rows = all.flatMap((standing) => {
-    const user = snapshot.users.find((u) => u.id === standing.userId);
-    if (user === undefined) return [];
+  const rows = all.flatMap(({ volunteer: user, standing }) => {
     const matches =
       (user.name.toLowerCase().includes(needle) || user.email.toLowerCase().includes(needle)) &&
       (filter.division === "all" || filter.division === standing.division) &&
@@ -60,10 +58,10 @@ export const volunteerTable = (
         position: standing.position,
         points: standing.points,
         rank: standing.rank,
-        activeTasks: mine.filter((e) => e.state === "enrolled" && !finished.has(e.taskId)).length,
+        activeTasks: standing.activeTasks,
         lastActiveOn: last === null ? null : jakartaDate(last),
       },
     ];
   });
-  return { topPoints: all[0]?.points ?? 0, rows };
+  return { today, topPoints: all[0]?.standing.points ?? 0, rows };
 };

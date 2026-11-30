@@ -1,2 +1,9 @@
 export { review, startReview, type ReviewDecision } from "./review";
-export { confirmedIn, performancePoints, pointsByUser, ranks } from "./totals";
+export {
+  competitionRank,
+  confirmedIn,
+  isConfirmedIn,
+  performancePoints,
+  pointsByUser,
+  ranks,
+} from "./totals";

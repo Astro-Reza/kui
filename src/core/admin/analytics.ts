@@ -9,8 +9,15 @@ import {
 } from "../analytics/metrics";
 import { activeVolunteers, divisions, type Division } from "../people/user";
 import { confirmedIn } from "../points/totals";
-import { periodEnding, previousPeriod, type LocalDate, type Period, type PeriodKind } from "../shared";
-import { taskStatuses, type TaskStatus } from "../tasks/task";
+import {
+  periodEnding,
+  previousPeriod,
+  weeksOf,
+  type LocalDate,
+  type Period,
+  type PeriodKind,
+} from "../shared";
+import { taskStatuses, type BacklogReason, type TaskStatus } from "../tasks/task";
 import { projectCard, standings, type ProjectCard, type VolunteerStanding } from "./rows";
 import type { Snapshot } from "./snapshot";
 
@@ -23,9 +30,16 @@ export interface AnalyticsKpis {
   readonly completedOnTime: Comparison;
 }
 
+export interface WeekPoints {
+  readonly weekOf: LocalDate;
+  readonly current: number | null;
+  readonly previous: number | null;
+}
+
 export interface WeeklyPoints {
-  readonly current: readonly (number | null)[];
-  readonly previous: readonly (number | null)[];
+  readonly current: number | null;
+  readonly previous: number | null;
+  readonly weeks: readonly WeekPoints[];
 }
 
 export interface DivisionShare {
@@ -54,9 +68,16 @@ export const analyticsKpis = (snapshot: Snapshot, period: Period): AnalyticsKpis
 
 export const weeklyPoints = (snapshot: Snapshot, period: Period): WeeklyPoints => {
   const count = activeVolunteers(snapshot.users).length;
+  const previous = previousPeriod(period);
+  const before = weeklySeries(count, snapshot.enrollments, previous);
   return {
-    current: weeklySeries(count, snapshot.enrollments, period),
-    previous: weeklySeries(count, snapshot.enrollments, previousPeriod(period)),
+    current: averagePointsPerWeek(count, snapshot.enrollments, period),
+    previous: averagePointsPerWeek(count, snapshot.enrollments, previous),
+    weeks: weeksOf(period).map((week, index) => ({
+      weekOf: week.start,
+      current: averagePointsPerWeek(count, snapshot.enrollments, week),
+      previous: before[index] ?? null,
+    })),
   };
 };
 
@@ -81,12 +102,15 @@ export const tasksByStatus = (snapshot: Snapshot): TasksByStatus => {
   const counts = Object.fromEntries(
     taskStatuses.map((status) => [status, snapshot.tasks.filter((t) => t.status === status).length]),
   ) as Record<TaskStatus, number>;
-  const backlog = (reason: "on_hold" | "cancelled"): number =>
+  const backlog = (reason: BacklogReason): number =>
     snapshot.tasks.filter((t) => t.status === "backlog" && t.backlogReason === reason).length;
-  return { ...counts, on_hold: backlog("on_hold"), cancelled: backlog("cancelled") };
+  return {
+    ...counts,
+    backlog: backlog("none"),
+    on_hold: backlog("on_hold"),
+    cancelled: backlog("cancelled"),
+  };
 };
 
 export const activeProjects = (snapshot: Snapshot): ProjectCard[] =>
-  snapshot.projects
-    .filter((p) => p.status === "planned" || p.status === "in_progress")
-    .map((p) => projectCard(snapshot, p));
+  snapshot.projects.filter((p) => p.status === "in_progress").map((p) => projectCard(snapshot, p));

@@ -15,5 +15,6 @@ export {
   type AnalyticsKpis,
   type DivisionShare,
   type TasksByStatus,
+  type WeekPoints,
   type WeeklyPoints,
 } from "./analytics";
