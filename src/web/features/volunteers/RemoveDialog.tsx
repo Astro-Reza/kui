@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, Dialog, InlineAlert, Text } from "../../design-system";
-import type { Outcome } from "./model";
+import { actionMessage, type Outcome } from "./model";
 
 interface RemoveDialogProps {
   readonly names: readonly string[];
@@ -31,7 +31,7 @@ export function RemoveDialog({ names, onConfirm, onClose }: RemoveDialogProps) {
     const outcome = await onConfirm();
     setPending(false);
     if (outcome.ok) onClose();
-    else setFailure(outcome.message);
+    else setFailure(actionMessage(outcome.error));
   };
 
   return (

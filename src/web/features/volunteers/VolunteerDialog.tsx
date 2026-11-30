@@ -3,7 +3,9 @@
 import { useState, type SubmitEvent } from "react";
 import { Button, Dialog, InlineAlert, SegmentedControl, Select, Text, TextField } from "../../design-system";
 import {
+  actionMessage,
   divisionName,
+  fieldOfError,
   divisions,
   positionOf,
   roleName,
@@ -47,8 +49,13 @@ export function VolunteerDialog({ mode, initial, onSave, onClose }: VolunteerDia
     setFailure(null);
     const outcome = await onSave(draft);
     setPending(false);
-    if (outcome.ok) onClose();
-    else setFailure(outcome.message);
+    if (outcome.ok) {
+      onClose();
+      return;
+    }
+    const field = fieldOfError(outcome.error);
+    if (field === null) setFailure(actionMessage(outcome.error));
+    else setErrors({ [field]: actionMessage(outcome.error) });
   };
 
   const text = (field: "name" | "username" | "nim" | "email") => ({

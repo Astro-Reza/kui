@@ -3,27 +3,38 @@ import type { Division } from "../../design-system";
 export type VolunteerDivision = "media_design" | "administration";
 
 export type Position =
-  "ketua_tim" | "sekretaris" | "ketua_hospitality" | "ketua_media_design" | "ketua_administration" | "member";
+  | "ketua_tim"
+  | "sekretaris"
+  | "ketua_hospitality"
+  | "ketua_media_design"
+  | "ketua_administration"
+  | "member"
+  | "staff";
 
-export type Role = "team_lead" | "secretary" | "hospitality_head" | "division_head" | "member";
+export type Role = "team_lead" | "secretary" | "hospitality_head" | "division_head" | "member" | "staff";
 
 export interface Volunteer {
   readonly id: string;
   readonly name: string;
   readonly username: string;
   readonly email: string;
-  readonly nim: string;
+  readonly nim: string | null;
   readonly division: VolunteerDivision;
   readonly position: Position;
   readonly points: number;
   readonly activeTasks: number;
-  readonly lastActiveAt: string | null;
+  readonly lastActiveOn: string | null;
 }
 
 export type VolunteersLoad =
   | { readonly kind: "loading" }
   | { readonly kind: "error" }
-  | { readonly kind: "ready"; readonly volunteers: readonly Volunteer[]; readonly now: string };
+  | {
+      readonly kind: "ready";
+      readonly volunteers: readonly Volunteer[];
+      readonly topPoints: number;
+      readonly today: string;
+    };
 
 export type DivisionFilter = "all" | VolunteerDivision;
 export type RoleFilter = "all" | Role;
@@ -63,6 +74,7 @@ export const roleName: Readonly<Record<Role, string>> = {
   hospitality_head: "Hospitality head",
   division_head: "Division head",
   member: "Member",
+  staff: "Staff",
 };
 
 export const roleOf = (position: Position): Role => {
@@ -78,6 +90,8 @@ export const roleOf = (position: Position): Role => {
       return "division_head";
     case "member":
       return "member";
+    case "staff":
+      return "staff";
   }
 };
 
@@ -93,6 +107,8 @@ export const positionOf = (role: Role, division: VolunteerDivision): Position =>
       return division === "media_design" ? "ketua_media_design" : "ketua_administration";
     case "member":
       return "member";
+    case "staff":
+      return "staff";
   }
 };
 
@@ -130,9 +146,6 @@ export const divisionCounts = (
   administration: volunteers.filter((volunteer) => volunteer.division === "administration").length,
 });
 
-export const topPoints = (volunteers: readonly Volunteer[]): number =>
-  volunteers.reduce((top, volunteer) => Math.max(top, volunteer.points), 0);
-
 export const pointsShare = (points: number, top: number): number => (top === 0 ? 0 : points / top);
 
 export const pageSize = 10;
@@ -149,17 +162,16 @@ export const pageSummary = (page: number, total: number): string => {
   return `Showing ${String(first)}–${String(last)} of ${String(total)}`;
 };
 
-const minute = 60_000;
-const hour = 60 * minute;
-const day = 24 * hour;
+const dayMs = 86_400_000;
 
-export const lastActiveLabel = (lastActiveAt: string | null, now: string): string => {
-  if (lastActiveAt === null) return "Never";
-  const elapsed = Math.max(0, Date.parse(now) - Date.parse(lastActiveAt));
-  if (elapsed < minute) return "Just now";
-  if (elapsed < hour) return `${String(Math.floor(elapsed / minute))} min ago`;
-  if (elapsed < day) return `${String(Math.floor(elapsed / hour))} h ago`;
-  return `${String(Math.floor(elapsed / day))} d ago`;
+const epochDay = (date: string): number => Math.floor(Date.parse(`${date}T00:00:00Z`) / dayMs);
+
+export const lastActiveLabel = (lastActiveOn: string | null, today: string): string => {
+  if (lastActiveOn === null) return "Never";
+  const days = Math.max(0, epochDay(today) - epochDay(lastActiveOn));
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  return `${String(days)} days ago`;
 };
 
 export const filterSummary = (filters: VolunteerFilters): string => {
@@ -210,7 +222,7 @@ export const emptyDraft: VolunteerDraft = {
 export const draftOf = (volunteer: Volunteer): VolunteerDraft => ({
   name: volunteer.name,
   username: volunteer.username,
-  nim: volunteer.nim,
+  nim: volunteer.nim ?? "",
   email: volunteer.email,
   division: volunteer.division,
   position: volunteer.position,
@@ -220,4 +232,65 @@ export type ExportFormat = "csv" | "xlsx" | "pdf";
 
 export const exportFormats: readonly ExportFormat[] = ["csv", "xlsx", "pdf"];
 
-export type Outcome = { readonly ok: true } | { readonly ok: false; readonly message: string };
+export type ActionError =
+  | "invalid_name"
+  | "invalid_username"
+  | "invalid_email"
+  | "invalid_division"
+  | "invalid_position"
+  | "username_taken"
+  | "unauthorized"
+  | "invalid_input"
+  | "not_found"
+  | "unavailable";
+
+export type Outcome = { readonly ok: true } | { readonly ok: false; readonly error: ActionError };
+
+export const fieldOfError = (error: ActionError): DraftField | null => {
+  switch (error) {
+    case "invalid_name":
+      return "name";
+    case "invalid_username":
+    case "username_taken":
+      return "username";
+    case "invalid_email":
+      return "email";
+    case "invalid_division":
+    case "invalid_position":
+    case "unauthorized":
+    case "invalid_input":
+    case "not_found":
+    case "unavailable":
+      return null;
+  }
+};
+
+export const actionMessage = (error: ActionError): string => {
+  switch (error) {
+    case "invalid_name":
+      return "Enter the volunteer's full name.";
+    case "invalid_username":
+      return "Use lower-case letters, numbers, dots or underscores.";
+    case "username_taken":
+      return "This username is already taken.";
+    case "invalid_email":
+      return "Enter a valid email address.";
+    case "invalid_division":
+    case "invalid_position":
+    case "invalid_input":
+      return "Check the division and position, then try again.";
+    case "unauthorized":
+      return "Only admins can change volunteers. Sign in again.";
+    case "not_found":
+      return "This volunteer no longer exists. Reload the page.";
+    case "unavailable":
+      return "Couldn't save the change. Your data is safe. Try again.";
+  }
+};
+
+export const exportHref = (format: ExportFormat, filters: VolunteerFilters): string => {
+  const params = new URLSearchParams({ format, division: filters.division, role: filters.role });
+  const query = filters.search.trim();
+  if (query !== "") params.set("query", query);
+  return `/volunteers/export?${params.toString()}`;
+};

@@ -44,7 +44,6 @@ import {
   roleOf,
   roles,
   sortByPoints,
-  topPoints,
   type DivisionFilter,
   type ExportFormat,
   type Outcome,
@@ -94,7 +93,7 @@ const columns = (order: PointsOrder, onSort: () => void): readonly DataColumn[] 
 
 interface RowContext {
   readonly top: number;
-  readonly now: string;
+  readonly today: string;
   readonly onEdit: (volunteer: Volunteer) => void;
   readonly onRemove: (volunteer: Volunteer) => void;
 }
@@ -141,7 +140,7 @@ const toRow = (volunteer: Volunteer, context: RowContext): DataRow => ({
     ),
     lastActive: (
       <Text as="span" variant="ui-body" tone="subtle">
-        {lastActiveLabel(volunteer.lastActiveAt, context.now)}
+        {lastActiveLabel(volunteer.lastActiveOn, context.today)}
       </Text>
     ),
     actions: (
@@ -254,8 +253,8 @@ export function Volunteers({ load, onReload, onAdd, onEdit, onRemove, onExport }
         })}
         rows={shown.map((volunteer) =>
           toRow(volunteer, {
-            top: topPoints(all),
-            now: load.now,
+            top: load.topPoints,
+            today: load.today,
             onEdit: (target) => {
               setEditing({ kind: "edit", volunteer: target });
             },

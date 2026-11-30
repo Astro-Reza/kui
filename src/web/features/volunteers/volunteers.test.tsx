@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
+  exportHref,
   filterSummary,
   filterVolunteers,
   lastActiveLabel,
@@ -14,7 +15,7 @@ import {
 } from "./model";
 import { Volunteers, type VolunteersProps } from "./Volunteers";
 
-const now = "2027-12-08T10:00:00.000Z";
+const today = "2027-12-08";
 
 const volunteer = (overrides: Partial<Volunteer> & Pick<Volunteer, "id" | "name" | "points">): Volunteer => ({
   username: overrides.id,
@@ -23,7 +24,7 @@ const volunteer = (overrides: Partial<Volunteer> & Pick<Volunteer, "id" | "name"
   division: "media_design",
   position: "member",
   activeTasks: 2,
-  lastActiveAt: "2027-12-08T09:52:00.000Z",
+  lastActiveOn: "2027-12-08",
   ...overrides,
 });
 
@@ -36,14 +37,14 @@ const roster: readonly Volunteer[] = [
     points: 169,
     division: "administration",
     position: "ketua_administration",
-    lastActiveAt: "2027-12-08T07:00:00.000Z",
+    lastActiveOn: "2027-12-05",
   }),
   volunteer({
     id: "aditya",
     name: "Aditya Pratama",
     points: 176,
     position: "ketua_media_design",
-    lastActiveAt: null,
+    lastActiveOn: null,
   }),
 ];
 
@@ -63,7 +64,7 @@ const renderPage = (load: VolunteersLoad, overrides: Partial<VolunteersProps> = 
   return props;
 };
 
-const ready: VolunteersLoad = { kind: "ready", volunteers: roster, now };
+const ready: VolunteersLoad = { kind: "ready", volunteers: roster, topPoints: 212, today };
 
 const panel = () => screen.getByRole("region", { name: "Volunteers" });
 
@@ -103,18 +104,26 @@ describe("volunteer model", () => {
     expect(sortByPoints(roster, "ascending")[0]?.id).toBe("salsabila");
   });
 
-  test("last active reads in minutes, hours and days from the injected now", () => {
-    expect(lastActiveLabel("2027-12-08T09:52:00.000Z", now)).toBe("8 min ago");
-    expect(lastActiveLabel("2027-12-08T07:00:00.000Z", now)).toBe("3 h ago");
-    expect(lastActiveLabel("2027-12-06T10:00:00.000Z", now)).toBe("2 d ago");
-    expect(lastActiveLabel("2027-12-08T09:59:30.000Z", now)).toBe("Just now");
-    expect(lastActiveLabel(null, now)).toBe("Never");
+  test("last active reads in days from the injected today", () => {
+    expect(lastActiveLabel("2027-12-08", today)).toBe("Today");
+    expect(lastActiveLabel("2027-12-07", today)).toBe("Yesterday");
+    expect(lastActiveLabel("2027-12-05", today)).toBe("3 days ago");
+    expect(lastActiveLabel(null, today)).toBe("Never");
   });
 
   test("page summary counts the rows on the page", () => {
     expect(pageSummary(1, 48)).toBe("Showing 1–10 of 48");
     expect(pageSummary(5, 48)).toBe("Showing 41–48 of 48");
     expect(pageSummary(1, 0)).toBe("Showing 0 of 0");
+  });
+
+  test("the export link carries the format and the screen's filters", () => {
+    expect(exportHref("pdf", { search: " nadia ", division: "administration", role: "member" })).toBe(
+      "/volunteers/export?format=pdf&division=administration&role=member&query=nadia",
+    );
+    expect(exportHref("csv", { search: "", division: "all", role: "all" })).toBe(
+      "/volunteers/export?format=csv&division=all&role=all",
+    );
   });
 
   test("filter summary names each active filter", () => {
@@ -162,7 +171,7 @@ describe("volunteers page", () => {
     const first = rows[0];
     if (first === undefined) throw new Error("no rows");
     expect(within(first).getByText("Team lead")).toBeDefined();
-    expect(within(first).getByText("8 min ago")).toBeDefined();
+    expect(within(first).getByText("Today")).toBeDefined();
     expect(screen.getByText("Showing 1–4 of 4")).toBeDefined();
   });
 
@@ -207,7 +216,7 @@ describe("volunteers page", () => {
   });
 
   test("INV-U1 no volunteers shows the empty state with Add volunteer", () => {
-    renderPage({ kind: "ready", volunteers: [], now });
+    renderPage({ kind: "ready", volunteers: [], topPoints: 0, today });
     expect(panel().dataset["state"]).toBe("empty");
     expect(within(panel()).getByRole("button", { name: "Add volunteer" })).toBeDefined();
   });
@@ -250,11 +259,11 @@ describe("volunteers page", () => {
 
   test("a failed remove keeps the dialog open with the reason", async () => {
     renderPage(ready, {
-      onRemove: () => Promise.resolve({ ok: false, message: "Couldn't remove the volunteer." }),
+      onRemove: () => Promise.resolve({ ok: false, error: "unavailable" } as const),
     });
     fireEvent.click(screen.getByRole("button", { name: "Remove Winona Rasha Janeesa" }));
     fireEvent.click(await screen.findByRole("button", { name: "Remove volunteer" }));
-    expect(await screen.findByText("Couldn't remove the volunteer.")).toBeDefined();
+    expect(await screen.findByText("Couldn't save the change. Your data is safe. Try again.")).toBeDefined();
   });
 
   test("edit opens the dialog filled with the volunteer and saves the change", async () => {
@@ -280,6 +289,14 @@ describe("volunteers page", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Add volunteer" }));
     expect(await within(dialog).findByText("Enter the volunteer's full name.")).toBeDefined();
     expect(props.onAdd).not.toHaveBeenCalled();
+  });
+
+  test("a taken username shows on the username field", async () => {
+    renderPage(ready, { onEdit: () => Promise.resolve({ ok: false, error: "username_taken" } as const) });
+    fireEvent.click(screen.getByRole("button", { name: "Edit Winona Rasha Janeesa" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save changes" }));
+    expect(await screen.findByText("This username is already taken.")).toBeDefined();
+    expect(screen.getByLabelText("Username").getAttribute("aria-invalid")).toBe("true");
   });
 
   test("export sends the chosen format with the current filters", () => {
