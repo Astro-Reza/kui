@@ -28,5 +28,40 @@
       "docs/DESIGN.md",
       "docs/TSD.md"
     ]
+  },
+  "claude/gates": {
+    "owner": "claude",
+    "paths": [
+      ".github/**",
+      "gates/**",
+      "tools/checks/**",
+      "tools/gates/**",
+      "tools/eslint-plugin-local/**",
+      "tools/review/**",
+      "tools/package.json",
+      "tools/tsconfig.json",
+      "package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      ".npmrc",
+      ".node-version",
+      ".gitignore",
+      ".prettierrc.json",
+      ".prettierignore",
+      "lefthook.yml",
+      "eslint.config.mjs",
+      "stylelint.config.mjs",
+      ".dependency-cruiser.cjs",
+      "knip.json",
+      "commitlint.config.mjs",
+      "vitest.config.ts",
+      "playwright.config.ts",
+      "tsconfig.base.json",
+      "src/core/package.json",
+      "src/core/tsconfig.json",
+      "src/web/package.json",
+      "src/web/tsconfig.json",
+      "src/web/next.config.ts"
+    ]
   }
 }
