@@ -1,5 +1,5 @@
 import fc from "fast-check";
-import { describe, expect, test } from "vitest";
+import { describe, expect, expectTypeOf, test } from "vitest";
 import { projectId, taskId, type Instant, type LocalDate } from "../shared";
 import {
   acceptsEnrollment,
@@ -153,6 +153,34 @@ describe("task status machine", () => {
     expect(setBacklogReason(finished, "on_hold", now)).toEqual({ ok: false, error: "not_backlog" });
     expect(setBacklogReason(cancelled, "none", now)).toEqual({ ok: false, error: "cancelled" });
     expect(setPoints(finished, 3, now)).toEqual({ ok: false, error: "finished" });
+  });
+});
+
+type Base = Omit<Task, "status" | "backlogReason" | "completedOn">;
+
+describe("task state types", () => {
+  test("INV-T2 the type rejects a backlog reason outside backlog", () => {
+    expectTypeOf<
+      Base & { status: "preparation"; backlogReason: "on_hold"; completedOn: null }
+    >().not.toExtend<Task>();
+    expectTypeOf<
+      Base & { status: "finished"; backlogReason: "cancelled"; completedOn: LocalDate }
+    >().not.toExtend<Task>();
+    expectTypeOf<
+      Base & { status: "backlog"; backlogReason: "on_hold"; completedOn: null }
+    >().toExtend<Task>();
+  });
+
+  test("INV-T3 the type ties completedOn to finished", () => {
+    expectTypeOf<
+      Base & { status: "finished"; backlogReason: "none"; completedOn: null }
+    >().not.toExtend<Task>();
+    expectTypeOf<
+      Base & { status: "in_progress"; backlogReason: "none"; completedOn: LocalDate }
+    >().not.toExtend<Task>();
+    expectTypeOf<
+      Base & { status: "finished"; backlogReason: "none"; completedOn: LocalDate }
+    >().toExtend<Task>();
   });
 });
 
