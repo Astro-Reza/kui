@@ -228,7 +228,7 @@ The `review` job runs a reviewer with the fixed prompt in `.agents/rules/verify.
 | Lint, test and CI independent of agents | Every required job is a `pnpm` script; no required job calls an AI model or needs an agent; `review` is not required | Full |
 | Don't weaken strictness | Gate configuration owned only by a gates branch; `gates-selftest` fails if a gate stops catching its violation | Full for every gate in section 12 |
 | No dependency without reason | `deps-documented` | Full |
-| No hardcoded colors, sizes, fonts or motion | Stylelint strict values and property ban; ESLint literal bans; `tokens-fresh` | Partial. `token-values-css` checks only its listed properties, so `px` in `width`, `height`, the `font`, `border` and `outline` shorthands and `calc()` passes. Proposed gate: `unit-disallowed-list` for `px`, `rem` and `em` outside the tokens folder, in a gates pull request. |
+| No hardcoded colors, sizes, fonts or motion | Stylelint strict values, property ban and `unit-disallowed-list` (`px`, `rem`, `em` outside `src/web/design-system/tokens`); ESLint literal bans; `tokens-fresh` | Full |
 
 ## 12. Gate catalogue and self-tests
 
@@ -298,7 +298,7 @@ One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/fe
 8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
-- 2026-11-30 v0.8: tokens pipeline lists the token groups, `next/font` and the INV-D2 e2e; Code Connect status; the hardcoded-values rule is Partial until the unit ban lands.
+- 2026-11-30 v0.8: tokens pipeline lists the token groups, `next/font` and the INV-D2 e2e; Code Connect status. Gates (PR #6): knip treats `src/web` `**/*.e2e.ts` files as entry points; Stylelint bans `px`, `rem` and `em` outside the tokens folder, so every length, including `width`, `height`, borders, outlines, the `font` shorthand and `calc()`, is a token.
 - 2026-11-30 v0.7: Phase 3 scaffold. Pinned TypeScript 6.0 and ESLint 9 for plugin compatibility; added `@types/*`, `@testing-library/dom` and `@anthropic-ai/sdk` with reasons; commitlint uses a local `body-trailers-only` rule in place of `body-empty`, so only the two attribution trailers may follow the subject; `gate:types` is `next typegen` then `tsc -b src/web tools`; the `axe` self-test scans a fixture page through `tools/gates/axe-cli.ts`, and INV-D3 runs on the root route in `tools/gates/axe.e2e.ts`; `invariants-covered --results` checks that each invariant test ran and passed in the job's report; `ruleset-present` skips `bypass_actors` when the CI token cannot see it, because GitHub hides that field from tokens without admin rights.
 - 2026-11-30 v0.6: REZA confirmed: AI review advisory with plain, evidence-only findings; squash merge only; cloud sessions push to the assigned branch name; REZA applies the main ruleset in Phase 3. Phase 2 proposal. Core is a workspace package with an exports map; all timers banned (no motion in v1); motion properties banned in CSS; no-comments for YAML and JSON; ownership read from main; squash merge with PR title gate; pr-body size check; ruleset-present; AI review advisory and mechanical invariant checks required; gate catalogue with self-tests (section 12); Phase 3 build order (section 13); strength column in section 11.
 - 2026-11-30 v0.5: Turso (libSQL) replaces PostgreSQL; database section 6b.
