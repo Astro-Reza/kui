@@ -195,7 +195,9 @@ The `review` job runs a reviewer with the fixed prompt in `.agents/rules/verify.
 2. `tools/tokens` generates `src/web/design-system/tokens/tokens.css` (custom properties, using `light-dark()` for mode pairs) and `tokens.ts` (typed names).
 3. Components reference `var(--color-bg-surface)` and similar names only. TypeScript code refers to token names through `tokens.ts`.
 4. `tokens-fresh` and Stylelint keep the files honest.
-5. Code Connect maps each Figma component to its file in `design-system/components` where the Figma plan supports it.
+5. Code Connect maps each Figma component to its file in `design-system/components` where the Figma plan supports it. The current plan does not allow MCP publishing, so DESIGN.md section 8 holds the mapping.
+6. Token groups: `color`, `fontFamily` (Plus Jakarta Sans through `next/font`, variable `--font-plus-jakarta-sans`), `fontSize`, `fontWeight`, `lineHeight`, `space`, `radius`, `borderWidth`, `shadow`, `opacity` and `size`. `size` holds fixed component dimensions that Figma has no variables for.
+7. INV-D2 e2e: `src/web/design-system/components/design-system.e2e.ts` loads `/design-system` in both modes and checks that every `var(--*)` in the stylesheets resolves, ignoring the `--lightningcss-*` helpers the build emits for `light-dark()`.
 
 ## 11. Enforcement of each hard rule
 
@@ -226,7 +228,7 @@ The `review` job runs a reviewer with the fixed prompt in `.agents/rules/verify.
 | Lint, test and CI independent of agents | Every required job is a `pnpm` script; no required job calls an AI model or needs an agent; `review` is not required | Full |
 | Don't weaken strictness | Gate configuration owned only by a gates branch; `gates-selftest` fails if a gate stops catching its violation | Full for every gate in section 12 |
 | No dependency without reason | `deps-documented` | Full |
-| No hardcoded colors, sizes, fonts or motion | Stylelint strict values and property ban; ESLint literal bans; `tokens-fresh` | Full |
+| No hardcoded colors, sizes, fonts or motion | Stylelint strict values and property ban; ESLint literal bans; `tokens-fresh` | Partial. `token-values-css` checks only its listed properties, so `px` in `width`, `height`, the `font`, `border` and `outline` shorthands and `calc()` passes. Proposed gate: `unit-disallowed-list` for `px`, `rem` and `em` outside the tokens folder, in a gates pull request. |
 
 ## 12. Gate catalogue and self-tests
 
@@ -296,6 +298,7 @@ One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/fe
 8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
+- 2026-11-30 v0.8: tokens pipeline lists the token groups, `next/font` and the INV-D2 e2e; Code Connect status; the hardcoded-values rule is Partial until the unit ban lands.
 - 2026-11-30 v0.7: Phase 3 scaffold. Pinned TypeScript 6.0 and ESLint 9 for plugin compatibility; added `@types/*`, `@testing-library/dom` and `@anthropic-ai/sdk` with reasons; commitlint uses a local `body-trailers-only` rule in place of `body-empty`, so only the two attribution trailers may follow the subject; `gate:types` is `next typegen` then `tsc -b src/web tools`; the `axe` self-test scans a fixture page through `tools/gates/axe-cli.ts`, and INV-D3 runs on the root route in `tools/gates/axe.e2e.ts`; `invariants-covered --results` checks that each invariant test ran and passed in the job's report; `ruleset-present` skips `bypass_actors` when the CI token cannot see it, because GitHub hides that field from tokens without admin rights.
 - 2026-11-30 v0.6: REZA confirmed: AI review advisory with plain, evidence-only findings; squash merge only; cloud sessions push to the assigned branch name; REZA applies the main ruleset in Phase 3. Phase 2 proposal. Core is a workspace package with an exports map; all timers banned (no motion in v1); motion properties banned in CSS; no-comments for YAML and JSON; ownership read from main; squash merge with PR title gate; pr-body size check; ruleset-present; AI review advisory and mechanical invariant checks required; gate catalogue with self-tests (section 12); Phase 3 build order (section 13); strength column in section 11.
 - 2026-11-30 v0.5: Turso (libSQL) replaces PostgreSQL; database section 6b.
