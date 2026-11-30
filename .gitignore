@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.tsbuild/
+coverage/
+reports/
+test-results/
+playwright-report/
+next-env.d.ts
+*.tsbuildinfo

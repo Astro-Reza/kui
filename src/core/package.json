@@ -1,0 +1,12 @@
+{
+  "name": "@kui/core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./shared": "./shared/index.ts"
+  },
+  "devDependencies": {
+    "fast-check": "4.11.0",
+    "vitest": "5.1.2"
+  }
+}

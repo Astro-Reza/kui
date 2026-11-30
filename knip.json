@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {},
+    "src/core": {},
+    "src/web": {
+      "entry": ["design-system/tokens/tokens.ts"]
+    },
+    "tools": {
+      "entry": ["**/*.test.ts", "**/*.e2e.ts", "gates/axe-cli.ts"]
+    }
+  }
+}

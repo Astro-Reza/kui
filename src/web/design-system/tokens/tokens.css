@@ -1,0 +1,18 @@
+:root {
+  color-scheme: light dark;
+  --color-bg-canvas: light-dark(#F4F4F4, #2B2B2B);
+  --color-bg-surface: light-dark(#FFFFFF, #242424);
+  --color-text-primary: light-dark(#1E1E1E, #FFFFFF);
+  --color-text-subtle: light-dark(#4C4C4C, #A3A3A3);
+  --font-family-sans: "Plus Jakarta Sans", sans-serif;
+  --font-size-heading-h2: 32px;
+  --font-size-ui-body: 14px;
+  --font-weight-bold: 700;
+  --font-weight-regular: 400;
+  --line-height-tight: 100%;
+  --line-height-ui: 140%;
+  --space-grid-4: 16px;
+  --space-grid-8: 40px;
+  --radius-card: 12px;
+  --border-width-default: 1px;
+}
