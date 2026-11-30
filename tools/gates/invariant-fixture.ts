@@ -40,7 +40,7 @@ export const tasksTests = (withTypeAssertion: boolean): FileSet => ({
     ),
     ...["INV-T2", "INV-T3"].map((id) =>
       withTypeAssertion
-        ? `test("${id} holds", () => {\n  expectTypeOf<{ status: "finished"; backlogReason: "blocked" }>().not.toMatchTypeOf<Task>();\n  fc.assert(fc.property(fc.nat(), () => true));\n});\n`
+        ? `test("${id} holds", () => {\n  expectTypeOf<{ status: "finished"; backlogReason: "blocked" }>().not.toExtend<Task>();\n  fc.assert(fc.property(fc.nat(), () => true));\n});\n`
         : `test("${id} holds", () => {\n  const task: Task = { status: "finished", backlogReason: "none" };\n  fc.assert(fc.property(fc.nat(), () => task.status === "finished"));\n});\n`,
     ),
   ].join("\n"),

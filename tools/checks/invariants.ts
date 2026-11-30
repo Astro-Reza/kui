@@ -69,7 +69,8 @@ const kindMatches = (kind: Kind, test: DeclaredTest): boolean => {
       return (
         test.file.endsWith(".test.ts") &&
         (/\bproveGate\b/.test(test.source) ||
-          (/\bexpectTypeOf\b/.test(test.source) && /\.not\s*\.\s*to\w*Type\w*\b/.test(test.source)))
+          (/\bexpectTypeOf\b/.test(test.source) &&
+            /\.not\s*\.\s*(?:to\w*Type\w*|toExtend)\b/.test(test.source)))
       );
     case "Component":
       return test.file.endsWith(".test.tsx");
