@@ -100,8 +100,12 @@ export const ownedPaths: Check = {
     const name = branch(context);
     const entry = ownership[name];
     if (entry === undefined) return [`${name} owns no paths in ownership.json on main`];
+    const ownsChangedManifest = changed.some(
+      (file) => file.endsWith("package.json") && matchesAny(file, entry.paths),
+    );
     return changed
       .filter((file) => !matchesAny(file, entry.paths))
+      .filter((file) => !(file === "pnpm-lock.yaml" && ownsChangedManifest))
       .map((file) => `${file} is outside the paths ${name} owns`);
   },
 };
