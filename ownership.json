@@ -27,13 +27,13 @@
       "src/web/app/design-system/**",
       "design/**",
       "tools/tokens/**",
-      "docs/DESIGN.md",
-      "docs/TSD.md"
+      "docs/DESIGN.md"
     ]
   },
   "claude/gates": {
     "owner": "claude",
     "paths": [
+      "docs/TSD.md",
       ".github/**",
       "gates/**",
       "tools/checks/**",
@@ -58,7 +58,6 @@
       "commitlint.config.mjs",
       "vitest.config.ts",
       "playwright.config.ts",
-      "drizzle.config.ts",
       "tsconfig.base.json",
       "src/core/tsconfig.json",
       "src/web/tsconfig.json",
