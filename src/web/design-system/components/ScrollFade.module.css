@@ -1,0 +1,21 @@
+.frame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.fade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--space-grid-10);
+  background-image: linear-gradient(var(--color-bg-canvas-fade), var(--color-bg-canvas));
+  pointer-events: none;
+}

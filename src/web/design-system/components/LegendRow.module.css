@@ -1,0 +1,56 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-grid-2);
+  width: 100%;
+}
+
+.swatch {
+  flex: none;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: var(--radius-full);
+}
+
+.label {
+  flex: 1;
+  color: var(--color-text-subtle);
+}
+
+.value {
+  color: var(--color-text-primary);
+}
+
+.share {
+  min-width: var(--size-avatar-lg);
+  color: var(--color-text-muted);
+  text-align: end;
+}
+
+.accent {
+  background-color: var(--color-chart-accent);
+}
+
+.neutral {
+  background-color: var(--color-chart-neutral-strong);
+}
+
+.muted {
+  background-color: var(--color-chart-neutral);
+}
+
+.head {
+  background-color: var(--color-lanyard-head);
+}
+
+.hospitality {
+  background-color: var(--color-lanyard-hospitality);
+}
+
+.media {
+  background-color: var(--color-lanyard-media);
+}
+
+.admin {
+  background-color: var(--color-lanyard-admin);
+}

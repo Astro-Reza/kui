@@ -1,6 +1,5 @@
 .body {
   margin: 0;
-  padding: var(--space-grid-8);
   background-color: var(--color-bg-canvas);
   color: var(--color-text-primary);
   font-family: var(--font-family-sans);

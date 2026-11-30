@@ -1,0 +1,27 @@
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.dates {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.end {
+  align-items: flex-end;
+}

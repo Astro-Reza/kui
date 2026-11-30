@@ -1,0 +1,86 @@
+.icon {
+  flex: none;
+  display: block;
+}
+
+.md {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.line {
+  width: var(--size-icon-line);
+  height: var(--size-icon-line);
+}
+
+.sort {
+  width: var(--size-icon-sort);
+  height: var(--size-icon-sort);
+}
+
+.check {
+  width: var(--size-icon-check);
+  height: var(--size-icon-check);
+}
+
+.account {
+  width: var(--size-icon-account);
+  height: var(--size-icon-account);
+}
+
+.notification {
+  width: var(--size-icon-notification);
+  height: var(--size-icon-notification);
+}
+
+.tone-inherit {
+  color: inherit;
+}
+
+.tone-strong {
+  color: var(--color-icon-strong);
+}
+
+.tone-default {
+  color: var(--color-icon-default);
+}
+
+.tone-line {
+  color: var(--color-icon-line);
+}
+
+.tone-muted {
+  color: var(--color-icon-muted);
+}
+
+.tone-subtle {
+  color: var(--color-icon-subtle);
+}
+
+.tone-inverse {
+  color: var(--color-icon-inverse);
+}
+
+.tone-accent {
+  color: var(--color-icon-accent);
+}
+
+.tone-highlight {
+  color: var(--color-icon-highlight);
+}
+
+.tone-on-accent {
+  color: var(--color-icon-on-accent);
+}
+
+.tone-on-topbar {
+  color: var(--color-icon-on-topbar);
+}
+
+.tone-danger {
+  color: var(--color-icon-danger);
+}
+
+.tone-success {
+  color: var(--color-icon-success);
+}

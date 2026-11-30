@@ -1,0 +1,29 @@
+.row {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.top {
+  gap: var(--space-xs);
+  padding-bottom: var(--space-xs);
+  border-bottom: var(--border-width-default) solid var(--color-border-divider);
+}
+
+.category {
+  gap: var(--space-2xs);
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.text {
+  color: var(--color-text-secondary);
+}
+
+.name {
+  text-transform: uppercase;
+}

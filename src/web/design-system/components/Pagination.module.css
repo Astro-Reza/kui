@@ -1,0 +1,31 @@
+.pages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-grid-1);
+}
+
+.page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-subtle);
+  background-color: transparent;
+  border: var(--border-width-default) solid transparent;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.page:hover {
+  background-color: var(--color-bg-row-hover);
+}
+
+.active,
+.active:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-raised);
+  border-color: var(--color-border-hairline);
+}

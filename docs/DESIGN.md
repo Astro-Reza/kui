@@ -61,13 +61,13 @@ Shell on every screen: App Header (62 h) → Body = Sidebar (391 w) + Main (fill
 | text/primary | #FFFFFF | #1E1E1E |
 | text/secondary | #E5E5E5 | #2B2B2B |
 | text/subtle | #A3A3A3 | #4C4C4C |
-| text/muted | #7A7A7A | #5C5C5C |
+| text/muted | #929292 (neutral/350) | #5C5C5C |
 | text/placeholder | #E5E5E5 60% | #5C5C5C |
 | text/accent | #00F0FF | #006369 |
 | text/on-accent, text/on-danger | #1E1E1E | #FFFFFF |
 | text/on-topbar | #FFFFFF | #FFFFFF |
 | text/success | #5BBF8A | #1F7A4D |
-| text/danger | #E5675F | #C23B33 |
+| text/danger | #EA736B (red/350) | #B8352E (red/650) |
 
 ### Icon
 | Token | Dark | Light |
@@ -140,9 +140,10 @@ Family: **Plus Jakarta Sans** (`font-family-sans`). Text styles carry no color.
 *(raw)* means the value is not bound to a variable. Fixing these comes before Phase 4 (section 9).
 
 ## 5. Spacing, radius, borders
-- **Spacing**: none 0, 2xs 2, xs 5, sm 8, md 10, lg 15, xl 20, 2xl 25, 3xl 30; grid-1…grid-10 = 4, 8, 12, 16, 20, 24, 32, 40. The grid scale is preferred for new work.
+- **Spacing**: none 0, 2xs 2, xs 5, sm 8, md 10, lg 15, xl 20, 2xl 25, 3xl 30; grid-1, 2, 3, 4, 5, 6, 8, 10 = 4, 8, 12, 16, 20, 24, 32, 40. The grid scale is preferred for new work.
 - **Radius**: inner 4, sm 5, md 7, control 8, lg 10, card 12, full 999.
-- **Border width**: default 1, chart 2.
+- **Border width**: default 1, chart 2, focus 2.
+- **Component sizes** (code only, `--size-*`): fixed dimensions read from the Figma frames, such as icon 24, control 32, input 44, sidebar 391, dialog 560 and the table column widths. Figma has no variables for them.
 
 ## 6. Elevation
 - Dark is flat. Surfaces are separated by tone (#242424 on #2B2B2B), and Shadow/Card is transparent.
@@ -167,7 +168,7 @@ There are no motion tokens or prototype transitions in the file. v1 uses no anim
 | Checkbox | Unchecked, Checked, Indeterminate | `Checkbox` |
 | Segment / Segmented Control | Default, Active | `SegmentedControl` |
 | Nav Item | Default, Active | `NavItem` (shell) |
-| Tab / Tab Bar | Default, Active | `Tabs` |
+| Tab / Tab Bar | Default, Active | `TabBar` |
 | Open Tab / Open Tabs Dock | — | `OpenTabsDock` (shell) |
 | App Header, Sidebar, User Profile | — | `AppHeader`, `Sidebar`, `UserProfile` (shell) |
 | Section Header, Panel Header | — | `SectionHeader`, `PanelHeader` |
@@ -178,18 +179,22 @@ There are no motion tokens or prototype transitions in the file. v1 uses no anim
 | Progress Bar, Meter | Meter: Tone × Value (20) | `ProgressBar`, `Meter` |
 | Leaderboard Row, Ranked Row, Legend Row | Top/Category; Swatch (7) | `LeaderboardRow`, `RankedRow`, `LegendRow` |
 | Avatar, Division Tag | Size × Division; Division (4) | `Avatar`, `DivisionTag` |
-| Volunteer Table Header, Volunteer Row, Table Footer, Page Item, Selection Bar | Row: Default, Hover, Selected | `DataTable` parts |
+| Volunteer Table Header, Volunteer Row, Table Footer, Page Item, Selection Bar | Row: Default, Hover, Selected | `DataTable`, `TableFooter`, `Pagination`, `SelectionBar` |
 | Scrollbar | — | CSS only |
 | *State / Empty* (added 30 Nov) | Title, Body, Icon, Show Action | `EmptyState` |
 | *State / Error* (added 30 Nov) | Title, Body, Show Action | `ErrorState` |
-| *Skeleton* (added 30 Nov) | resize to content | `Skeleton` |
+| *Skeleton* (added 30 Nov) | resize to content | `Skeleton`, `SkeletonGroup` |
 | *Inline Alert* (added 30 Nov) | Tone: Danger, Info | `InlineAlert` |
 | *Dialog Header* (added 30 Nov) | Title | `Dialog` (header part) |
 | *Menu Item* (added 30 Nov) | Default, Hover, Selected | `Menu`, `MenuItem` |
 | *Focus Ring* (added 30 Nov) | — | CSS `:focus-visible` outline |
-| *Enroll Task Row* (added 30 Nov) | Available, Selected, Full, Enrolled, Started | `EnrollTaskRow` (project-enrollment) |
+| *Enroll Task Row* (added 30 Nov) | Available, Selected, Full, Enrolled, Started | `EnrollTaskRow`, built in the project-enrollment feature, not in the design system |
+| Panel container (no Figma component) | Content, Empty, No results, Loading, Error | `Panel` (INV-U1) |
+| Charts (Analytics) | not componentized in Figma | not built; the Analytics page thread draws them from tokens |
 
-Code Connect mappings are added in Phase 4 if the Figma plan supports them.
+The shell components live in `src/web/shell`; every other component is exported from `src/web/design-system`. `/design-system` renders every component, variant and state in both modes for review and for the INV-D2 and INV-D3 e2e tests.
+
+Code Connect: the Figma plan does not allow publishing from the MCP server ("MCP publishing is not available on this plan"). Publishing through the Code Connect CLI needs a new dependency and a Figma token, so the table above is the mapping until that is decided.
 
 ## 9. Known gaps (flagged for review)
 - **Still raw in volunteer screens**:
@@ -246,7 +251,9 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
 ### 10.6 Open questions and proposals
 - **Tokens proposed, not added**:
   - `border/focus`, today `icon/accent`
-  - `bg/skeleton`, today `bg/button-secondary`
+  - `bg/skeleton`, today `bg/button-secondary`. In Light, `bg/raised` equals `bg/button-secondary` (#EBEBEB), so skeleton bars inside raised rows are invisible.
+- **Contrast** (REZA approved 30 Nov): `text/muted` Dark was #7A7A7A (3.3:1 on `bg/canvas`) and `text/danger` was just under 4.5:1 in both modes. New primitives `neutral/350`, `red/350` and `red/650` carry the AA values in section 3 in both Figma and code. `icon/muted`, `bg/button-danger` and `icon/danger` keep their old primitives. In code, a selected table row shows muted text in `text/subtle`.
+- **User Profile notification icon**: left out of code, because notifications are out of scope for v1. The slot takes an optional action instead.
   - `overlay/scrim` for the backdrop behind dialogs. No scrim is drawn yet, because no existing token fits.
 - **Rate limit**: how many attempts are allowed, and how long is the wait? Should the wait be shown as a countdown?
 - **Q5**: should Reject exist, and does the volunteer see a reason? Reject is drawn but waits on this answer.
@@ -261,6 +268,7 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
   - Layouts narrower than 1920 px
 
 ## Changelog
+- 2026-11-30 v0.5: Phase 4 design system. Section 8 maps every component to code, with Code Connect status; component size tokens; grid scale corrected; `text/muted` Dark and `text/danger` raised to AA contrast through new primitives, approved by REZA and applied in Figma.
 - 2026-11-30 v0.4: added the Administration Tasks panel to the admin Homepage, Dark and Light (REZA, Q9).
 - 2026-11-30 v0.3: REZA approved section 10. Removed the review flags, added the Administration tab to the Tab Bar component, and renamed the Figma page to "Missing States · approved".
 - 2026-11-30 v0.2: added section 10, the missing states and dialogs drawn for review on the Figma page "Missing States · for review", and the new components in section 8.

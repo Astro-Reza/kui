@@ -1,0 +1,36 @@
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-grid-3);
+  width: 100%;
+  padding: var(--space-grid-8) var(--space-grid-6);
+  text-align: center;
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-state-icon);
+  height: var(--size-state-icon);
+  border-radius: var(--radius-full);
+}
+
+.empty {
+  background-color: var(--color-bg-raised);
+}
+
+.error {
+  border: var(--border-width-focus) solid var(--color-icon-danger);
+}
+
+.title {
+  color: var(--color-text-primary);
+}
+
+.body {
+  max-width: 100%;
+  color: var(--color-text-subtle);
+}

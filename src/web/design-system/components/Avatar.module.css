@@ -1,0 +1,41 @@
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-subtle);
+  background-color: var(--color-bg-raised);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-full);
+}
+
+.sm {
+  width: var(--size-avatar-sm);
+  height: var(--size-avatar-sm);
+}
+
+.md {
+  width: var(--size-avatar-md);
+  height: var(--size-avatar-md);
+}
+
+.lg {
+  width: var(--size-avatar-lg);
+  height: var(--size-avatar-lg);
+}
+
+.head {
+  border-color: var(--color-lanyard-head);
+}
+
+.hospitality {
+  border-color: var(--color-lanyard-hospitality);
+}
+
+.media {
+  border-color: var(--color-lanyard-media);
+}
+
+.admin {
+  border-color: var(--color-lanyard-admin);
+}
