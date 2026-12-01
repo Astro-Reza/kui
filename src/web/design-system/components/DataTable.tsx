@@ -57,7 +57,7 @@ export function DataTable({ caption, columns, rows, selection, footer }: DataTab
   const selectedCount =
     selection === undefined ? 0 : rows.filter((row) => selection.selected.has(row.id)).length;
   return (
-    <div className={styles["wrapper"]}>
+    <div className={styles["wrapper"]} role="region" aria-label={`${caption} table`} tabIndex={0}>
       <table className={styles["table"]}>
         <caption className={styles["caption"]}>{caption}</caption>
         <colgroup>
