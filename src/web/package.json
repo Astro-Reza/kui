@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "typegen": "next typegen",
-    "build": "next build",
+    "build": "tsc -b ../core && next build",
     "start": "next start"
   },
   "dependencies": {
