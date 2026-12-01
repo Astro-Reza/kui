@@ -33,8 +33,10 @@ test("searching a category with no match offers Clear search", async ({ page }) 
 test("opening a task lists it under Recently opened", async ({ page }) => {
   await page.goto("/tasks/administration");
   const link = page.getByRole("region", { name: "Task" }).getByRole("link", { name: /MC script/ });
+  const recorded = page.waitForResponse((response) => response.request().method() === "POST");
   await link.click();
   await expect(page).toHaveURL(/\/tasks\?open=/);
+  await recorded;
   await page.goto("/tasks/administration");
   await expect(
     page.getByRole("region", { name: "Recently opened" }).getByRole("link", { name: /MC script/ }),
