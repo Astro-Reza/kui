@@ -2,7 +2,10 @@ import type { FileSet } from "./harness.ts";
 
 const ids = ["INV-E1", "INV-E2", "INV-E3", "INV-E4", "INV-E5", "INV-E6"];
 
-export const enrollmentOwner: FileSet = { "src/core/enrollment/index.ts": "export const enrollment = 1;\n" };
+export const enrollmentOwner: FileSet = {
+  "src/core/enrollment": null,
+  "src/core/enrollment/index.ts": "export const enrollment = 1;\n",
+};
 
 export const enrollmentTests = (withFastCheck: boolean, only: readonly string[] = ids): FileSet => ({
   "src/core/enrollment/enrollment.test.ts": [
@@ -21,6 +24,7 @@ export const enrollmentTests = (withFastCheck: boolean, only: readonly string[] 
 const taskIds = ["INV-T1", "INV-T1a", "INV-T4", "INV-T5"];
 
 export const tasksOwner: FileSet = {
+  "src/core/tasks": null,
   "src/core/tasks/index.ts": [
     "export type Task =",
     '  | { readonly status: "backlog"; readonly backlogReason: "blocked" }',
