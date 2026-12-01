@@ -1,6 +1,6 @@
 # SDD: KUI Volunteer Tracker
 
-Status: draft v0.9, 2026-11-30. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
+Status: draft v1.0, 2026-11-30. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
 
 ## 1. Goals that shape the architecture
 1. Many agents can work in parallel without touching the same files.
@@ -127,7 +127,7 @@ Project     id, title, type(camp|event|conference|other), startsOn, endsOn,
             pointsTarget, createdAt, updatedAt
 Task        id, projectId, title, category(general|media_design|administration), dueOn, points, spots,
             status(backlog|preparation|in_progress|finished), backlogReason(none|on_hold|cancelled),
-            position, completedOn?, createdAt, updatedAt
+            position, completedOn?, cancelledAt?  set only while backlogReason=cancelled, createdAt, updatedAt
 Enrollment  id, taskId, userId, state(enrolled|withdrawn|in_review|confirmed|rejected),
             enrolledAt, withdrawnAt?, reviewedAt?, reviewedBy?, confirmedPoints?
 OpenTab     userId, kind(task|project), refId, openedAt, position
@@ -152,7 +152,9 @@ These are what the verification layer checks. Each one has an id that tests and 
 
 ### Tasks and projects
 - **INV-T1** Task status moves only forward: backlog → preparation → in_progress → finished. *Property; the status type exposes only legal transition functions*
-- **INV-T1a** A task advances one status at a time; a backlog task advances only when its reason is none; on_hold can return to none, but cancelled is permanent and the task never advances. *Property*
+- **INV-T1a** A task advances one status at a time; a backlog task advances only when its reason is none; on_hold can return to none, and a cancelled task never advances until it is reactivated. *Property*
+- **INV-T7** Reactivating a cancelled task sets backlogReason to none and clears cancelledAt, keeps its enrollments, and is allowed only while the task is within its 30 days. Cancelling sets cancelledAt to today. *Property*
+- **INV-T8** A task is purgeable if and only if backlogReason is cancelled and 30 or more calendar days have passed since cancelledAt. Purging deletes the task and all its enrollments, and never touches a task that is not purgeable. *Property*
 - **INV-T6** Project status moves planned → in_progress → finished. on_hold is reachable from planned or in_progress and returns to the status it left; cancelled is reachable from any non-finished status and is terminal. *Property*
 - **INV-T2** backlogReason is none unless status is backlog. *Type (discriminated union) and property*
 - **INV-T3** completedOn is set if and only if status is finished. *Type and property*
@@ -238,6 +240,8 @@ enroll(input: { task: Task; project: Project; existing: Enrollment[]; actor: Use
 withdraw(input: { enrollment: Enrollment; task: Task; actor: User; now: Instant })
   : Result<Enrollment, 'not_owner' | 'too_late'>
 advanceTask(task: Task, today: LocalDate): Result<Task, 'on_hold' | 'cancelled' | 'already_finished'>
+reactivateTask(task: Task, today: LocalDate): Result<Task, 'not_cancelled' | 'expired'>
+isPurgeable(task: Task, today: LocalDate): boolean
 setProjectStatus(project: Project, to: ProjectStatus): Result<Project, 'illegal_transition'>
 lockout(failures: SignInFailure[], now: Instant): { locked: false } | { locked: true; until: Instant }
 setPoints(task: Task, points: number): Result<Task, 'finished' | 'invalid_points'>
@@ -266,6 +270,7 @@ The use cases in `core` are pure. A Server Action loads the records through the 
 - Work on a shared area (`core/*`, `design-system`, `shell`, `tools`, configuration) is its own assignment, serialized.
 
 ## Changelog
+- 2026-12-01 v1.0: cancelled tasks can be reactivated within 30 days and are then purged (INV-T7, INV-T8, cancelledAt, reactivateTask, isPurgeable).
 - 2026-11-30 v0.9: `src/core/admin` view models and `src/web/server/queries` per admin page; SnapshotSource port; `Project.heldFrom` so an on_hold project returns to the status it left (INV-T6); admin pages in the `(admin)` route group; Type invariants may use a negative `expectTypeOf` assertion.
 - 2026-11-30 v0.8: core and web are workspace packages, imports use `@kui/core/<module>`; section 7a gives each invariant an owner path and a kind for the mechanical checks.
 - 2026-11-30 v0.7: persistence is Turso (libSQL) with Drizzle, per REZA; SQLite storage conventions; cancelled tasks are permanent.
