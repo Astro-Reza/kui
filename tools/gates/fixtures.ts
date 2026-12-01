@@ -1,7 +1,7 @@
 import { bin, original, type Command, type FileSet } from "./harness.ts";
 
 export const coreIndex = "src/core/shared/index.ts";
-export const webPage = "src/web/app/page.tsx";
+export const webPage = "src/web/app/design-system/page.tsx";
 export const layoutCss = "src/web/app/layout.module.css";
 
 export const coreProbe = "src/core/shared/probe.ts";
