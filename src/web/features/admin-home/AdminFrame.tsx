@@ -1,13 +1,8 @@
 import type { ReactNode } from "react";
 import { ErrorState, type Division } from "../../design-system";
-import { AppHeader, AppShell, Sidebar, type NavEntry } from "../../shell";
+import { AppHeader, AppShell, Sidebar } from "../../shell";
 import { longDate } from "./model";
 import { loadShell } from "./queries";
-
-const nav: readonly NavEntry[] = [
-  { label: "Homepage", href: "/", icon: "home" },
-  { label: "Projects", href: "/projects", icon: "projects" },
-];
 
 const divisionTag = { media_design: "media", administration: "admin" } as const satisfies Record<
   string,
@@ -43,7 +38,7 @@ export async function AdminFrame({ children }: { readonly children: ReactNode })
           accountMenu={null}
         />
       }
-      sidebar={<Sidebar entries={nav} user={{ name, role: "Admin" }} />}
+      sidebar={<Sidebar user={{ name, role: "Admin" }} />}
     >
       {children}
     </AppShell>
