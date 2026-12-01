@@ -5,7 +5,7 @@ import { DivisionSplit } from "./DivisionSplit";
 import { ExportMenu } from "./ExportMenu";
 import { periodCopy, rangeLabel } from "./format";
 import { KpiRow } from "./KpiRow";
-import type { AnalyticsData, PeriodRange } from "./model";
+import type { AnalyticsData, Period } from "./model";
 import { PeriodSwitch } from "./PeriodSwitch";
 import { PointsTrend } from "./PointsTrend";
 import { TaskStatus } from "./TaskStatus";
@@ -13,12 +13,16 @@ import { TopPerformers } from "./TopPerformers";
 import { TopVolunteers } from "./TopVolunteers";
 
 interface AnalyticsViewProps {
-  readonly range: PeriodRange;
+  readonly period: Period;
   readonly data: AnalyticsData;
 }
 
-export function AnalyticsView({ range, data }: AnalyticsViewProps) {
-  const { period } = range;
+const periodLine = (period: Period, data: AnalyticsData): string =>
+  data.kpis.status === "ready"
+    ? `${periodCopy[period].current}, ${rangeLabel(data.kpis.data.dates.startsOn, data.kpis.data.dates.endsOn)}`
+    : periodCopy[period].current;
+
+export function AnalyticsView({ period, data }: AnalyticsViewProps) {
   return (
     <div className={styles["page"]}>
       <header className={styles["header"]}>
@@ -27,7 +31,7 @@ export function AnalyticsView({ range, data }: AnalyticsViewProps) {
             Analytics
           </Text>
           <Text variant="ui-caption-medium" tone="muted">
-            {`${periodCopy[period].current}, ${rangeLabel(range.startsOn, range.endsOn)}`}
+            {periodLine(period, data)}
           </Text>
         </div>
         <div className={styles["actions"]}>

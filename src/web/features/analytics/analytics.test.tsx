@@ -1,21 +1,13 @@
+import { userId } from "@kui/core/shared";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
 import { AnalyticsView } from "./AnalyticsView";
 import { xLabelIndexes, yTicks } from "./chart";
 import { exportHref } from "./ExportMenu";
-import {
-  countDelta,
-  decimalDelta,
-  parsePeriod,
-  pointsDelta,
-  rangeLabel,
-  relativeDelta,
-  trendOf,
-} from "./format";
-import type { AnalyticsData, AnalyticsSource, PeriodRange } from "./model";
+import { figure, parsePeriod, rangeLabel, trendOf } from "./format";
+import { divisionCounts, mapped, performers, ranked, statusCounts } from "./mapping";
+import type { AnalyticsData, AnalyticsSource } from "./model";
 import { loadAnalytics, loadingData } from "./queries";
-
-const range: PeriodRange = { period: "quarter", startsOn: "2026-09-01", endsOn: "2026-11-30" };
 
 const weeks = [
   "2026-09-08",
@@ -36,6 +28,7 @@ const ready: AnalyticsData = {
   kpis: {
     status: "ready",
     data: {
+      dates: { startsOn: "2026-09-01", endsOn: "2026-11-30" },
       activeVolunteers: { current: 48, previous: 44 },
       tasksCompleted: { current: 128, previous: 108 },
       averageWeeklyPoints: { current: 11.3, previous: 9.8 },
@@ -108,7 +101,7 @@ afterEach(cleanup);
 
 describe("AnalyticsView", () => {
   test("renders every panel with its content", () => {
-    render(<AnalyticsView range={range} data={ready} />);
+    render(<AnalyticsView period="quarter" data={ready} />);
     expect(screen.getByRole("heading", { level: 1, name: "Analytics" })).toBeDefined();
     expect(screen.getByText("This quarter, 1 Sep – 30 Nov 2026")).toBeDefined();
     for (const name of panelNames) {
@@ -125,7 +118,7 @@ describe("AnalyticsView", () => {
   });
 
   test.each(panelNames)("INV-U1 %s shows only the loading state while loading", (name) => {
-    render(<AnalyticsView range={range} data={loadingData} />);
+    render(<AnalyticsView period="quarter" data={loadingData} />);
     const region = panel(name);
     expect(region.dataset["state"]).toBe("loading");
     expect(region.getAttribute("aria-busy")).toBe("true");
@@ -134,7 +127,7 @@ describe("AnalyticsView", () => {
   });
 
   test.each(panelNames)("INV-U1 an error in %s leaves every other panel's content", (name) => {
-    render(<AnalyticsView range={range} data={{ ...ready, [panelKeys[name]]: { status: "error" } }} />);
+    render(<AnalyticsView period="quarter" data={{ ...ready, [panelKeys[name]]: { status: "error" } }} />);
     const region = panel(name);
     expect(region.dataset["state"]).toBe("error");
     expect(within(region).getByRole("alert")).toBeDefined();
@@ -148,7 +141,7 @@ describe("AnalyticsView", () => {
   test("INV-U1 empty data shows each panel's empty state", () => {
     render(
       <AnalyticsView
-        range={range}
+        period="quarter"
         data={{
           ...ready,
           pointsTrend: {
@@ -181,12 +174,13 @@ describe("AnalyticsView", () => {
   test("completed on time shows a dash when there are no finished tasks", () => {
     render(
       <AnalyticsView
-        range={range}
+        period="quarter"
         data={{
           ...ready,
           kpis: {
             status: "ready",
             data: {
+              dates: { startsOn: "2026-09-01", endsOn: "2026-11-30" },
               activeVolunteers: { current: 3, previous: 3 },
               tasksCompleted: { current: 0, previous: 0 },
               averageWeeklyPoints: { current: 0, previous: 0 },
@@ -200,7 +194,7 @@ describe("AnalyticsView", () => {
   });
 
   test("the period switch marks the current period", () => {
-    render(<AnalyticsView range={{ ...range, period: "year" }} data={ready} />);
+    render(<AnalyticsView period="year" data={ready} />);
     const year = screen.getByRole("radio", { name: "Year" });
     expect((year as HTMLInputElement).checked).toBe(true);
     expect(screen.getByText(/^This year, /)).toBeDefined();
@@ -210,7 +204,6 @@ describe("AnalyticsView", () => {
 describe("loadAnalytics", () => {
   const ok = <T,>(value: T) => Promise.resolve({ ok: true as const, value });
   const source: AnalyticsSource = {
-    range: () => range,
     kpis: () => Promise.resolve({ ok: false }),
     pointsTrend: () => Promise.reject(new Error("offline")),
     topVolunteers: () => ok([]),
@@ -221,25 +214,40 @@ describe("loadAnalytics", () => {
   };
 
   test("a failing or rejected panel query fails only that panel", async () => {
-    const snapshot = await loadAnalytics(source, "quarter");
-    expect(snapshot.range).toBe(range);
-    expect(snapshot.data.kpis.status).toBe("error");
-    expect(snapshot.data.pointsTrend.status).toBe("error");
-    expect(snapshot.data.taskStatus.status).toBe("ready");
-    expect(snapshot.data.topVolunteers.status).toBe("ready");
+    const data = await loadAnalytics(source, "quarter");
+    expect(data.kpis.status).toBe("error");
+    expect(data.pointsTrend.status).toBe("error");
+    expect(data.taskStatus.status).toBe("ready");
+    expect(data.topVolunteers.status).toBe("ready");
   });
 });
 
 describe("format", () => {
-  test("deltas carry a sign and use a true minus", () => {
-    expect(countDelta({ current: 48, previous: 44 })).toBe("+4");
-    expect(countDelta({ current: 40, previous: 44 })).toBe("−4");
-    expect(countDelta({ current: 4, previous: 4 })).toBe("±0");
-    expect(relativeDelta({ current: 128, previous: 108 })).toBe("+19%");
-    expect(relativeDelta({ current: 5, previous: 0 })).toBe("+5");
-    expect(decimalDelta({ current: 11.3, previous: 9.8 })).toBe("+1.5");
-    expect(pointsDelta(0.87, 0.9)).toBe("−3 pts");
-    expect(trendOf(0)).toBe("flat");
+  test("figures carry a sign, use a true minus and show a dash without data", () => {
+    expect(figure({ current: 48, previous: 44 }, "count")).toEqual({ value: "48", delta: "+4", trend: "up" });
+    expect(figure({ current: 40, previous: 44 }, "count").delta).toBe("\u22124");
+    expect(figure({ current: 4, previous: 4 }, "count")).toMatchObject({ delta: "\u00b10", trend: "flat" });
+    expect(figure({ current: 128, previous: 108 }, "relative").delta).toBe("+19%");
+    expect(figure({ current: 5, previous: 0 }, "relative").delta).toBe("+5");
+    expect(figure({ current: 11.3, previous: 9.8 }, "decimal")).toEqual({
+      value: "11.3",
+      delta: "+1.5",
+      trend: "up",
+    });
+    expect(figure({ current: 0.87, previous: 0.9 }, "ratio")).toEqual({
+      value: "87%",
+      delta: "\u22123 pts",
+      trend: "down",
+    });
+    expect(figure({ current: null, previous: 0.5 }, "ratio")).toEqual({
+      value: "\u2014",
+      delta: "\u2014",
+      trend: "flat",
+    });
+    expect(figure({ current: 0.5, previous: null }, "ratio")).toMatchObject({
+      value: "50%",
+      delta: "\u2014",
+    });
     expect(trendOf(-1)).toBe("down");
   });
 
@@ -271,10 +279,72 @@ describe("chart", () => {
 });
 
 test("export stays disabled until the report export route exists", () => {
-  render(<AnalyticsView range={range} data={ready} />);
+  render(<AnalyticsView period="quarter" data={ready} />);
   expect(screen.getByRole("button", { name: "Export report" }).hasAttribute("disabled")).toBe(true);
 });
 
 test("exports link to the report route with the format and period", () => {
   expect(exportHref("xlsx", "4w")).toBe("/analytics/export?format=xlsx&period=4w");
+});
+
+describe("mapping from the server read model", () => {
+  const standing = (
+    name: string,
+    division: "media_design" | "administration",
+    points: number,
+    rank: number,
+  ) => ({
+    userId: userId(name),
+    name,
+    division,
+    position: "ketua_administration" as const,
+    points,
+    rank,
+    divisionRank: 1,
+    tasksDone: 4,
+    activeTasks: 2,
+    averageWeeklyPoints: 1.5,
+  });
+
+  test("top volunteers keep the first six standings with their ranks", () => {
+    const standings = Array.from({ length: 8 }, (_, index) =>
+      standing(`Person ${String(index)}`, "media_design", 100 - index, index + 1),
+    );
+    const rows = ranked(standings);
+    expect(rows).toHaveLength(6);
+    expect(rows[0]).toMatchObject({ rank: 1, name: "Person 0", points: 100 });
+  });
+
+  test("top performers take the first standing with points in each division", () => {
+    const rows = performers([
+      standing("Salsabila Rahma", "administration", 169, 2),
+      standing("Nadia Kusuma", "administration", 120, 3),
+    ]);
+    expect(rows).toEqual([
+      {
+        division: "administration",
+        name: "Salsabila Rahma",
+        position: "Division head",
+        points: 169,
+        tasksDone: 4,
+        activeTasks: 2,
+        averageWeeklyPoints: 1.5,
+      },
+    ]);
+    expect(performers([standing("Idle", "media_design", 0, 1)])).toEqual([]);
+  });
+
+  test("task status keys and division shares map to the panel shapes", () => {
+    expect(
+      statusCounts({ backlog: 1, preparation: 2, in_progress: 3, finished: 4, on_hold: 5, cancelled: 6 }),
+    ).toEqual({ finished: 4, inProgress: 3, backlog: 1, preparation: 2, onHold: 5, cancelled: 6 });
+    expect(divisionCounts([{ division: "media_design", volunteers: 3, points: 40 }])).toEqual([
+      { division: "media_design", volunteers: 3 },
+    ]);
+  });
+
+  test("a failed read maps to a failed panel", () => {
+    expect(mapped({ ok: false, error: "unavailable" }, () => 1)).toEqual({ ok: false });
+    expect(mapped({ ok: true, value: 2 }, (value) => value * 2)).toEqual({ ok: true, value: 4 });
+  });
 });

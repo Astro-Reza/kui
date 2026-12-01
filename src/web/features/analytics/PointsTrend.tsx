@@ -1,7 +1,7 @@
 import { LegendRow, Panel, PanelHeader, Text } from "../../design-system";
 import styles from "./analytics.module.css";
 import { areaPath, geometry, linePath, plot, xLabelIndexes } from "./chart";
-import { decimal, decimalDelta, periodCopy, shortDate, trendOf } from "./format";
+import { decimal, figure, periodCopy, shortDate } from "./format";
 import type { PanelLoad, Period, PointsTrend as Trend } from "./model";
 import { panelState } from "./panelState";
 
@@ -23,8 +23,8 @@ const subtitle = (load: PanelLoad<Trend>): string => {
 function Chart({ trend }: { readonly trend: Trend }) {
   const { weeks } = trend;
   const shape = geometry(weeks);
-  const current = weeks.map((week) => week.current);
-  const previous = weeks.map((week) => week.previous);
+  const current = weeks.map((week) => week.current ?? 0);
+  const previous = weeks.map((week) => week.previous ?? 0);
   const lastIndex = weeks.length - 1;
   const latest = weeks[lastIndex];
   const top = shape.ticks[shape.ticks.length - 1] ?? 0;
@@ -32,7 +32,7 @@ function Chart({ trend }: { readonly trend: Trend }) {
   const summary =
     latest === undefined
       ? title
-      : `${title}, ${String(weeks.length)} weeks. Week of ${shortDate(latest.weekOf)}: ${decimal(latest.current)} points.`;
+      : `${title}, ${String(weeks.length)} weeks. Week of ${shortDate(latest.weekOf)}: ${decimal(latest.current ?? 0)} points.`;
   return (
     <svg
       role="img"
@@ -78,16 +78,21 @@ function Chart({ trend }: { readonly trend: Trend }) {
       <path d={linePath(current, shape)} className={styles["line-current"]} />
       {latest !== undefined && top > 0 && (
         <>
-          <circle cx={shape.x(lastIndex)} cy={shape.y(latest.current)} r={5} className={styles["marker"]} />
+          <circle
+            cx={shape.x(lastIndex)}
+            cy={shape.y(latest.current ?? 0)}
+            r={5}
+            className={styles["marker"]}
+          />
           <foreignObject
             x={shape.x(lastIndex) - 150}
-            y={Math.min(shape.y(latest.current) + 16, plot.bottom - 68)}
+            y={Math.min(shape.y(latest.current ?? 0) + 16, plot.bottom - 68)}
             width={150}
             height={68}
           >
             <div className={styles["callout"]}>
               <Text variant="ui-body-medium" tone="primary">
-                {`${decimal(latest.current)} pts`}
+                {`${decimal(latest.current ?? 0)} pts`}
               </Text>
               <Text variant="ui-caption" tone="subtle">
                 {`Week of ${shortDate(latest.weekOf)}`}
@@ -100,6 +105,30 @@ function Chart({ trend }: { readonly trend: Trend }) {
   );
 }
 
+function KeyFigure({ trend, period }: { readonly trend: Trend; readonly period: Period }) {
+  const shown = figure(trend.average, "decimal");
+  const previous = figure({ current: trend.average.previous, previous: null }, "decimal");
+  return (
+    <div className={styles["key-figure"]}>
+      <Text variant="ui-display" tone="primary">
+        {shown.value}
+      </Text>
+      <div className={styles["key-context"]}>
+        <Text variant="ui-caption-medium" tone={shown.trend === "down" ? "danger" : "success"}>
+          {`${shown.delta} vs previous ${String(trend.weeks.length)} weeks`}
+        </Text>
+        <Text variant="ui-body" tone="subtle">
+          points per volunteer per week
+        </Text>
+      </div>
+      <div className={styles["legend"]}>
+        <LegendRow swatch="accent" label={periodCopy[period].current} value={shown.value} share="" />
+        <LegendRow swatch="muted" label="Previous" value={previous.value} share="" />
+      </div>
+    </div>
+  );
+}
+
 export function PointsTrend({ period, load }: PointsTrendProps) {
   const state = panelState({
     period,
@@ -107,54 +136,18 @@ export function PointsTrend({ period, load }: PointsTrendProps) {
     layout: "chart",
     errorTitle: "Couldn't load this chart",
     empty: (trend) =>
-      trend.weeks.every((week) => week.current === 0)
+      trend.weeks.every((week) => (week.current ?? 0) === 0)
         ? {
             title: "No confirmed points in this period",
             body: "Points count once an admin confirms them. Try a longer period.",
           }
         : null,
   });
-  const copy = periodCopy[period];
   return (
     <Panel label={title} state={state} header={<PanelHeader title={title} subtitle={subtitle(load)} />}>
       {load.status === "ready" && (
         <div className={styles["trend"]}>
-          <div className={styles["key-figure"]}>
-            <Text variant="ui-display" tone="primary">
-              {decimal(load.data.average.current)}
-            </Text>
-            <div className={styles["key-context"]}>
-              <Text
-                variant="ui-caption-medium"
-                tone={
-                  trendOf(
-                    Number(decimal(load.data.average.current)) - Number(decimal(load.data.average.previous)),
-                  ) === "down"
-                    ? "danger"
-                    : "success"
-                }
-              >
-                {`${decimalDelta(load.data.average)} vs previous ${String(load.data.weeks.length)} weeks`}
-              </Text>
-              <Text variant="ui-body" tone="subtle">
-                points per volunteer per week
-              </Text>
-            </div>
-            <div className={styles["legend"]}>
-              <LegendRow
-                swatch="accent"
-                label={copy.current}
-                value={decimal(load.data.average.current)}
-                share=""
-              />
-              <LegendRow
-                swatch="muted"
-                label="Previous"
-                value={decimal(load.data.average.previous)}
-                share=""
-              />
-            </div>
-          </div>
+          <KeyFigure trend={load.data} period={period} />
           <Chart trend={load.data} />
         </div>
       )}

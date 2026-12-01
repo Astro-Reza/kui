@@ -44,9 +44,9 @@ export function ActiveProjects({ period, load }: ActiveProjectsProps) {
                 {contributors(project.contributors)}
               </Text>
             </div>
-            <Meter label={`${project.title} progress`} value={project.progress} />
+            <Meter label={`${project.title} progress`} value={project.progress ?? 0} />
             <Text variant="ui-caption" tone="subtle">
-              {`${percent(project.progress)} done · Ends ${shortDate(project.endsOn)}`}
+              {`${project.progress === null ? "No tasks yet" : `${percent(project.progress)} done`} · Ends ${shortDate(project.endsOn)}`}
             </Text>
           </li>
         ))}

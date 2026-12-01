@@ -42,15 +42,54 @@ export const decimal = (value: number): string => value.toFixed(1);
 
 export const percent = (ratio: number): string => `${String(Math.round(ratio * 100))}%`;
 
-export const countDelta = ({ current, previous }: Comparison): string => signed(current - previous, 0);
+const dash = "\u2014";
 
-export const relativeDelta = ({ current, previous }: Comparison): string =>
-  previous === 0 ? signed(current, 0) : `${signed(((current - previous) / previous) * 100, 0)}%`;
+export type FigureKind = "count" | "relative" | "decimal" | "ratio";
 
-export const decimalDelta = ({ current, previous }: Comparison): string => signed(current - previous, 1);
+export interface Figure {
+  readonly value: string;
+  readonly delta: string;
+  readonly trend: Trend;
+}
 
-export const pointsDelta = (current: number, previous: number): string =>
-  `${signed(Math.round(current * 100) - Math.round(previous * 100), 0)} pts`;
+const shown = (value: number, kind: FigureKind): string => {
+  switch (kind) {
+    case "count":
+    case "relative":
+      return String(value);
+    case "decimal":
+      return decimal(value);
+    case "ratio":
+      return percent(value);
+  }
+};
+
+const change = (current: number, previous: number, kind: FigureKind): Omit<Figure, "value"> => {
+  switch (kind) {
+    case "count":
+      return { delta: signed(current - previous, 0), trend: trendOf(current - previous) };
+    case "relative":
+      return {
+        delta: previous === 0 ? signed(current, 0) : `${signed(((current - previous) / previous) * 100, 0)}%`,
+        trend: trendOf(current - previous),
+      };
+    case "decimal": {
+      const difference = Number(decimal(current)) - Number(decimal(previous));
+      return { delta: signed(difference, 1), trend: trendOf(difference) };
+    }
+    case "ratio": {
+      const difference = Math.round(current * 100) - Math.round(previous * 100);
+      return { delta: `${signed(difference, 0)} pts`, trend: trendOf(difference) };
+    }
+  }
+};
+
+export const figure = ({ current, previous }: Comparison, kind: FigureKind): Figure => ({
+  value: current === null ? dash : shown(current, kind),
+  ...(current === null || previous === null
+    ? { delta: dash, trend: "flat" }
+    : change(current, previous, kind)),
+});
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

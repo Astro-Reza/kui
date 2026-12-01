@@ -30,7 +30,7 @@ export interface Geometry {
 }
 
 export const geometry = (weeks: readonly WeekPoints[]): Geometry => {
-  const ticks = yTicks(Math.max(0, ...weeks.flatMap((week) => [week.current, week.previous])));
+  const ticks = yTicks(Math.max(0, ...weeks.flatMap((week) => [week.current ?? 0, week.previous ?? 0])));
   const top = ticks[ticks.length - 1] ?? 1;
   const span = plot.right - plot.left;
   return {

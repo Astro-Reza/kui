@@ -9,28 +9,28 @@ export type PanelLoad<T> =
   | { readonly status: "error" }
   | { readonly status: "ready"; readonly data: T };
 
-export interface PeriodRange {
-  readonly period: Period;
+interface PeriodDates {
   readonly startsOn: string;
   readonly endsOn: string;
 }
 
 export interface Comparison {
-  readonly current: number;
-  readonly previous: number;
+  readonly current: number | null;
+  readonly previous: number | null;
 }
 
 export interface Kpis {
+  readonly dates: PeriodDates;
   readonly activeVolunteers: Comparison;
   readonly tasksCompleted: Comparison;
   readonly averageWeeklyPoints: Comparison;
-  readonly completedOnTime: { readonly current: number | null; readonly previous: number | null };
+  readonly completedOnTime: Comparison;
 }
 
 export interface WeekPoints {
   readonly weekOf: string;
-  readonly current: number;
-  readonly previous: number;
+  readonly current: number | null;
+  readonly previous: number | null;
 }
 
 export interface PointsTrend {
@@ -64,7 +64,7 @@ export interface ActiveProject {
   readonly id: string;
   readonly title: string;
   readonly contributors: number;
-  readonly progress: number;
+  readonly progress: number | null;
   readonly endsOn: string;
 }
 
@@ -91,7 +91,6 @@ export interface AnalyticsData {
 export type SourceResult<T> = { readonly ok: true; readonly value: T } | { readonly ok: false };
 
 export interface AnalyticsSource {
-  readonly range: (period: Period) => PeriodRange;
   readonly kpis: (period: Period) => Promise<SourceResult<Kpis>>;
   readonly pointsTrend: (period: Period) => Promise<SourceResult<PointsTrend>>;
   readonly topVolunteers: (period: Period) => Promise<SourceResult<readonly RankedVolunteer[]>>;

@@ -1,4 +1,4 @@
-import type { AnalyticsData, AnalyticsSource, PanelLoad, Period, PeriodRange, SourceResult } from "./model";
+import type { AnalyticsData, AnalyticsSource, PanelLoad, Period, SourceResult } from "./model";
 
 const settle = async <T>(request: Promise<SourceResult<T>>): Promise<PanelLoad<T>> => {
   const [outcome] = await Promise.allSettled([request]);
@@ -8,12 +8,7 @@ const settle = async <T>(request: Promise<SourceResult<T>>): Promise<PanelLoad<T
   return { status: "error" };
 };
 
-export interface AnalyticsSnapshot {
-  readonly range: PeriodRange;
-  readonly data: AnalyticsData;
-}
-
-export const loadAnalytics = async (source: AnalyticsSource, period: Period): Promise<AnalyticsSnapshot> => {
+export const loadAnalytics = async (source: AnalyticsSource, period: Period): Promise<AnalyticsData> => {
   const [kpis, pointsTrend, topVolunteers, divisions, taskStatus, activeProjects, topPerformers] =
     await Promise.all([
       settle(source.kpis(period)),
@@ -24,10 +19,7 @@ export const loadAnalytics = async (source: AnalyticsSource, period: Period): Pr
       settle(source.activeProjects(period)),
       settle(source.topPerformers(period)),
     ]);
-  return {
-    range: source.range(period),
-    data: { kpis, pointsTrend, topVolunteers, divisions, taskStatus, activeProjects, topPerformers },
-  };
+  return { kpis, pointsTrend, topVolunteers, divisions, taskStatus, activeProjects, topPerformers };
 };
 
 export const loadingData: AnalyticsData = {
