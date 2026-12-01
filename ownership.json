@@ -22,22 +22,25 @@
     "paths": [
       "src/web/design-system/**",
       "src/web/shell/**",
-      "src/web/app/**",
+      "src/web/app/layout.tsx",
+      "src/web/app/layout.module.css",
+      "src/web/app/design-system/**",
       "design/**",
       "tools/tokens/**",
-      "docs/DESIGN.md",
-      "docs/TSD.md"
+      "docs/DESIGN.md"
     ]
   },
   "claude/gates": {
     "owner": "claude",
     "paths": [
+      "docs/TSD.md",
       ".github/**",
       "gates/**",
       "tools/checks/**",
       "tools/gates/**",
       "tools/eslint-plugin-local/**",
       "tools/review/**",
+      "tools/db/**",
       "tools/package.json",
       "tools/tsconfig.json",
       "package.json",
@@ -57,11 +60,61 @@
       "vitest.config.ts",
       "playwright.config.ts",
       "tsconfig.base.json",
-      "src/core/package.json",
       "src/core/tsconfig.json",
-      "src/web/package.json",
       "src/web/tsconfig.json",
       "src/web/next.config.ts"
     ]
+  },
+  "claude/core": {
+    "owner": "claude",
+    "paths": [
+      "src/core/shared/**",
+      "src/core/people/**",
+      "src/core/projects/**",
+      "src/core/tasks/**",
+      "src/core/enrollment/**",
+      "src/core/points/**",
+      "src/core/analytics/**",
+      "src/core/admin/**",
+      "src/core/workspace/**",
+      "src/core/ports/**",
+      "src/core/package.json"
+    ]
+  },
+  "claude/server": {
+    "owner": "claude",
+    "paths": ["src/web/server/**", "drizzle/**", "src/web/package.json"]
+  },
+  "claude/admin-home": {
+    "owner": "claude",
+    "paths": [
+      "src/web/features/admin-home/**",
+      "src/web/app/page.tsx",
+      "src/web/app/page.test.tsx",
+      "src/web/app/(admin)/layout.tsx",
+      "src/web/app/(admin)/layout.module.css",
+      "src/web/app/(admin)/page.tsx",
+      "src/web/app/(admin)/page.test.tsx"
+    ]
+  },
+  "claude/projects": {
+    "owner": "claude",
+    "paths": ["src/web/features/projects/**", "src/web/app/(admin)/projects/**"]
+  },
+  "claude/tasks": {
+    "owner": "claude",
+    "paths": [
+      "src/web/features/task-list/**",
+      "src/web/features/task-board/**",
+      "src/web/app/(admin)/tasks/**"
+    ]
+  },
+  "claude/volunteers": {
+    "owner": "claude",
+    "paths": ["src/web/features/volunteers/**", "src/web/app/(admin)/volunteers/**"]
+  },
+  "claude/analytics": {
+    "owner": "claude",
+    "paths": ["src/web/features/analytics/**", "src/web/app/(admin)/analytics/**"]
   }
 }
