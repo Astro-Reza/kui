@@ -7,7 +7,6 @@
     "owner": "claude",
     "paths": [
       "docs/PRD.md",
-      "docs/SDD.md",
       "README.md",
       "AGENTS.md",
       "CLAUDE.md",
@@ -33,10 +32,8 @@
   "claude/gates": {
     "owner": "claude",
     "paths": [
-      "docs/TSD.md",
       ".github/**",
       "gates/**",
-      "tools/checks/**",
       "tools/gates/**",
       "tools/eslint-plugin-local/**",
       "tools/review/**",
@@ -83,7 +80,18 @@
   },
   "claude/server": {
     "owner": "claude",
-    "paths": ["src/web/server/**", "drizzle/**", "src/web/package.json"]
+    "paths": ["drizzle/**", "src/web/package.json"]
+  },
+  "claude/tracker-seed-4db5": {
+    "owner": "claude",
+    "paths": [
+      "src/web/server/**",
+      "src/web/features/projects/**",
+      "src/web/features/task-board/**",
+      "docs/SDD.md",
+      "docs/TSD.md",
+      "tools/checks/**"
+    ]
   },
   "claude/admin-home": {
     "owner": "claude",
@@ -99,15 +107,11 @@
   },
   "claude/projects": {
     "owner": "claude",
-    "paths": ["src/web/features/projects/**", "src/web/app/(admin)/projects/**"]
+    "paths": ["src/web/app/(admin)/projects/**"]
   },
   "claude/tasks": {
     "owner": "claude",
-    "paths": [
-      "src/web/features/task-list/**",
-      "src/web/features/task-board/**",
-      "src/web/app/(admin)/tasks/**"
-    ]
+    "paths": ["src/web/features/task-list/**", "src/web/app/(admin)/tasks/**"]
   },
   "claude/volunteers": {
     "owner": "claude",
