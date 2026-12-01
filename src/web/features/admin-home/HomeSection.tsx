@@ -12,6 +12,7 @@ interface EmptyCopy {
 
 interface HomeSectionProps<T> {
   readonly title: string;
+  readonly titleIcon?: IconName;
   readonly state: PanelLoad<T>;
   readonly isEmpty: (data: T) => boolean;
   readonly empty: EmptyCopy;
@@ -24,6 +25,7 @@ interface HomeSectionProps<T> {
 
 export function HomeSection<T>({
   title,
+  titleIcon,
   state,
   isEmpty,
   empty,
@@ -33,7 +35,7 @@ export function HomeSection<T>({
   className,
   children,
 }: HomeSectionProps<T>) {
-  const header = <SectionHeader title={title} />;
+  const header = <SectionHeader title={title} icon={titleIcon} />;
   if (state.status === "ready" && !isEmpty(state.data)) {
     return (
       <section aria-label={title} data-state="content" className={className ?? styles["section"]}>

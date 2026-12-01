@@ -103,6 +103,7 @@ describe("content", () => {
     expect(within(leaderboard).getByText("Administration")).toBeDefined();
     expect(within(leaderboard).getByText("Media & Design")).toBeDefined();
     expect(within(leaderboard).queryByText("Hospitality")).toBeNull();
+    expect(leaderboard.querySelector("svg")).not.toBeNull();
 
     const progress = region("On-going projects");
     expect(within(progress).getByText("SUT Camp")).toBeDefined();

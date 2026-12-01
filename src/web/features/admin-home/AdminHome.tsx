@@ -48,6 +48,7 @@ function TopPerformersSection({ source }: { readonly source: AdminHomeSources["t
   return (
     <HomeSection
       title="Top performing volunteer"
+      titleIcon="trophy"
       state={state}
       isEmpty={(data) => data.overall === null}
       empty={{
