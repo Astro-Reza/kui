@@ -3,7 +3,7 @@ interface Linked {
 }
 
 const covers = (href: string, pathname: string): boolean =>
-  pathname === href || pathname.startsWith(href.endsWith("/") ? href : `${href}/`);
+  pathname === href || (href !== "/" && pathname.startsWith(`${href.replace(/\/$/, "")}/`));
 
 export function activeEntry<T extends Linked>(entries: readonly T[], pathname: string): T | undefined {
   return entries

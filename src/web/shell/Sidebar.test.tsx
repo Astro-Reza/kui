@@ -19,6 +19,10 @@ test.each([
   expect(activeEntry(links, path)?.href).toBe(href);
 });
 
+test("the root entry is active only on the root path", () => {
+  expect(activeEntry([{ href: "/" }, { href: "/projects" }], "/volunteers")).toBeUndefined();
+});
+
 test("no entry is active when the path matches none", () => {
   expect(activeEntry(links.slice(1), "/settings")).toBeUndefined();
 });
@@ -39,4 +43,20 @@ test("the sidebar marks the entry for the current URL as the current page", () =
   render(<Sidebar entries={entries} user={{ name: "Reza", role: "Admin" }} />);
   const current = screen.getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page");
   expect(current.map((link) => link.textContent)).toEqual(["Design system"]);
+});
+
+test("without entries the sidebar shows the admin navigation in the Figma order", () => {
+  pathname.current = "/tasks/general";
+  render(<Sidebar user={{ name: "Reza", role: "Admin" }} />);
+  const links = screen.getAllByRole("link");
+  expect(links.map((link) => link.textContent)).toEqual([
+    "Homepage",
+    "Projects",
+    "Task",
+    "Volunteers",
+    "Analytics",
+  ]);
+  expect(
+    links.filter((link) => link.getAttribute("aria-current") === "page").map((link) => link.textContent),
+  ).toEqual(["Task"]);
 });
