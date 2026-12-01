@@ -27,7 +27,7 @@ export type Loaded<T> =
   | { readonly ok: false; readonly error: "unavailable" | "unauthorized" };
 
 export interface ProjectsQueries {
-  readonly now: () => string;
+  readonly now: () => Promise<string>;
   readonly stats: () => Promise<Loaded<ProjectStats>>;
   readonly list: () => Promise<Loaded<readonly ProjectSummary[]>>;
   readonly recentlyOpened: () => Promise<Loaded<readonly ProjectSummary[]>>;
