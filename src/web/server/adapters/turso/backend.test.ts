@@ -51,11 +51,12 @@ describe("turso adapter", () => {
     expect(await data.projects.byId(projectId("missing"))).toBeNull();
     expect((await data.tasks.byProject(projectId("p-culture"))).map((t) => t.id).sort()).toEqual([
       "t-culture-mc",
+      "t-culture-poster",
       "t-culture-stage",
     ]);
     expect(await data.tasks.byId(taskId("missing"))).toBeNull();
-    expect((await data.enrollments.byTask(taskId("t-buddy"))).length).toBe(4);
-    expect((await data.enrollments.byUser(userId("v1"))).length).toBe(3);
+    expect((await data.enrollments.byTask(taskId("t-buddy"))).length).toBe(6);
+    expect((await data.enrollments.byUser(userId("v1"))).length).toBe(5);
     expect(await data.users.byId(userId("missing"))).toBeNull();
     const view = fixtureSeed.recentViews[0];
     if (view === undefined) return;

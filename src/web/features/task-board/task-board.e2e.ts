@@ -25,13 +25,13 @@ test("the kanban shows the four admin columns with their tasks", async ({ page }
 
 test("search filters every column and Clear search restores it", async ({ page }) => {
   const search = page.getByRole("searchbox", { name: "Search tasks" });
-  await search.fill("poster");
+  await search.fill("Campus tour");
   await search.press("Enter");
-  await expect(page).toHaveURL(/\/tasks\?q=poster$/);
+  await expect(page).toHaveURL(/\/tasks\?q=Campus(\+|%20)tour$/);
   const backlog = page.getByRole("region", { name: "Backlog" });
   await expect(backlog.getByRole("listitem")).toHaveCount(1);
   const preparation = page.getByRole("region", { name: "Preparation" });
-  await expect(preparation.getByText("No tasks match “poster”")).toBeVisible();
+  await expect(preparation.getByText("No tasks match “Campus tour”")).toBeVisible();
   await preparation.getByRole("button", { name: "Clear search" }).click();
   await expect(page).toHaveURL(/\/tasks$/);
   await expect(preparation.getByRole("listitem")).not.toHaveCount(0);
