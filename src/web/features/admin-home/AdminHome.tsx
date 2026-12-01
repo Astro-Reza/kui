@@ -18,10 +18,8 @@ import {
   dateRange,
   editedAgo,
   longDate,
-  newestFirst,
   projectTypeLabel,
   shortDate,
-  soonestFirst,
   type AdminHomeSources,
   type PanelSource,
   type TaskCategory,
@@ -151,7 +149,7 @@ function LatestProjectsSection({
       {(data) => (
         <ScrollFade label="Projects list">
           <ul className={styles["card-list"]}>
-            {newestFirst(data).map((project) => (
+            {data.map((project) => (
               <li key={project.id}>
                 <ProjectCard
                   title={project.title}
@@ -209,7 +207,7 @@ function TaskSection({
     >
       {(data) => (
         <ul className={styles["card-list"]}>
-          {soonestFirst(data).map((task) => (
+          {data.map((task) => (
             <li key={task.id}>
               <TaskCard
                 title={task.title}

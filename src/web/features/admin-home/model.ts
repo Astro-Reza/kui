@@ -111,9 +111,3 @@ export const assigneeLabel = (assignees: readonly string[]): string => {
   if (first === undefined) return "No one enrolled";
   return rest.length === 0 ? first : `${first} +${String(rest.length)}`;
 };
-
-export const soonestFirst = (tasks: readonly UpcomingTask[]): readonly UpcomingTask[] =>
-  [...tasks].sort((a, b) => a.dueOn.localeCompare(b.dueOn) || a.title.localeCompare(b.title));
-
-export const newestFirst = (projects: readonly LatestProject[]): readonly LatestProject[] =>
-  [...projects].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));

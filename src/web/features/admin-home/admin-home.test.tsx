@@ -1,14 +1,17 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { AdminHome, type AdminHomeSources, type PanelLoad, type PanelSource } from "./index";
+import { AdminHome } from "./AdminHome";
 import {
   assigneeLabel,
   dateRange,
   editedAgo,
   longDate,
   shortDate,
+  type AdminHomeSources,
   type LatestProject,
   type OngoingProject,
+  type PanelLoad,
+  type PanelSource,
   type TopPerformers,
   type UpcomingTask,
 } from "./model";
@@ -111,25 +114,25 @@ describe("content", () => {
     expect(within(progress).getByRole("progressbar", { name: "SUT Camp progress" })).toBeDefined();
   });
 
-  test("lists projects latest edit first with dates, type and contributors", () => {
+  test("lists projects in the order given with dates, type and contributors", () => {
     render(<AdminHome sources={sources()} />);
     const titles = within(region("Projects"))
       .getAllByRole("heading", { level: 3 })
       .map((heading) => heading.textContent);
-    expect(titles).toEqual(["Tech Innovators Summit 2026", "Batavia Camp 2026"]);
+    expect(titles).toEqual(["Batavia Camp 2026", "Tech Innovators Summit 2026"]);
     expect(screen.getByText("Edited 10h ago")).toBeDefined();
     expect(screen.getByText("Monday, 6 July 2026 - Friday, 10 July 2026")).toBeDefined();
     expect(screen.getByText("Conference")).toBeDefined();
     expect(screen.getByText("| 45 Contributors")).toBeDefined();
   });
 
-  test("lists upcoming tasks soonest first in all three category panels", () => {
+  test("lists upcoming tasks in the order given in all three category panels", () => {
     render(<AdminHome sources={sources()} />);
     const general = within(region("Upcoming tasks"))
       .getAllByRole("heading", { level: 3 })
       .map((heading) => heading.textContent);
-    expect(general).toEqual(["Prepare Tax Document", "Event Preparation"]);
-    expect(within(region("Upcoming tasks")).getByText("10 December 2027")).toBeDefined();
+    expect(general).toEqual(["Event Preparation", "Prepare Tax Document"]);
+    expect(within(region("Upcoming tasks")).getByText("20 December 2027")).toBeDefined();
     expect(within(region("Media & Design tasks")).getByText("Qoni +2")).toBeDefined();
     expect(within(region("Administration tasks")).getByText("Certificate Data Check")).toBeDefined();
   });

@@ -1,2 +1,2 @@
-export { AdminHome } from "./AdminHome";
-export type { AdminHomeSources, PanelLoad, PanelSource } from "./model";
+export { AdminFrame } from "./AdminFrame";
+export { AdminHomePage } from "./AdminHomePage";
