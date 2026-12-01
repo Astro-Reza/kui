@@ -155,6 +155,14 @@ describe("review", () => {
       ok: false,
       error: "not_in_review",
     });
+    expect(review(inReview, task("finished", 3), admin, "confirm", now)).toMatchObject({
+      ok: true,
+      value: { state: "confirmed", confirmedPoints: 3, reviewedBy: admin.id },
+    });
+    expect(review(inReview, task("finished", 3), admin, "reject", now)).toMatchObject({
+      ok: true,
+      value: { state: "rejected", confirmedPoints: null },
+    });
     expect(review(inReview, task("finished", 3), { ...admin, archivedAt: now }, "confirm", now)).toEqual({
       ok: false,
       error: "not_admin",

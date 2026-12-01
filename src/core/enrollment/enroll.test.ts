@@ -283,5 +283,14 @@ describe("enrollment", () => {
     expect(
       enroll({ id: enrollmentId("e3"), task, project, existing: [gone.value], actor: actor(0), now }).ok,
     ).toBe(true);
+    expect(isEnrollable(task, project, [])).toBe(true);
+    expect(isEnrollable(task, project, [first.value])).toBe(false);
+    expect(isEnrollable(task, projectOf("on_hold"), [])).toBe(false);
+    const started = taskOf("general", 1, { status: "in_progress", backlogReason: "none" });
+    expect(isEnrollable(started, project, [])).toBe(false);
+    expect(withdraw({ enrollment: first.value, task: started, actor: actor(0), now })).toEqual({
+      ok: false,
+      error: "too_late",
+    });
   });
 });
