@@ -123,6 +123,7 @@ export const tokens = [
   "--size-icon-line",
   "--size-icon-sort",
   "--size-icon-check",
+  "--size-icon-section",
   "--size-icon-account",
   "--size-icon-notification",
   "--size-logo",

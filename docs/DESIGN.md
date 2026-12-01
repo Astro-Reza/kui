@@ -170,8 +170,8 @@ There are no motion tokens or prototype transitions in the file. v1 uses no anim
 | Nav Item | Default, Active | `NavItem` (shell) |
 | Tab / Tab Bar | Default, Active | `TabBar` |
 | Open Tab / Open Tabs Dock | — | `OpenTabsDock` (shell) |
-| App Header, Sidebar, User Profile | — | `AppHeader`, `Sidebar`, `UserProfile` (shell) |
-| Section Header, Panel Header | — | `SectionHeader`, `PanelHeader` |
+| App Header, Sidebar, User Profile | — | `AppHeader`, `Sidebar`, `UserProfile` (shell). `Sidebar` marks the active Nav Item from the current URL: the entry whose href is the longest match for the path. |
+| Section Header, Panel Header | Section Header: Show Icon, Icon | `SectionHeader` (optional `icon`, 16 px `icon/highlight`), `PanelHeader` |
 | Stat Card, Metric Card | Metric: Up, Down, Flat | `StatCard`, `MetricCard` |
 | Division Highlight Card | — | `DivisionHighlightCard` |
 | Project Card, Project Progress Item | — | `ProjectCard`, `ProjectProgressItem` |
@@ -268,6 +268,7 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
   - Layouts narrower than 1920 px
 
 ## Changelog
+- 2026-11-30 v0.6: Section Header leading icon (`size/icon-section` 16); the Sidebar takes the active page from the URL.
 - 2026-11-30 v0.5: Phase 4 design system. Section 8 maps every component to code, with Code Connect status; component size tokens; grid scale corrected; `text/muted` Dark and `text/danger` raised to AA contrast through new primitives, approved by REZA and applied in Figma.
 - 2026-11-30 v0.4: added the Administration Tasks panel to the admin Homepage, Dark and Light (REZA, Q9).
 - 2026-11-30 v0.3: REZA approved section 10. Removed the review flags, added the Administration tab to the Tab Bar component, and renamed the Figma page to "Missing States · approved".
