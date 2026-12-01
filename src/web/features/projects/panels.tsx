@@ -89,7 +89,7 @@ export async function RecentPanel({ queries, projectHref }: LinkedProps) {
   }
   return (
     <ProjectsSection title={sectionTitles.recent} state={{ kind: "content" }}>
-      <ProjectList projects={result.value} now={queries.now()} projectHref={projectHref} />
+      <ProjectList projects={result.value} now={await queries.now()} projectHref={projectHref} />
     </ProjectsSection>
   );
 }
@@ -147,7 +147,7 @@ export async function ListPanel({ queries, projectHref, search, createAction }: 
   }
   return (
     <ProjectsSection title={sectionTitles.list} state={{ kind: "content" }} grow>
-      <ProjectList projects={matches} now={queries.now()} projectHref={projectHref} />
+      <ProjectList projects={matches} now={await queries.now()} projectHref={projectHref} />
     </ProjectsSection>
   );
 }
