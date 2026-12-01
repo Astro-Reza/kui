@@ -64,8 +64,14 @@ const kindMatches = (kind: Kind, test: DeclaredTest): boolean => {
     case "e2e":
       return test.file.endsWith(".e2e.ts");
     case "Lint":
-    case "Type":
       return test.file.endsWith(".test.ts") && /\bproveGate\b/.test(test.source);
+    case "Type":
+      return (
+        test.file.endsWith(".test.ts") &&
+        (/\bproveGate\b/.test(test.source) ||
+          (/\bexpectTypeOf\b/.test(test.source) &&
+            /\.not\s*\.\s*(?:to\w*Type\w*|toExtend)\b/.test(test.source)))
+      );
     case "Component":
       return test.file.endsWith(".test.tsx");
     case "Integration":

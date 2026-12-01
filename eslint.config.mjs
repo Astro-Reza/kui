@@ -142,6 +142,16 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/web/server/clock.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        pollingSyntax,
+        ...determinismSyntax.filter(({ selector }) => selector.includes("Math")),
+      ],
+    },
+  },
+  {
     files: ["src/**/*.tsx"],
     rules: {
       "no-restricted-syntax": ["error", pollingSyntax, ...determinismSyntax, ...tokenValuesTsxSyntax],
