@@ -105,9 +105,9 @@ describe("admin actions", () => {
     const finished = await board.loadTaskBoard();
     const row = finished.ok ? finished.value.finished.find((t) => t.id === "t-orientation-video") : undefined;
     expect(row).toMatchObject({ inReview: 2, enrolled: 0, completedOn: "2027-12-08" });
-    const confirmed = await tasks.reviewEnrollment({ id: "e15", decision: "confirm" });
+    const confirmed = await tasks.reviewEnrollment({ id: "e38", decision: "confirm" });
     expect(confirmed.ok && confirmed.value.confirmedPoints).toBe(20);
-    expect(await tasks.reviewEnrollment({ id: "e15", decision: "confirm" })).toEqual({
+    expect(await tasks.reviewEnrollment({ id: "e38", decision: "confirm" })).toEqual({
       ok: false,
       error: "not_in_review",
     });
