@@ -11,14 +11,17 @@
     "gate": "pnpm gate:types && pnpm gate:lint && pnpm gate:structure && pnpm gate:selftest && pnpm gate:test && pnpm gate:build && pnpm gate:e2e",
     "gate:fast": "pnpm gate:types && pnpm gate:lint && pnpm gate:structure && pnpm gate:test",
     "gate:types": "pnpm --filter @kui/web typegen && tsc -b src/web tools",
-    "gate:lint": "eslint --max-warnings 0 . && stylelint --max-warnings 0 \"src/**/*.css\" && depcruise src --config .dependency-cruiser.cjs && knip && prettier --check .",
+    "gate:lint": "pnpm lint:ts && stylelint --max-warnings 0 \"src/**/*.css\" && depcruise src --config .dependency-cruiser.cjs && knip && prettier --check .",
+    "lint:ts": "pnpm --filter @kui/web typegen && eslint --max-warnings 0 .",
     "gate:structure": "node tools/checks/run.ts structure",
     "gate:policy": "node tools/checks/run.ts policy",
     "gate:selftest": "vitest run --project gates --reporter default --reporter json --outputFile.json reports/selftest.json && node tools/checks/run.ts invariants-covered --results reports/selftest.json",
-    "gate:test": "vitest run --project core --project web --coverage --reporter default --reporter json --outputFile.json reports/unit.json && node tools/checks/run.ts invariants-covered --results reports/unit.json",
+    "gate:test": "vitest run --project core --project web --project server --coverage --reporter default --reporter json --outputFile.json reports/unit.json && node tools/checks/run.ts invariants-covered --results reports/unit.json",
     "gate:build": "pnpm --filter @kui/web build",
     "gate:e2e": "playwright test && node tools/checks/run.ts invariants-covered --results reports/e2e.json",
-    "tokens": "node tools/tokens/write.ts"
+    "tokens": "node tools/tokens/write.ts",
+    "db:generate": "pnpm --filter @kui/tools exec drizzle-kit generate --config db/drizzle.config.ts",
+    "db:migrate": "pnpm --filter @kui/tools exec drizzle-kit migrate --config db/drizzle.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

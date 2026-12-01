@@ -1,6 +1,6 @@
 # SDD: KUI Volunteer Tracker
 
-Status: draft v0.8, 2026-11-30. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
+Status: draft v0.9, 2026-11-30. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
 
 ## 1. Goals that shape the architecture
 1. Many agents can work in parallel without touching the same files.
@@ -52,10 +52,12 @@ src/
     enrollment/      enroll, withdraw, capacity, enrollability
     points/          points editing, review, confirmation, totals, ranks
     analytics/       period maths, KPIs, comparisons, weekly series
+    admin/           pure view models for the five admin pages, built from a Snapshot of records and a Clock
     workspace/       open tabs, recently opened
     ports/           repository and service interfaces implemented in web
   web/
     app/             Next.js routes only: thin files that compose features
+      (admin)/       admin pages; the route group's layout wraps them in the AppShell, one folder per page
     features/        one folder per user-visible feature (section 5)
     design-system/
       tokens/        generated CSS and TS from design/tokens.json; never edited by hand
@@ -66,7 +68,8 @@ src/
         mock/        in-memory repositories seeded with deterministic fixtures
         turso/       Drizzle repositories on libSQL (after the mock phase)
       auth/          Better Auth wiring
-      actions/       Server Action helpers: session, role check, validation
+      actions/       adminAction and volunteerAction guards, and the Server Actions for the admin pages
+      queries/       one module per admin page: loads a Snapshot through the ports, returns the @kui/core/admin view model
       export/        CSV, XLSX and PDF writers
 design/
   tokens.json        snapshot of the Figma variables; the single source of truth for tokens
@@ -120,7 +123,8 @@ User        id, username, name, email, nim?, role(admin|volunteer),
             division(media_design|administration)  required when role=volunteer, absent for KUI staff admins,
             archivedAt?
 Project     id, title, type(camp|event|conference|other), startsOn, endsOn,
-            status(planned|in_progress|on_hold|cancelled|finished), pointsTarget, createdAt, updatedAt
+            status(planned|in_progress|on_hold|cancelled|finished), heldFrom(planned|in_progress)?  set only while on_hold,
+            pointsTarget, createdAt, updatedAt
 Task        id, projectId, title, category(general|media_design|administration), dueOn, points, spots,
             status(backlog|preparation|in_progress|finished), backlogReason(none|on_hold|cancelled),
             position, completedOn?, createdAt, updatedAt
@@ -184,7 +188,7 @@ These are what the verification layer checks. Each one has an id that tests and 
 
 ### 7a. Invariant owners and kinds
 
-The mechanical verification checks (TSD section 9) read this table. An invariant is checked once its owner path exists. Kinds: Property (fast-check), Type (a gate self-test that expects the compile to fail), Lint (a gate self-test), Component (`*.test.tsx`), Integration (`*.test.ts` in the owner), e2e (`*.e2e.ts`). Invariants marked with an assumption rest on PRD assumptions that REZA has not yet confirmed; their tests change if the assumption does.
+The mechanical verification checks (TSD section 9) read this table. An invariant is checked once its owner path exists. Kinds: Property (fast-check), Type (a gate self-test that expects the compile to fail, or a negative `expectTypeOf` assertion in the owner path that `gate:types` compiles), Lint (a gate self-test), Component (`*.test.tsx`), Integration (`*.test.ts` in the owner), e2e (`*.e2e.ts`). Invariants marked with an assumption rest on PRD assumptions that REZA has not yet confirmed; their tests change if the assumption does.
 
 | Id | Kind | Owner |
 |---|---|---|
@@ -199,6 +203,7 @@ The mechanical verification checks (TSD section 9) read this table. An invariant
 | INV-P1, INV-P2, INV-P3, INV-P4, INV-P5 | Property | `src/core/points` |
 | INV-G1, INV-G2 (A9) | Property | `src/core/projects` |
 | INV-A1, INV-A2 | Property | `src/core/analytics` |
+| INV-P4, INV-P5, INV-A1, INV-A2 (admin views) | Property | `src/core/admin` |
 | INV-A3 | Integration | `src/web/features/report-export` |
 | INV-S1 | Lint | `tools/gates` |
 | INV-S2 | e2e | `src/web/features/my-progress` |
@@ -241,12 +246,16 @@ review(e: Enrollment, task: Task, actor: User, decision: 'confirm' | 'reject', n
 performancePoints(enrollments: Enrollment[], period: Period): number
 ranks(volunteers: User[], points: Map<UserId, number>): Map<UserId, number>
 goalStatus(input: { project: Project; confirmed: number; inReview: number; enrolled: number }): GoalStatus
+
+interface SnapshotSource { load(): Promise<Snapshot> }
 ```
+
+Snapshot holds users, projects, tasks and enrollments.
 
 The use cases in `core` are pure. A Server Action loads the records through the repositories, calls the use case, and saves the result. Domain errors are values, never exceptions.
 
 ## 9. Request flow
-- **Reads**: a route renders a feature's Server Component, which calls `queries.ts`, which uses the repositories from `web/server/adapters` and the pure functions from `core`.
+- **Reads**: a route renders a feature's Server Component, which calls its `queries.ts`; `queries.ts` calls `src/web/server/queries/<page>`, which loads records through the repositories in `web/server/adapters` and builds the view model with `@kui/core/admin`.
 - **Writes**: a `<form>` posts to a Server Action. The action goes through `adminAction` or `volunteerAction` (session, role, Zod), then the core use case, then the repository save, then `revalidatePath`.
 - **Export**: a Route Handler builds the same view model as the screen, then hands it to the CSV, XLSX or PDF writer. The handler is exported from the `report-export` entry; the file in `web/app` only re-exports it. The Better Auth handler is exported from the `auth` entry the same way.
 - **Composition across features**: features never import each other. The Open Tabs Dock renders links to URLs (`/tasks/[id]/control`, `/projects/[id]/control`). The route files in `web/app` decide which feature renders at each URL, so `web/app` is the only place where features meet.
@@ -257,6 +266,7 @@ The use cases in `core` are pure. A Server Action loads the records through the 
 - Work on a shared area (`core/*`, `design-system`, `shell`, `tools`, configuration) is its own assignment, serialized.
 
 ## Changelog
+- 2026-11-30 v0.9: `src/core/admin` view models and `src/web/server/queries` per admin page; SnapshotSource port; `Project.heldFrom` so an on_hold project returns to the status it left (INV-T6); admin pages in the `(admin)` route group; Type invariants may use a negative `expectTypeOf` assertion.
 - 2026-11-30 v0.8: core and web are workspace packages, imports use `@kui/core/<module>`; section 7a gives each invariant an owner path and a kind for the mechanical checks.
 - 2026-11-30 v0.7: persistence is Turso (libSQL) with Drizzle, per REZA; SQLite storage conventions; cancelled tasks are permanent.
 - 2026-11-30 v0.6: SignInFailure record; nullable division for staff admins; project transitions (INV-T6); task advance rules (INV-T1a); cancelled projects and tasks in goals (INV-G1, INV-G2); wrong_division error; route handler and dock composition rules.

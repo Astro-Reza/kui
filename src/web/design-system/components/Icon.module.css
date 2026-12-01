@@ -23,6 +23,11 @@
   height: var(--size-icon-check);
 }
 
+.section {
+  width: var(--size-icon-section);
+  height: var(--size-icon-section);
+}
+
 .account {
   width: var(--size-icon-account);
   height: var(--size-icon-account);

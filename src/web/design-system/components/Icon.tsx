@@ -4,7 +4,7 @@ import { lineIcons, solidIcons, type LineIconName, type SolidIconName } from "./
 
 export type IconName = SolidIconName | LineIconName;
 
-export type IconSize = "md" | "line" | "sort" | "check" | "account" | "notification";
+export type IconSize = "md" | "line" | "sort" | "check" | "section" | "account" | "notification";
 
 export type IconTone =
   | "inherit"
