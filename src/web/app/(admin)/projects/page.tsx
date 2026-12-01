@@ -4,7 +4,11 @@ export const metadata = {
   title: "Projects · KUI Volunteer Tracker",
 };
 
-export default async function ProjectsPage({ searchParams }: PageProps<"/projects">) {
+interface ProjectsPageProps {
+  readonly searchParams: Promise<Readonly<Record<string, string | string[] | undefined>>>;
+}
+
+export default async function ProjectsPage({ searchParams }: ProjectsPageProps) {
   const { q } = await searchParams;
   return (
     <AdminProjects
