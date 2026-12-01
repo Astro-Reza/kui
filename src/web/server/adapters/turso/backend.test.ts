@@ -1,0 +1,95 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createClient, type Client } from "@libsql/client";
+import { migrate } from "drizzle-orm/libsql/migrator";
+import { fixedClock, projectId, taskId, userId, type Instant } from "@kui/core/shared";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { fixtureNow, fixtureSeed } from "../mock/fixtures";
+import { connect, databaseBackend } from "./backend";
+
+const directory = mkdtempSync(join(tmpdir(), "kui-turso-"));
+let client: Client;
+
+beforeAll(async () => {
+  client = createClient({ url: `file:${join(directory, "test.db")}` });
+  await migrate(connect(client), { migrationsFolder: join(import.meta.dirname, "../../../../../drizzle") });
+});
+
+afterAll(() => {
+  client.close();
+  rmSync(directory, { recursive: true, force: true });
+});
+
+const backend = () => databaseBackend(connect(client), fixedClock(fixtureNow));
+
+describe("turso adapter", () => {
+  test("round-trips every fixture record unchanged", async () => {
+    const data = backend();
+    for (const user of fixtureSeed.users) await data.users.save(user);
+    for (const project of fixtureSeed.projects) await data.projects.save(project);
+    for (const task of fixtureSeed.tasks) await data.tasks.save(task);
+    for (const enrollment of fixtureSeed.enrollments) await data.enrollments.save(enrollment);
+    for (const view of fixtureSeed.recentViews) await data.recentViews.save(view);
+    const snapshot = await data.snapshot.load();
+    const byId = <T extends { readonly id: string }>(items: readonly T[]) =>
+      [...items].sort((a, b) => a.id.localeCompare(b.id));
+    expect(byId(snapshot.users)).toEqual(byId(fixtureSeed.users));
+    expect(byId(snapshot.projects)).toEqual(byId(fixtureSeed.projects));
+    expect(byId(snapshot.tasks)).toEqual(byId(fixtureSeed.tasks));
+    expect(byId(snapshot.enrollments)).toEqual(byId(fixtureSeed.enrollments));
+    expect(await data.recentViews.byUser(userId("admin-reza"))).toHaveLength(fixtureSeed.recentViews.length);
+  });
+
+  test("saves update in place and lookups filter", async () => {
+    const data = backend();
+    const project = await data.projects.byId(projectId("p-summit"));
+    expect(project?.status).toBe("planned");
+    if (project === null) return;
+    await data.projects.save({ ...project, title: "Asia Youth Summit 2028" });
+    expect((await data.projects.byId(projectId("p-summit")))?.title).toBe("Asia Youth Summit 2028");
+    expect(await data.projects.byId(projectId("missing"))).toBeNull();
+    expect((await data.tasks.byProject(projectId("p-culture"))).map((t) => t.id).sort()).toEqual([
+      "t-culture-mc",
+      "t-culture-stage",
+    ]);
+    expect(await data.tasks.byId(taskId("missing"))).toBeNull();
+    expect((await data.enrollments.byTask(taskId("t-buddy"))).length).toBe(4);
+    expect((await data.enrollments.byUser(userId("v1"))).length).toBe(3);
+    expect(await data.users.byId(userId("missing"))).toBeNull();
+    const view = fixtureSeed.recentViews[0];
+    if (view === undefined) return;
+    await data.recentViews.save({ ...view, viewedAt: fixtureNow });
+    const views = await data.recentViews.byUser(userId("admin-reza"));
+    expect(views.filter((v) => v.refId === view.refId)).toEqual([{ ...view, viewedAt: fixtureNow }]);
+    expect(data.ids.next("t")).toMatch(/^t-/);
+  });
+
+  test("the database rejects records that break the state rules", async () => {
+    const task = fixtureSeed.tasks[0];
+    if (task === undefined) return;
+    await expect(
+      client.execute({
+        sql: "update tasks set backlog_reason = 'on_hold' where id = ?",
+        args: [task.id],
+      }),
+    ).rejects.toThrow();
+    await expect(
+      client.execute({
+        sql: "update tasks set completed_on = '2027-12-01' where status <> 'finished'",
+        args: [],
+      }),
+    ).rejects.toThrow();
+  });
+
+  test("sign-in failures are stored per username and cleared on success", async () => {
+    const data = backend();
+    const at = "2027-12-08T01:00:00.000Z" as Instant;
+    await data.signInFailures.add({ username: "ayu", at });
+    await data.signInFailures.add({ username: "bima", at });
+    expect(await data.signInFailures.byUsername("ayu")).toEqual([{ username: "ayu", at }]);
+    await data.signInFailures.clear("ayu");
+    expect(await data.signInFailures.byUsername("ayu")).toEqual([]);
+    expect(await data.signInFailures.byUsername("bima")).toHaveLength(1);
+  });
+});

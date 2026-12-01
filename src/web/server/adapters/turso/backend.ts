@@ -1,0 +1,117 @@
+import { randomUUID } from "node:crypto";
+import { env } from "node:process";
+import { createClient, type Client } from "@libsql/client";
+import { eq } from "drizzle-orm";
+import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
+import type { Clock } from "@kui/core/shared";
+import type { Backend } from "../../data/backend";
+import { systemClock } from "../../clock";
+import { toEnrollment, toFailure, toProject, toRecentView, toTask, toUser } from "./rows";
+import * as schema from "./schema";
+
+export type Database = LibSQLDatabase<typeof schema>;
+
+export const connect = (client: Client): Database => drizzle(client, { schema });
+
+export const databaseBackend = (db: Database, clock: Clock): Backend => {
+  const allUsers = async () => (await db.select().from(schema.users)).map(toUser);
+  const allProjects = async () => (await db.select().from(schema.projects)).map(toProject);
+  const allTasks = async () => (await db.select().from(schema.tasks)).map(toTask);
+  const allEnrollments = async () => (await db.select().from(schema.enrollments)).map(toEnrollment);
+  return {
+    clock,
+    ids: { next: (prefix) => `${prefix}-${randomUUID()}` },
+    snapshot: {
+      load: async () => {
+        const [users, projects, tasks, enrollments] = await Promise.all([
+          allUsers(),
+          allProjects(),
+          allTasks(),
+          allEnrollments(),
+        ]);
+        return { users, projects, tasks, enrollments };
+      },
+    },
+    users: {
+      all: allUsers,
+      byId: async (id) =>
+        (await db.select().from(schema.users).where(eq(schema.users.id, id))).map(toUser)[0] ?? null,
+      save: async (user) => {
+        await db.insert(schema.users).values(user).onConflictDoUpdate({ target: schema.users.id, set: user });
+      },
+    },
+    projects: {
+      all: allProjects,
+      byId: async (id) =>
+        (await db.select().from(schema.projects).where(eq(schema.projects.id, id))).map(toProject)[0] ?? null,
+      save: async (project) => {
+        await db
+          .insert(schema.projects)
+          .values(project)
+          .onConflictDoUpdate({ target: schema.projects.id, set: project });
+      },
+    },
+    tasks: {
+      all: allTasks,
+      byId: async (id) =>
+        (await db.select().from(schema.tasks).where(eq(schema.tasks.id, id))).map(toTask)[0] ?? null,
+      byProject: async (id) =>
+        (await db.select().from(schema.tasks).where(eq(schema.tasks.projectId, id))).map(toTask),
+      save: async (task) => {
+        await db.insert(schema.tasks).values(task).onConflictDoUpdate({ target: schema.tasks.id, set: task });
+      },
+    },
+    enrollments: {
+      all: allEnrollments,
+      byTask: async (id) =>
+        (await db.select().from(schema.enrollments).where(eq(schema.enrollments.taskId, id))).map(
+          toEnrollment,
+        ),
+      byUser: async (id) =>
+        (await db.select().from(schema.enrollments).where(eq(schema.enrollments.userId, id))).map(
+          toEnrollment,
+        ),
+      save: async (enrollment) => {
+        await db
+          .insert(schema.enrollments)
+          .values(enrollment)
+          .onConflictDoUpdate({ target: schema.enrollments.id, set: enrollment });
+      },
+    },
+    recentViews: {
+      byUser: async (id) =>
+        (await db.select().from(schema.recentViews).where(eq(schema.recentViews.userId, id))).map(
+          toRecentView,
+        ),
+      save: async (view) => {
+        await db
+          .insert(schema.recentViews)
+          .values(view)
+          .onConflictDoUpdate({
+            target: [schema.recentViews.userId, schema.recentViews.kind, schema.recentViews.refId],
+            set: { viewedAt: view.viewedAt },
+          });
+      },
+    },
+    signInFailures: {
+      byUsername: async (username) =>
+        (
+          await db.select().from(schema.signInFailures).where(eq(schema.signInFailures.username, username))
+        ).map(toFailure),
+      add: async (failure) => {
+        await db.insert(schema.signInFailures).values(failure);
+      },
+      clear: async (username) => {
+        await db.delete(schema.signInFailures).where(eq(schema.signInFailures.username, username));
+      },
+    },
+  };
+};
+
+export const tursoBackend = (): Backend => {
+  const url = env["TURSO_DATABASE_URL"];
+  if (url === undefined || url === "") throw new Error("TURSO_DATABASE_URL is not set");
+  const authToken = env["TURSO_AUTH_TOKEN"];
+  const client = createClient(authToken === undefined ? { url } : { url, authToken });
+  return databaseBackend(connect(client), systemClock);
+};
