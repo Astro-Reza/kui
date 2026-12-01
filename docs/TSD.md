@@ -168,7 +168,7 @@ GitHub Actions, one workflow, triggered on `pull_request` and on pushes to `main
 | `install` | `pnpm install --frozen-lockfile` | yes |
 | `policy` | `pnpm gate:policy` (branch name, owned paths, ownership disjoint, one PR per branch, commits, PR title, PR body, ruleset present) | yes |
 | `types` | `pnpm gate:types` (`tsc -b`) | yes |
-| `lint` | `pnpm gate:lint` (ESLint, Stylelint, dependency-cruiser, Knip, Prettier check) | yes |
+| `lint` | `pnpm gate:lint` (`next typegen` then ESLint, Stylelint, dependency-cruiser, Knip, Prettier check) | yes |
 | `structure` | `pnpm gate:structure` (section 5, including `invariants-covered`) | yes |
 | `gates-selftest` | `pnpm gate:selftest` (section 12) | yes |
 | `test` | `pnpm gate:test` (Vitest with coverage) | yes |
@@ -271,6 +271,7 @@ Every gate has an id. `gates/corrections.json` and PRs refer to these ids. Each 
 | `invariants-covered` | check | an owned invariant without a test |
 | `invariant-kind` | check | a Property invariant tested without fast-check; a Type invariant without a negative type assertion |
 | `knip` | Knip | an unused export |
+| `lint-typegen` | script | `lint:ts` without `next typegen`, so a route's `PageProps` is unresolved on a clean checkout |
 | `format` | Prettier | a misformatted file |
 | `commit-msg` | commitlint | `Fixed the board.` and a message with a body |
 | `pr-title` | commitlint | a PR title over 60 characters |
@@ -299,7 +300,7 @@ One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/fe
 8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
-- 2026-11-30 v0.9: invariant-kind accepts a negative `expectTypeOf` assertion in the owner path as a Type test; `server` Vitest project in `gate:test`; `pnpm db:generate` and `pnpm db:migrate` with drizzle-kit in `tools`; workspace manifests belong to the branch that uses their dependencies, and `owned-paths` lets that branch change `pnpm-lock.yaml` with them; `determinism` exempts the real clock in `src/web/server/clock.ts` from the time rules; a Type test may use `.not.toExtend`. `next.config.ts` sets `agentRules: false`, so `next dev` no longer writes `src/web/AGENTS.md`, which `markdown-allowlist` rejects.
+- 2026-11-30 v0.9: invariant-kind accepts a negative `expectTypeOf` assertion in the owner path as a Type test; `server` Vitest project in `gate:test`; `pnpm db:generate` and `pnpm db:migrate` with drizzle-kit in `tools`; workspace manifests belong to the branch that uses their dependencies, and `owned-paths` lets that branch change `pnpm-lock.yaml` with them; `determinism` exempts the real clock in `src/web/server/clock.ts` from the time rules; a Type test may use `.not.toExtend`. `next.config.ts` sets `agentRules: false`, so `next dev` no longer writes `src/web/AGENTS.md`, which `markdown-allowlist` rejects; `gate:lint` runs `next typegen` before ESLint (`lint:ts`), so the CI lint job resolves `PageProps` without a prior types job.
 - 2026-11-30 v0.8: tokens pipeline lists the token groups, `next/font` and the INV-D2 e2e; Code Connect status. Gates (PR #6): knip treats `src/web` `**/*.e2e.ts` files as entry points; Stylelint bans `px`, `rem` and `em` outside the tokens folder, so every length, including `width`, `height`, borders, outlines, the `font` shorthand and `calc()`, is a token.
 - 2026-11-30 v0.7: Phase 3 scaffold. Pinned TypeScript 6.0 and ESLint 9 for plugin compatibility; added `@types/*`, `@testing-library/dom` and `@anthropic-ai/sdk` with reasons; commitlint uses a local `body-trailers-only` rule in place of `body-empty`, so only the two attribution trailers may follow the subject; `gate:types` is `next typegen` then `tsc -b src/web tools`; the `axe` self-test scans a fixture page through `tools/gates/axe-cli.ts`, and INV-D3 runs on the root route in `tools/gates/axe.e2e.ts`; `invariants-covered --results` checks that each invariant test ran and passed in the job's report; `ruleset-present` skips `bypass_actors` when the CI token cannot see it, because GitHub hides that field from tokens without admin rights.
 - 2026-11-30 v0.6: REZA confirmed: AI review advisory with plain, evidence-only findings; squash merge only; cloud sessions push to the assigned branch name; REZA applies the main ruleset in Phase 3. Phase 2 proposal. Core is a workspace package with an exports map; all timers banned (no motion in v1); motion properties banned in CSS; no-comments for YAML and JSON; ownership read from main; squash merge with PR title gate; pr-body size check; ruleset-present; AI review advisory and mechanical invariant checks required; gate catalogue with self-tests (section 12); Phase 3 build order (section 13); strength column in section 11.
