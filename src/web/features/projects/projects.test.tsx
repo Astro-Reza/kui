@@ -55,7 +55,7 @@ const ok = <T,>(value: T): Promise<Loaded<T>> => Promise.resolve({ ok: true, val
 const failed = <T,>(): Promise<Loaded<T>> => Promise.resolve({ ok: false, error: "unavailable" });
 
 const queries = (overrides: Partial<ProjectsQueries> = {}): ProjectsQueries => ({
-  now: () => now,
+  now: () => Promise.resolve(now),
   stats: () => ok(stats),
   list: () => ok([batavia, sut]),
   recentlyOpened: () => ok([batavia]),
