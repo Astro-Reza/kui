@@ -170,7 +170,7 @@ There are no motion tokens or prototype transitions in the file. v1 uses no anim
 | Nav Item | Default, Active | `NavItem` (shell) |
 | Tab / Tab Bar | Default, Active | `TabBar` |
 | Open Tab / Open Tabs Dock | — | `OpenTabsDock` (shell) |
-| App Header, Sidebar, User Profile | — | `AppHeader`, `Sidebar`, `UserProfile` (shell). `Sidebar` marks the active Nav Item from the current URL: the entry whose href is the longest match for the path. |
+| App Header, Sidebar, User Profile | — | `AppHeader`, `Sidebar`, `UserProfile` (shell). `Sidebar` marks the active Nav Item from the current URL: the entry whose href is the longest match for the path, and Homepage (`/`) only on `/`. Without `entries` it shows the admin navigation from the Sidebar frame: Homepage, Projects, Task, Volunteers, Analytics. Reports is left out until its page exists (10.6), and the search field and notification icon stay out (10.6). |
 | Section Header, Panel Header | Section Header: Show Icon, Icon | `SectionHeader` (optional `icon`, 16 px `icon/highlight`), `PanelHeader` |
 | Stat Card, Metric Card | Metric: Up, Down, Flat | `StatCard`, `MetricCard` |
 | Division Highlight Card | — | `DivisionHighlightCard` |
@@ -268,6 +268,7 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
   - Layouts narrower than 1920 px
 
 ## Changelog
+- 2026-12-01 v0.8: the Sidebar carries the admin navigation from Figma by default, and Homepage is no longer marked active on other pages.
 - 2026-12-01 v0.7: the DataTable scroll area is a keyboard-focusable region named after the table caption ("<caption> table", so it never repeats the panel name), so a table wider than its panel can be scrolled from the keyboard.
 - 2026-11-30 v0.6: Section Header leading icon (`size/icon-section` 16); the Sidebar takes the active page from the URL.
 - 2026-11-30 v0.5: Phase 4 design system. Section 8 maps every component to code, with Code Connect status; component size tokens; grid scale corrected; `text/muted` Dark and `text/danger` raised to AA contrast through new primitives, approved by REZA and applied in Figma.
