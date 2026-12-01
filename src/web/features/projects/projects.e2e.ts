@@ -12,22 +12,22 @@ test("the admin projects page shows stats, recently opened and the project list"
   const stats = page.getByRole("region", { name: "Project stats" });
   await expect(stats.getByText("In-Progress")).toBeVisible();
   await expect(page.getByRole("region", { name: "Recently opened" }).getByRole("link")).toHaveCount(2);
-  await expect(page.getByRole("region", { name: "Projects" }).getByRole("listitem")).toHaveCount(7);
+  await expect(page.getByRole("region", { name: "Projects" }).getByRole("listitem")).toHaveCount(6);
 });
 
 test("searching filters the list and Clear search restores it", async ({ page }) => {
   const search = page.getByRole("searchbox", { name: "Search projects" });
-  await search.fill("camp");
+  await search.fill("expo");
   await search.press("Enter");
-  await expect(page).toHaveURL(/\/projects\?q=camp$/);
+  await expect(page).toHaveURL(/\/projects\?q=expo$/);
   const list = page.getByRole("region", { name: "Projects" });
-  await expect(list.getByRole("listitem")).toHaveCount(2);
+  await expect(list.getByRole("listitem")).toHaveCount(1);
 
   await search.fill("nothing like this");
   await search.press("Enter");
   await expect(list.getByText("No projects match “nothing like this”")).toBeVisible();
   await list.getByRole("button", { name: "Clear search" }).click();
-  await expect(list.getByRole("listitem")).toHaveCount(7);
+  await expect(list.getByRole("listitem")).toHaveCount(6);
   await expect(search).toHaveValue("");
 });
 
