@@ -7,7 +7,7 @@ test("pr-body fails on a description saying +120 / -40 lines", () => {
     id: "pr-body",
     clean: {
       ...event("feat: add the task board", goodBody),
-      ...lines("changed.txt", ["src/web/app/page.tsx"]),
+      ...lines("changed.txt", ["src/web/app/design-system/page.tsx"]),
     },
     violations: [
       event("feat: add the task board", `${goodBody}\nThis is +120 / -40 lines.\n`),

@@ -7,7 +7,7 @@ test("app-thin fails when web/app imports a feature's internal file", () => {
   proveGate({
     id: "app-thin",
     clean: projectsFeature,
-    violations: [withLine(webPage, 'import "../features/projects/Projects";')],
+    violations: [withLine(webPage, 'import "../../features/projects/Projects";')],
     commands: [depcruise],
     marker: "app-thin",
   });
