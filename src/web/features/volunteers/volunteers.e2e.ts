@@ -34,6 +34,7 @@ test("a search that matches nobody shows no results and Clear filters restores t
 });
 
 test("INV-D3 the volunteers page has no serious or critical axe violations", async ({ page }) => {
+  await expect(page.getByRole("table", { name: "Volunteers" })).toBeVisible();
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations
     .filter((violation) => failingImpacts.has(violation.impact ?? ""))
