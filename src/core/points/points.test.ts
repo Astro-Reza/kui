@@ -112,6 +112,18 @@ describe("review", () => {
     );
   });
 
+  test("INV-P1 finishing moves only enrolled enrollments of that task into review", () => {
+    const mine: Enrollment = { ...base, id: enrollmentId("a") };
+    const other: Enrollment = { ...base, id: enrollmentId("b"), taskId: taskId("t9") };
+    const gone: Enrollment = { ...base, id: enrollmentId("c"), state: "withdrawn" };
+    expect(startReview(task("finished", 5), [mine, other, gone]).map((e) => e.state)).toEqual([
+      "in_review",
+      "enrolled",
+      "withdrawn",
+    ]);
+    expect(startReview(task("in_progress", 5), [mine])).toEqual([mine]);
+  });
+
   test("INV-P2 only an admin confirms or rejects, and confirmedPoints is fixed at the task points", () => {
     fc.assert(
       fc.property(
