@@ -1,6 +1,6 @@
 # SDD: KUI Volunteer Tracker
 
-Status: draft v0.9, 2026-11-30. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
+Status: draft v0.10, 2026-12-01. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
 
 ## 1. Goals that shape the architecture
 1. Many agents can work in parallel without touching the same files.
@@ -65,7 +65,7 @@ src/
     shell/           App Header, Sidebar, Open Tabs Dock layout
     server/
       adapters/
-        mock/        in-memory repositories seeded with deterministic fixtures
+        mock/        in-memory repositories; deterministic seed in mock/seed/
         turso/       Drizzle repositories on libSQL (after the mock phase)
       auth/          Better Auth wiring
       actions/       adminAction and volunteerAction guards, and the Server Actions for the admin pages
@@ -266,6 +266,7 @@ The use cases in `core` are pure. A Server Action loads the records through the 
 - Work on a shared area (`core/*`, `design-system`, `shell`, `tools`, configuration) is its own assignment, serialized.
 
 ## Changelog
+- 2026-12-01 v0.10: mock adapter seed lives in `src/web/server/adapters/mock/seed/` as the shared MemorySeed graph for mock mode and Turso adapter tests.
 - 2026-11-30 v0.9: `src/core/admin` view models and `src/web/server/queries` per admin page; SnapshotSource port; `Project.heldFrom` so an on_hold project returns to the status it left (INV-T6); admin pages in the `(admin)` route group; Type invariants may use a negative `expectTypeOf` assertion.
 - 2026-11-30 v0.8: core and web are workspace packages, imports use `@kui/core/<module>`; section 7a gives each invariant an owner path and a kind for the mechanical checks.
 - 2026-11-30 v0.7: persistence is Turso (libSQL) with Drizzle, per REZA; SQLite storage conventions; cancelled tasks are permanent.

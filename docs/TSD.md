@@ -1,6 +1,6 @@
 # TSD: KUI Volunteer Tracker
 
-Status: draft v0.9, 2026-11-30. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
+Status: draft v0.10, 2026-12-01. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
 
 ## 1. Repository root
 
@@ -114,7 +114,7 @@ Each check is a plain Node script with an id, run by `pnpm gate:structure` or `p
 
 Structure:
 - **feature-shape**: every folder in `src/web/features` has `index.ts` and at least one `*.test.tsx`; no nested feature folders.
-- **markdown-allowlist**: the only `.md` files allowed are `README.md`, `AGENTS.md`, `docs/PRD.md`, `docs/SDD.md`, `docs/TSD.md`, `docs/DESIGN.md`, `.github/pull_request_template.md`, and files under `.agents/`. Any other `.md` fails.
+- **markdown-allowlist**: the only `.md` files allowed are `README.md`, `AGENTS.md`, `docs/PRD.md`, `docs/SDD.md`, `docs/TSD.md`, `docs/DESIGN.md`, `.github/pull_request_template.md`, `src/web/server/adapters/mock/seed/README.md`, and files under `.agents/`. Any other `.md` fails.
 - **no-comments-config**: comments in files ESLint and Stylelint do not read fail too. YAML files are parsed with `yaml` and fail on any comment node; JSON files must parse with `JSON.parse`.
 - **agent-pointers**: `CLAUDE.md` and `GEMINI.md` are symlinks to `AGENTS.md`; `.claude/rules` and `.agent/rules` are symlinks to `.agents/rules`. When `.agents/skills` exists, `.claude/skills` must link to it.
 - **tokens-fresh**: regenerates tokens from `design/tokens.json` and fails if the result differs from the committed files.
@@ -300,6 +300,7 @@ One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/fe
 8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
+- 2026-12-01 v0.10: `markdown-allowlist` permits `src/web/server/adapters/mock/seed/README.md` for the deterministic tracker seed guide.
 - 2026-11-30 v0.9: invariant-kind accepts a negative `expectTypeOf` assertion in the owner path as a Type test; `server` Vitest project in `gate:test`; `pnpm db:generate` and `pnpm db:migrate` with drizzle-kit in `tools`; workspace manifests belong to the branch that uses their dependencies, and `owned-paths` lets that branch change `pnpm-lock.yaml` with them; `determinism` exempts the real clock in `src/web/server/clock.ts` from the time rules; a Type test may use `.not.toExtend`. `next.config.ts` sets `agentRules: false`, so `next dev` no longer writes `src/web/AGENTS.md`, which `markdown-allowlist` rejects; `gate:lint` runs `next typegen` before ESLint (`lint:ts`), so the CI lint job resolves `PageProps` without a prior types job.
 - 2026-11-30 v0.8: tokens pipeline lists the token groups, `next/font` and the INV-D2 e2e; Code Connect status. Gates (PR #6): knip treats `src/web` `**/*.e2e.ts` files as entry points; Stylelint bans `px`, `rem` and `em` outside the tokens folder, so every length, including `width`, `height`, borders, outlines, the `font` shorthand and `calc()`, is a token.
 - 2026-11-30 v0.7: Phase 3 scaffold. Pinned TypeScript 6.0 and ESLint 9 for plugin compatibility; added `@types/*`, `@testing-library/dom` and `@anthropic-ai/sdk` with reasons; commitlint uses a local `body-trailers-only` rule in place of `body-empty`, so only the two attribution trailers may follow the subject; `gate:types` is `next typegen` then `tsc -b src/web tools`; the `axe` self-test scans a fixture page through `tools/gates/axe-cli.ts`, and INV-D3 runs on the root route in `tools/gates/axe.e2e.ts`; `invariants-covered --results` checks that each invariant test ran and passed in the job's report; `ruleset-present` skips `bypass_actors` when the CI token cannot see it, because GitHub hides that field from tokens without admin rights.

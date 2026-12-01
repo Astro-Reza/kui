@@ -42,6 +42,7 @@ const allowedMarkdown = new Set([
   "docs/TSD.md",
   "docs/DESIGN.md",
   ".github/pull_request_template.md",
+  "src/web/server/adapters/mock/seed/README.md",
 ]);
 
 export const markdownAllowlist: Check = {
