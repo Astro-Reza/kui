@@ -115,7 +115,7 @@ export const positionOf = (role: Role, division: VolunteerDivision): Position =>
 export const isFiltered = (filters: VolunteerFilters): boolean =>
   filters.search.trim() !== "" || filters.division !== "all" || filters.role !== "all";
 
-export const matchesSearch = (volunteer: Volunteer, search: string): boolean => {
+const matchesSearch = (volunteer: Volunteer, search: string): boolean => {
   const query = search.trim().toLowerCase();
   if (query === "") return true;
   return volunteer.name.toLowerCase().includes(query) || volunteer.email.toLowerCase().includes(query);
@@ -148,7 +148,7 @@ export const divisionCounts = (
 
 export const pointsShare = (points: number, top: number): number => (top === 0 ? 0 : points / top);
 
-export const pageSize = 10;
+const pageSize = 10;
 
 export const pageCount = (total: number): number => Math.max(1, Math.ceil(total / pageSize));
 
