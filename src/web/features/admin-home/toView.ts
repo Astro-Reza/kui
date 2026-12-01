@@ -5,7 +5,7 @@ import type {
   VolunteerStanding,
 } from "@kui/core/admin";
 import type { Result } from "@kui/core/shared";
-import { projectHref, taskHref } from "./links";
+import { projectHref } from "./links";
 import type { LatestProject, OngoingProject, PanelLoad, TopPerformers, UpcomingTask } from "./model";
 
 export const toPanelLoad = <T, V, E>(result: Result<T, E>, view: (value: T) => V): PanelLoad<V> =>
@@ -46,7 +46,7 @@ export const toLatestProjects = (cards: readonly ProjectCard[]): readonly Latest
 export const toUpcomingTasks = (rows: readonly TaskRow[]): readonly UpcomingTask[] =>
   rows.map((row) => ({
     id: row.id,
-    href: taskHref(row.id),
+    href: projectHref(row.projectId),
     title: row.title,
     dueOn: row.dueOn,
     assignees: row.volunteers.map((volunteer) => volunteer.name),

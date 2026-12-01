@@ -31,17 +31,18 @@ test("a project without tasks shows an empty progress bar", () => {
   expect(project?.progress).toBe(0);
 });
 
-test("task rows list their enrolled volunteers by name", () => {
+test("task rows list their enrolled volunteers by name and open their project", () => {
   const [task] = toUpcomingTasks([
     {
       id: "t",
+      projectId: "p-expo",
       title: "Ushers",
       dueOn: "2027-12-20",
       volunteers: [{ name: "Citra" }, { name: "Dimas" }],
     } as unknown as TaskRow,
   ]);
   expect(task?.assignees).toEqual(["Citra", "Dimas"]);
-  expect(task?.href).toBe("/tasks?open=t");
+  expect(task?.href).toBe("/projects?open=p-expo");
 });
 
 test("a failed read becomes the panel's error state", () => {

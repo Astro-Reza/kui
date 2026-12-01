@@ -4,7 +4,10 @@ import { AppHeader, AppShell, Sidebar, type NavEntry } from "../../shell";
 import { longDate } from "./model";
 import { loadShell } from "./queries";
 
-const nav: readonly NavEntry[] = [{ label: "Homepage", href: "/", icon: "home" }];
+const nav: readonly NavEntry[] = [
+  { label: "Homepage", href: "/", icon: "home" },
+  { label: "Projects", href: "/projects", icon: "projects" },
+];
 
 const divisionTag = { media_design: "media", administration: "admin" } as const satisfies Record<
   string,
