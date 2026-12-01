@@ -226,6 +226,7 @@ function TaskSection({
 export function AdminHome({ sources, createProject, createTask }: AdminHomeProps) {
   return (
     <div className={styles["home"]}>
+      <h1 className={styles["page-title"]}>Homepage</h1>
       <div className={styles["left"]}>
         <TopPerformersSection source={sources.topPerformers} />
         <OngoingProjectsSection source={sources.ongoingProjects} createProject={createProject} />

@@ -98,6 +98,7 @@ const panelNames = [
 describe("content", () => {
   test("renders every panel of the design with its data", () => {
     render(<AdminHome sources={sources()} />);
+    expect(screen.getByRole("heading", { level: 1, name: "Homepage" })).toBeDefined();
     for (const name of panelNames) expect(region(name).dataset["state"]).toBe("content");
 
     const leaderboard = region("Top performing volunteer");
