@@ -1,6 +1,6 @@
 # PRD: KUI Volunteer Tracker (Dashboard IO)
 
-Status: draft v0.7, 2026-11-30. A living document; every change is recorded in the changelog at the end.
+Status: draft v0.8, 2026-11-30. A living document; every change is recorded in the changelog at the end.
 Sources: Figma "Dashboard-IO-UNJ" (Admin and Volunteer sections), the AD/ART draft of 27 Nov 2026, REZA's answers of 30 Nov 2026.
 
 ## 1. Who it is for
@@ -29,7 +29,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - **Task**: work inside a project. It has a category, a due date, a points value, and a number of spots.
   - Categories: **General** (anyone can take it, including Hospitality duty), **Media & Design** and **Administration**. The two division categories are specialized tasks for that division.
 - **Task status** (admin view): Backlog, Preparation, In Progress, Finished.
-  - Backlog means the task is being prepared. A Backlog task may be marked **On hold** or **Cancelled** as a sub-category.
+  - Backlog means the task is being prepared. A Backlog task may be marked **On hold** or **Cancelled** as a sub-category. A cancelled task can be reactivated for 30 days, then it is deleted.
 - **Enrollment**: a volunteer joining a task. An enrolled volunteer can withdraw.
   - In the volunteer view, a task the volunteer joined that has not started appears under **Enrolled**. After that it follows the task's status: Preparation, In Progress, Finished.
 - **Open for enrollment**: the tasks, and the projects containing them, that a volunteer can still join.
@@ -104,7 +104,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - **Enrollable task**: status Backlog (not on hold, not cancelled) or Preparation, at least one spot left, project not finished or cancelled. Preparation tasks still take enrollments (confirmed by REZA, Q3).
 - **Division tasks**: Media & Design and Administration tasks can be taken only by volunteers of that division. General tasks are open to everyone. (confirmed by REZA, 2026-11-30)
 - **Project status**: Planned, In Progress, Finished, plus On Hold (returns to where it was) and Cancelled (final). Tasks of an on-hold project cannot take new enrollments. *(Assumption A7)*
-- **Task advance**: one step at a time. An on-hold Backlog task must be taken off hold before it advances. Cancelled is permanent: a cancelled task never advances or returns to Backlog. *(Assumption A8)*
+- **Task advance**: one step at a time. An on-hold Backlog task must be taken off hold before it advances. A cancelled task never advances; it must be reactivated first, which returns it to Backlog as active. A task cancelled for 30 days is deleted together with its enrollments. *(Assumption A8, revised by REZA 2026-12-01)*
 - **Cancelled work and goals**: a cancelled project has no goal status and is left out of goal counts. Points enrolled on a cancelled task do not count toward On track. *(Assumption A9)*
 - **Withdraw**: allowed until the task enters In Progress, after a confirm dialog. A volunteer who withdrew can enroll again while spots remain. *(Assumption A2)*
 - **Enroll**: the volunteer selects one or more tasks, then confirms them together in a confirm bar.
@@ -133,6 +133,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - Still undesigned, so not built: Sort and View options, panel "…" menus, sidebar global search results, the Reports page, Edit Profile
 
 ## 8. Open questions
+- **Q10.** Should cancelled projects also be reactivatable and deleted after 30 days, like tasks? Today they are final and are not deleted.
 - **Q2.** Who is an admin: all BPH members and KUI staff, or only some of them?
 - **Q4.** Do performance points and ranks reset each membership period, or count from the start of membership (A3)?
 - **Q5.** Should a rejected point confirmation be possible, and does the volunteer see why?
@@ -144,9 +145,12 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - Q3 (2026-11-30): Preparation tasks are still open for enrollment.
 - Q8 (2026-11-30): 5 failed attempts per username in 15 minutes lock that username for 15 minutes, showing the unlock time; 20 requests per minute per IP.
 - Q9 (2026-11-30): the admin homepage gets an Upcoming Administration tasks panel.
+- A7 and A9 (2026-12-01): approved by REZA.
+- A8 (2026-12-01): approved with a change. A cancelled task can be reactivated, and is deleted after 30 days. This applies to tasks only; a cancelled project stays final (Q10).
 - A6 (2026-11-30): division tasks are restricted to that division's volunteers; promoted from assumption to requirement.
 
 ## Changelog
+- 2026-12-01 v0.8: A7 and A9 approved; A8 changed so a cancelled task can be reactivated and is deleted after 30 days; Q10 opened.
 - 2026-11-30 v0.7: deployment on Vercel with Turso; cancelled tasks are permanent (A8).
 - 2026-11-30 v0.6: assumptions A7 to A9 on project status, task advance and cancelled work.
 - 2026-11-30 v0.5: Q8 and Q9 resolved.
