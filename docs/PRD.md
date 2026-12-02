@@ -1,6 +1,6 @@
 # PRD: KUI Volunteer Tracker (Dashboard IO)
 
-Status: draft v0.8, 2026-11-30. A living document; every change is recorded in the changelog at the end.
+Status: draft v0.9, 2026-12-02. A living document; every change is recorded in the changelog at the end.
 Sources: Figma "Dashboard-IO-UNJ" (Admin and Volunteer sections), the AD/ART draft of 27 Nov 2026, REZA's answers of 30 Nov 2026.
 
 ## 1. Who it is for
@@ -121,11 +121,14 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - **Theme**: Dark and Light, following the system setting. The manual switch is undesigned.
 - **Volunteer delete**: archives the volunteer. Their history stays in the analytics. *(Assumption A5)*
 - **Data**: v1 runs on seeded mock data. Mock data stands in for real data until the Turso persistence adapter lands. The app is deployed on Vercel.
+- **Canvas scale**: the UI renders at 67% of the 1920 Figma canvas sizes while filling the viewport. *(Assumption A10)*
+- **Component kit**: page consistency uses the Figma-backed design system in `src/web/design-system` and `src/web/shell`. shadcn/ui is not adopted because its Tailwind utilities conflict with INV-D1. *(Assumption A11)*
 
 ## 7. Out of scope for v1
 - Password reset and self sign-up
 - Notifications
 - Layouts narrower than 1920 px
+- Adopting the Tailwind-based shadcn/ui package
 - Hospitality duty rostering and confirmation (ART Pasal 9)
 - Facility and room logging (ART Pasal 11–12)
 - Certificates, letters and attendance (Sekretaris and Administration duties)
@@ -150,6 +153,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - A6 (2026-11-30): division tasks are restricted to that division's volunteers; promoted from assumption to requirement.
 
 ## Changelog
+- 2026-12-02 v0.9: assumptions A10 (67% canvas scale) and A11 (design system instead of shadcn/ui).
 - 2026-12-01 v0.8: A7 and A9 approved; A8 changed so a cancelled task can be reactivated and is deleted after 30 days; Q10 opened.
 - 2026-11-30 v0.7: deployment on Vercel with Turso; cancelled tasks are permanent (A8).
 - 2026-11-30 v0.6: assumptions A7 to A9 on project status, task advance and cancelled work.

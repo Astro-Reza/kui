@@ -2,17 +2,21 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  justify-content: space-between;
+  align-self: stretch;
   width: var(--size-sidebar);
+  min-height: 0;
   background-color: var(--color-bg-surface);
   border-right: var(--border-width-default) solid var(--color-border-default);
 }
 
 .top {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: var(--space-md);
+  min-height: 0;
   padding: var(--space-xl) var(--space-lg);
+  overflow: auto;
 }
 
 .nav {
