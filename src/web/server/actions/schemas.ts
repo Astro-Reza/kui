@@ -24,6 +24,7 @@ export const projectInput = z.object({
   pointsTarget: count,
 });
 
+export const projectRef = z.object({ id: projectIdSchema });
 export const projectStatusInput = z.object({ id: projectIdSchema, to: z.enum(projectStatuses) });
 
 export const taskInput = z.object({

@@ -54,8 +54,17 @@ const projectRow = z
   })
   .and(
     z.union([
-      z.object({ status: z.enum(["planned", "in_progress", "finished", "cancelled"]), heldFrom: z.null() }),
-      z.object({ status: z.literal("on_hold"), heldFrom: z.enum(["planned", "in_progress"]) }),
+      z.object({
+        status: z.enum(["planned", "in_progress", "finished"]),
+        heldFrom: z.null(),
+        cancelledAt: z.null(),
+      }),
+      z.object({ status: z.literal("cancelled"), heldFrom: z.null(), cancelledAt: localDate }),
+      z.object({
+        status: z.literal("on_hold"),
+        heldFrom: z.enum(["planned", "in_progress"]),
+        cancelledAt: z.null(),
+      }),
     ]),
   );
 

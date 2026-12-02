@@ -46,6 +46,18 @@ export const memoryBackend = (seed: MemorySeed, clock: Clock): Backend => {
         projects = upsert(projects, project);
         return Promise.resolve();
       },
+      remove: (ids) => {
+        const gone = new Set<string>(ids);
+        const goneTasks = new Set<string>(tasks.filter((t) => gone.has(t.projectId)).map((t) => t.id));
+        projects = projects.filter((p) => !gone.has(p.id));
+        tasks = tasks.filter((t) => !goneTasks.has(t.id));
+        enrollments = enrollments.filter((e) => !goneTasks.has(e.taskId));
+        views = views.filter(
+          (v) =>
+            !((v.kind === "project" && gone.has(v.refId)) || (v.kind === "task" && goneTasks.has(v.refId))),
+        );
+        return Promise.resolve();
+      },
     },
     tasks: {
       all: () => Promise.resolve([...tasks]),

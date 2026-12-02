@@ -10,7 +10,7 @@ import {
   setPoints,
 } from "@kui/core/tasks";
 import { adminAction } from "./guard";
-import { purgeCancelledTasks } from "./purge";
+import { purgeCancelled } from "./purge";
 import { refreshAdmin } from "./refresh";
 import { backlogReasonInput, pointsInput, reviewInput, taskInput, taskRef } from "./schemas";
 
@@ -20,7 +20,7 @@ export const createTask = adminAction(taskInput, async ({ input, data }) => {
   const siblings = await data.tasks.all();
   const result = create(taskId(data.ids.next("t")), input, siblings, data.clock.now());
   if (result.ok) await data.tasks.save(result.value);
-  await purgeCancelledTasks(data);
+  await purgeCancelled(data);
   return refreshAdmin(result);
 });
 
@@ -34,7 +34,7 @@ export const advanceTask = adminAction(taskRef, async ({ input, data }) => {
     const reviewed = startReview(result.value, enrollments);
     await Promise.all(reviewed.filter((e, i) => e !== enrollments[i]).map((e) => data.enrollments.save(e)));
   }
-  await purgeCancelledTasks(data);
+  await purgeCancelled(data);
   return refreshAdmin(result);
 });
 
@@ -43,7 +43,7 @@ export const setBacklogReason = adminAction(backlogReasonInput, async ({ input, 
   if (task === null) return err("not_found");
   const result = setReason(task, input.reason, data.clock.today(), data.clock.now());
   if (result.ok) await data.tasks.save(result.value);
-  await purgeCancelledTasks(data);
+  await purgeCancelled(data);
   return refreshAdmin(result);
 });
 
@@ -52,7 +52,7 @@ export const reactivateTask = adminAction(taskRef, async ({ input, data }) => {
   if (task === null) return err("not_found");
   const result = reactivate(task, data.clock.today(), data.clock.now());
   if (result.ok) await data.tasks.save(result.value);
-  await purgeCancelledTasks(data);
+  await purgeCancelled(data);
   return refreshAdmin(result);
 });
 
@@ -61,7 +61,7 @@ export const setTaskPoints = adminAction(pointsInput, async ({ input, data }) =>
   if (task === null) return err("not_found");
   const result = setPoints(task, input.points, data.clock.now());
   if (result.ok) await data.tasks.save(result.value);
-  await purgeCancelledTasks(data);
+  await purgeCancelled(data);
   return refreshAdmin(result);
 });
 
