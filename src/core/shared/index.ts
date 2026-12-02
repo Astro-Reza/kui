@@ -1,4 +1,5 @@
 export { err, ok, type Result } from "./result";
+export { cancelledRetentionDays, retentionElapsed } from "./retention";
 export {
   enrollmentId,
   projectId,

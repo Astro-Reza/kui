@@ -13,6 +13,7 @@ import {
 } from "./project";
 
 const now = "2027-12-08T01:00:00.000Z" as Instant;
+const today = "2027-12-08" as LocalDate;
 const input: ProjectInput = {
   title: " Summer Camp ",
   type: "camp",
@@ -33,17 +34,17 @@ const forward: Record<ProjectStatus, ProjectStatus | null> = {
 };
 
 describe("project status", () => {
-  test("INV-T6 status moves planned, in_progress, finished; on_hold returns to where it left; cancelled and finished are terminal", () => {
+  test("INV-T6 status moves planned, in_progress, finished; on_hold returns to where it left; cancelled leaves only through reactivation, finished is terminal", () => {
     fc.assert(
       fc.property(fc.array(fc.constantFrom(...projectStatuses), { maxLength: 30 }), (steps) => {
         let project = planned;
         for (const to of steps) {
           const before = project;
-          const result = setProjectStatus(project, to, now);
+          const result = setProjectStatus(project, to, today, now);
           if (before.status === "finished" || before.status === "cancelled") {
             expect(result).toEqual({ ok: false, error: "illegal_transition" });
           } else if (to === "cancelled") {
-            expect(result.ok).toBe(true);
+            expect(result.ok && result.value.cancelledAt).toBe(today);
           } else if (before.status === "on_hold") {
             expect(result.ok).toBe(to === before.heldFrom);
           } else if (to === "on_hold") {
@@ -55,6 +56,7 @@ describe("project status", () => {
           if (result.ok) {
             project = result.value;
             expect(project.heldFrom === null).toBe(project.status !== "on_hold");
+            expect(project.cancelledAt === null).toBe(project.status !== "cancelled");
           }
         }
       }),
@@ -64,10 +66,10 @@ describe("project status", () => {
   test("INV-T6 only planned and in_progress projects take enrollments", () => {
     const states: Project[] = [
       planned,
-      { ...planned, status: "in_progress", heldFrom: null },
-      { ...planned, status: "on_hold", heldFrom: "planned" },
-      { ...planned, status: "cancelled", heldFrom: null },
-      { ...planned, status: "finished", heldFrom: null },
+      { ...planned, status: "in_progress", heldFrom: null, cancelledAt: null },
+      { ...planned, status: "on_hold", heldFrom: "planned", cancelledAt: null },
+      { ...planned, status: "cancelled", heldFrom: null, cancelledAt: today },
+      { ...planned, status: "finished", heldFrom: null, cancelledAt: null },
     ];
     expect(states.map(takesEnrollments)).toEqual([true, true, false, false, false]);
   });

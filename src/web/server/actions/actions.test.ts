@@ -1,5 +1,5 @@
 import { env } from "node:process";
-import { addDays, enrollmentId, taskId } from "@kui/core/shared";
+import { addDays, enrollmentId, projectId, taskId, userId } from "@kui/core/shared";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -198,6 +198,58 @@ describe("admin actions", () => {
     expect(await data.tasks.byId(taskId("t-retreat-old"))).toBeNull();
     expect(await data.enrollments.byTask(taskId("t-retreat-old"))).toEqual([]);
     expect(await data.tasks.byId(taskId("t-retreat-rundown"))).not.toBeNull();
+  });
+
+  test("INV-T9 a project cancelled today is reactivated to planned and keeps its tasks", async () => {
+    const { projects } = await load();
+    const { backend } = await import("../data/select");
+    const data = await backend();
+    const tasksBefore = await data.tasks.byProject(projectId("p-retreat"));
+    expect(await projects.setProjectStatus({ id: "p-webinar", to: "planned" })).toEqual({
+      ok: false,
+      error: "illegal_transition",
+    });
+    expect((await projects.setProjectStatus({ id: "p-summit", to: "cancelled" })).ok).toBe(true);
+    expect((await data.projects.byId(projectId("p-summit")))?.cancelledAt).toBe(data.clock.today());
+    expect((await projects.reactivateProject({ id: "p-retreat" })).ok).toBe(true);
+    expect(await data.projects.byId(projectId("p-retreat"))).toMatchObject({
+      status: "planned",
+      cancelledAt: null,
+    });
+    expect(await data.tasks.byProject(projectId("p-retreat"))).toEqual(tasksBefore);
+    expect(await projects.reactivateProject({ id: "p-retreat" })).toEqual({
+      ok: false,
+      error: "not_cancelled",
+    });
+  });
+
+  test("INV-T10 a project cancelled more than thirty days ago is hidden at once and purged with its tasks by the next write", async () => {
+    const { projects, recent } = await load();
+    const { backend } = await import("../data/select");
+    const data = await backend();
+    const webinar = await data.projects.byId(projectId("p-webinar"));
+    const promo = await data.tasks.byId(taskId("t-webinar-promo"));
+    const [signed] = await data.enrollments.byTask(taskId("t-retreat-rundown"));
+    if (webinar?.status !== "cancelled" || promo === null || signed === undefined) throw new Error("seed");
+    const old = { ...webinar, id: projectId("p-old"), cancelledAt: addDays(data.clock.today(), -45) };
+    const oldTask = { ...promo, id: taskId("t-old-promo"), projectId: old.id };
+    await data.projects.save(old);
+    await data.tasks.save(oldTask);
+    await data.enrollments.save({ ...signed, id: enrollmentId("e-old-promo"), taskId: oldTask.id });
+    await data.recentViews.save({
+      userId: userId("admin-reza"),
+      kind: "project",
+      refId: old.id,
+      viewedAt: data.clock.now(),
+    });
+    const shown = await recent.loadProjectList("");
+    expect(JSON.stringify(shown)).not.toContain("p-old");
+    expect(await projects.reactivateProject({ id: "p-old" })).toEqual({ ok: false, error: "expired" });
+    expect(await data.projects.byId(old.id)).toBeNull();
+    expect(await data.tasks.byId(oldTask.id)).toBeNull();
+    expect(await data.enrollments.byTask(oldTask.id)).toEqual([]);
+    expect((await data.recentViews.byUser(userId("admin-reza"))).some((v) => v.refId === old.id)).toBe(false);
+    expect(await data.projects.byId(projectId("p-retreat"))).not.toBeNull();
   });
 
   test("volunteers are added, edited and archived", async () => {

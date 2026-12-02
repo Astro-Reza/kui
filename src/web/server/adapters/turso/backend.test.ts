@@ -92,6 +92,35 @@ describe("turso adapter", () => {
     expect((await data.enrollments.byTask(taskId("t-retreat-rundown"))).length).toBe(1);
   });
 
+  test("removing projects deletes their tasks, enrollments and recent views and nothing else", async () => {
+    const data = backend();
+    const webinar = await data.projects.byId(projectId("p-webinar"));
+    const promo = await data.tasks.byId(taskId("t-webinar-promo"));
+    const [signed] = await data.enrollments.byTask(taskId("t-retreat-rundown"));
+    if (webinar === null || promo === null || signed === undefined) throw new Error("seed");
+    const oldId = projectId("p-old");
+    const oldTaskId = taskId("t-old-promo");
+    await data.projects.save({ ...webinar, id: oldId });
+    await data.tasks.save({ ...promo, id: oldTaskId, projectId: oldId });
+    await data.enrollments.save({ ...signed, id: enrollmentId("e-old-promo"), taskId: oldTaskId });
+    const admin = userId("admin-reza");
+    await data.recentViews.save({ userId: admin, kind: "project", refId: oldId, viewedAt: fixtureNow });
+    await data.recentViews.save({ userId: admin, kind: "task", refId: oldTaskId, viewedAt: fixtureNow });
+    await data.projects.remove([]);
+    expect(await data.projects.byId(oldId)).not.toBeNull();
+    await data.projects.remove([oldId]);
+    expect(await data.projects.byId(oldId)).toBeNull();
+    expect(await data.tasks.byId(oldTaskId)).toBeNull();
+    expect(await data.enrollments.byTask(oldTaskId)).toEqual([]);
+    expect(
+      (await data.recentViews.byUser(admin)).some((v) => v.refId === oldId || v.refId === oldTaskId),
+    ).toBe(false);
+    await data.projects.save({ ...webinar, id: oldId });
+    await data.projects.remove([oldId]);
+    expect(await data.projects.byId(projectId("p-retreat"))).not.toBeNull();
+    expect(await data.tasks.byId(taskId("t-retreat-rundown"))).not.toBeNull();
+  });
+
   test("the database rejects records that break the state rules", async () => {
     const task = fixtureSeed.tasks[0];
     if (task === undefined) return;
@@ -111,6 +140,18 @@ describe("turso adapter", () => {
       client.execute({
         sql: "update tasks set backlog_reason = 'cancelled' where id = ?",
         args: [task.id],
+      }),
+    ).rejects.toThrow();
+    await expect(
+      client.execute({
+        sql: "update projects set status = 'cancelled', held_from = null where status = 'planned'",
+        args: [],
+      }),
+    ).rejects.toThrow();
+    await expect(
+      client.execute({
+        sql: "update projects set cancelled_at = '2027-12-01' where status <> 'cancelled'",
+        args: [],
       }),
     ).rejects.toThrow();
     await expect(

@@ -1,16 +1,9 @@
 import fc from "fast-check";
 import { describe, expect, expectTypeOf, test } from "vitest";
 import { withoutPurgeable } from "../admin/snapshot";
-import { addDays, projectId, taskId, type Instant, type LocalDate } from "../shared";
+import { addDays, cancelledRetentionDays, projectId, taskId, type Instant, type LocalDate } from "../shared";
 import { purgeableTasks, retainedTasks } from "./retention";
-import {
-  cancelledRetentionDays,
-  createTask,
-  isPurgeable,
-  reactivateTask,
-  setBacklogReason,
-  type Task,
-} from "./task";
+import { createTask, isPurgeable, reactivateTask, setBacklogReason, type Task } from "./task";
 
 const now = "2027-12-01T00:00:00.000Z" as Instant;
 const day0 = "2027-12-01" as LocalDate;
@@ -103,7 +96,7 @@ describe("cancelled task retention", () => {
     const old = { ...cancelledOn(day0), id: taskId("t9") } as Task;
     const snapshot = {
       users: [],
-      projects: [],
+      projects: [{ id: open.projectId }],
       tasks: [open, old],
       enrollments: [
         { id: "e1", taskId: open.id },
