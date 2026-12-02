@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "id": "canvas-scale-67",
+    "correction": "The entire screen must render at 67% of the Figma canvas sizes.",
+    "gate": "tokens-fresh",
+    "reason": "Proven by --scale-canvas in design/tokens.json and the design-system e2e scale assertion."
+  },
+  {
+    "id": "sidebar-account-pinned",
+    "correction": "The left sidebar account control must stay snapped to the bottom of the viewport shell.",
+    "gate": null,
+    "reason": "Proven by AppShell and Sidebar CSS plus Sidebar unit and design-system e2e geometry tests; no dedicated section-12 gate id exists yet for layout geometry."
+  },
+  {
+    "id": "font-consistency-via-text",
+    "correction": "Font sizes must stay consistent across pages through shared Text styles.",
+    "gate": null,
+    "reason": "Typography roles are documented in DESIGN.md section 4; a mechanical gate that maps every feature string to a Text variant is not yet available."
+  },
+  {
+    "id": "no-shadcn-tailwind",
+    "correction": "Use a shared component kit for page consistency; prefer shadcn/ui.",
+    "gate": null,
+    "reason": "shadcn/ui depends on Tailwind utility classes, which conflict with INV-D1 token-only CSS. Consistency stays with src/web/design-system and src/web/shell."
+  },
+  {
+    "id": "bombadil-shell-exploration",
+    "correction": "Exercise the shell with antithesishq/bombadil property-based browser testing.",
+    "gate": null,
+    "reason": "Bombadil is an exploratory runner (pnpm test:bombadil), not a required CI gate in section 12 yet."
+  }
+]
