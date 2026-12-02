@@ -55,7 +55,7 @@ export function MenuItem({ children, icon, selected, onSelect, type = "button" }
       type={type}
       role={selected === undefined ? "menuitem" : "menuitemradio"}
       aria-checked={selected}
-      className={cx(styles["item"], selected === true && styles["selected"], textStyle("ui-body"))}
+      className={cx(styles["item"], selected === true && styles["selected"], textStyle("body-medium"))}
       onClick={(event) => {
         onSelect?.();
         closeMenu(event);

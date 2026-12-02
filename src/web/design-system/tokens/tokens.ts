@@ -12,6 +12,8 @@ export const tokens = [
   "--color-bg-button-secondary-hover",
   "--color-bg-button-danger",
   "--color-bg-button-danger-hover",
+  "--color-bg-field-hover",
+  "--color-bg-surface-hover",
   "--color-bg-row-hover",
   "--color-bg-row-selected",
   "--color-bg-control-checked",

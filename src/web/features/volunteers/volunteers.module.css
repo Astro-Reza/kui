@@ -8,6 +8,10 @@
   min-width: 0;
 }
 
+.controls {
+  --control-height: calc(var(--size-input) * 1.2);
+}
+
 .header,
 .controls {
   display: flex;
@@ -29,6 +33,45 @@
 
 .search {
   width: var(--size-search-input);
+}
+
+.filters > * {
+  box-sizing: border-box;
+  height: var(--control-height);
+  border-radius: var(--radius-card);
+}
+
+.search > *,
+.role > button {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-card);
+}
+
+.page .cell-text {
+  font-size: calc(var(--font-size-ui-body) * 1.1);
+}
+
+.page .cell-caption {
+  font-size: calc(var(--font-size-ui-caption) * 1.1);
+}
+
+.search input {
+  font-size: var(--font-size-body-large);
+}
+
+.role {
+  display: inline-flex;
+}
+
+.role > button {
+  background-color: var(--color-bg-surface);
+  border: var(--border-width-default) solid var(--color-border-default);
+}
+
+.role > button:hover:enabled {
+  background-color: var(--color-bg-row-hover);
 }
 
 .identity {

@@ -36,7 +36,7 @@
 .leaderboard {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-lg);
   padding: var(--space-lg);
   background-color: var(--color-bg-surface);
   border: var(--border-width-default) solid var(--color-border-default);
@@ -46,11 +46,12 @@
 .progress-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-lg);
   padding: var(--space-lg);
   margin: 0;
   list-style: none;
   background-color: var(--color-bg-surface);
+  border: var(--border-width-default) solid var(--color-border-default);
   border-radius: var(--radius-lg);
 }
 

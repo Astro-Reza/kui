@@ -46,9 +46,9 @@ export function SegmentedControl({
               : { checked: segment.value === value })}
             onChange={handle}
           />
-          <span className={cx(styles["label"], textStyle("ui-body-medium"))}>{segment.label}</span>
+          <span className={cx(styles["label"], textStyle("body-large"))}>{segment.label}</span>
           {segment.count !== undefined && (
-            <span className={cx(styles["count"], textStyle("ui-caption"))}>{segment.count}</span>
+            <span className={cx(styles["count"], textStyle("body-small"))}>{segment.count}</span>
           )}
         </label>
       ))}

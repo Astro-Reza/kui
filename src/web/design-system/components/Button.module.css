@@ -66,6 +66,10 @@
   background-color: var(--color-bg-button-danger);
 }
 
+.danger-compact {
+  border: var(--border-width-default) solid var(--color-bg-button-danger);
+}
+
 .danger-default:hover:enabled,
 .danger-compact:hover:enabled {
   background-color: var(--color-bg-button-danger-hover);

@@ -6,8 +6,7 @@
 }
 
 .field:focus-within {
-  outline: var(--border-width-focus) solid var(--color-icon-accent);
-  outline-offset: var(--space-2xs);
+  border-color: var(--color-icon-accent);
 }
 
 .input {
@@ -34,6 +33,10 @@
   border-radius: var(--radius-md);
 }
 
+.sidebar:hover {
+  background-color: var(--color-bg-field-hover);
+}
+
 .sidebar .input::placeholder {
   color: var(--color-text-secondary);
 }
@@ -42,6 +45,7 @@
   gap: var(--space-md);
   padding: var(--space-md) var(--space-lg);
   background-color: var(--color-bg-surface);
+  border: var(--border-width-default) solid transparent;
   border-radius: var(--radius-lg);
 }
 
@@ -60,4 +64,9 @@
 
 .compact .input::placeholder {
   color: var(--color-text-muted);
+}
+
+.toolbar:hover,
+.compact:hover {
+  background-color: var(--color-bg-surface-hover);
 }

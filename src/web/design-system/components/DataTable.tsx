@@ -42,11 +42,7 @@ interface DataTableProps {
 const headerCell = (column: DataColumn): ReactNode => {
   if (column.onSort === undefined) return column.header;
   return (
-    <button
-      type="button"
-      className={cx(styles["sort"], textStyle("ui-caption-medium"))}
-      onClick={column.onSort}
-    >
+    <button type="button" className={cx(styles["sort"], textStyle("body-large"))} onClick={column.onSort}>
       {column.header}
       <Icon name="line-arrow-up-down" size="sort" tone="line" />
     </button>
@@ -88,7 +84,7 @@ export function DataTable({ caption, columns, rows, selection, footer }: DataTab
                   styles["cell"],
                   styles["header"],
                   column.align === "end" && styles["end"],
-                  textStyle("ui-caption-medium"),
+                  textStyle("body-large"),
                 )}
               >
                 {headerCell(column)}

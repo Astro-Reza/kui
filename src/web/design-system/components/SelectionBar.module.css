@@ -2,10 +2,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-grid-4);
-  padding: var(--space-grid-2) var(--space-grid-3) var(--space-grid-2) var(--space-grid-4);
-  background-color: var(--color-bg-raised);
+  box-sizing: border-box;
+  height: var(--control-height, var(--size-input));
+  padding: var(--space-grid-1) var(--space-grid-1) var(--space-grid-1) var(--space-grid-4);
+  background-color: var(--color-bg-surface);
   border: var(--border-width-default) solid var(--color-border-hairline);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card);
 }
 
 .summary {
@@ -21,5 +23,5 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--space-grid-2);
+  gap: var(--space-grid-1);
 }

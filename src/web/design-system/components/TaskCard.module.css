@@ -13,6 +13,7 @@
 }
 
 .list {
+  border: var(--border-width-default) solid var(--color-border-default);
   border-radius: var(--radius-lg);
 }
 

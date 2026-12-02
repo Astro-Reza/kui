@@ -31,6 +31,11 @@
   flex: 1;
 }
 
+.toolbar > :not(.search),
+.search > * {
+  border: var(--border-width-default) solid var(--color-border-default);
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
