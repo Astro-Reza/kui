@@ -6,6 +6,7 @@ type ModePair = Readonly<Record<string, string>>;
 interface TokenFile {
   readonly modes: readonly [string, string];
   readonly color: Readonly<Record<string, ModePair>>;
+  readonly scale?: Readonly<Record<string, string>>;
   readonly [group: string]: unknown;
 }
 
@@ -18,15 +19,36 @@ const tokensSource = "design/tokens.json";
 export const tokensCssPath = "src/web/design-system/tokens/tokens.css";
 export const tokensTsPath = "src/web/design-system/tokens/tokens.ts";
 
+const lengthGroups = new Set(["fontSize", "space", "radius", "borderWidth", "size", "shadow"]);
+
 const kebab = (group: string, name: string): string =>
   `--${group.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}-${name.replace(/\//g, "-")}`;
 
 const isFlatGroup = (value: unknown): value is Readonly<Record<string, string>> =>
   typeof value === "object" && value !== null && Object.values(value).every((v) => typeof v === "string");
 
+const roundPx = (value: number): string => {
+  const rounded = Math.round(value * 1000) / 1000;
+  return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+};
+
+const scaleLengths = (value: string, scale: number): string =>
+  value.replace(/(-?\d+(?:\.\d+)?)px/g, (_, amount: string) => `${roundPx(Number(amount) * scale)}px`);
+
+const canvasScale = (file: TokenFile): number => {
+  const raw = file.scale?.["canvas"];
+  if (raw === undefined) return 1;
+  const parsed = Number.parseFloat(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    throw new Error("[tokens-fresh] scale.canvas must be a positive number");
+  }
+  return parsed;
+};
+
 const generate = (source: string): GeneratedTokens => {
   const file = JSON.parse(source) as TokenFile;
   const [dark, light] = file.modes;
+  const scale = canvasScale(file);
   const lines: string[] = [];
   const names: string[] = [];
   for (const [name, pair] of Object.entries(file.color)) {
@@ -47,7 +69,8 @@ const generate = (source: string): GeneratedTokens => {
     for (const [name, value] of Object.entries(values)) {
       const prop = kebab(group, name);
       names.push(prop);
-      lines.push(`  ${prop}: ${value};`);
+      const emitted = lengthGroups.has(group) ? scaleLengths(value, scale) : value;
+      lines.push(`  ${prop}: ${emitted};`);
     }
   }
   const css = `:root {\n  color-scheme: light dark;\n${lines.join("\n")}\n}\n`;

@@ -30,12 +30,17 @@ test("INV-D2 the canvas follows the color scheme", async ({ page }, testInfo) =>
 });
 
 test("the runtime canvas scale is 67 percent of the Figma sizes", async ({ page }) => {
-  const scale = await page.evaluate(() =>
-    Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale-canvas")),
-  );
-  expect(scale).toBeCloseTo(0.67, 5);
-  const zoom = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.body).zoom));
-  expect(zoom).toBeCloseTo(0.67, 5);
+  const values = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    return {
+      scale: Number.parseFloat(root.getPropertyValue("--scale-canvas")),
+      sidebar: Number.parseFloat(root.getPropertyValue("--size-sidebar")),
+      body: Number.parseFloat(root.getPropertyValue("--font-size-ui-body")),
+    };
+  });
+  expect(values.scale).toBeCloseTo(0.67, 5);
+  expect(values.sidebar).toBeCloseTo(391 * 0.67, 3);
+  expect(values.body).toBeCloseTo(14 * 0.67, 3);
 });
 
 test("the sidebar account profile stays snapped to the bottom of the sidebar", async ({ page }) => {
@@ -55,22 +60,18 @@ test("the sidebar account profile stays snapped to the bottom of the sidebar", a
     const profileBox = profile.getBoundingClientRect();
     const sidebarBox = sidebar.getBoundingClientRect();
     const shellBox = shell.getBoundingClientRect();
-    const canvasScale = Number.parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue("--scale-canvas"),
-    );
     return {
       profileBottom: profileBox.bottom,
       sidebarBottom: sidebarBox.bottom,
       shellBottom: shellBox.bottom,
       profileTop: profileBox.top,
-      visualBottom: profileBox.bottom * canvasScale,
       viewportHeight: window.innerHeight,
     };
   });
   expect(geometry).not.toBeNull();
   expect(Math.abs((geometry?.sidebarBottom ?? 0) - (geometry?.profileBottom ?? 0))).toBeLessThanOrEqual(2);
   expect(Math.abs((geometry?.shellBottom ?? 0) - (geometry?.sidebarBottom ?? 0))).toBeLessThanOrEqual(2);
-  expect(geometry?.visualBottom).toBeLessThanOrEqual((geometry?.viewportHeight ?? 0) + 1);
+  expect(geometry?.profileBottom).toBeLessThanOrEqual((geometry?.viewportHeight ?? 0) + 1);
   expect(geometry?.profileTop).toBeGreaterThan(0);
 });
 

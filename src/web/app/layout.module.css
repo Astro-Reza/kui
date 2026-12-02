@@ -1,12 +1,10 @@
 .html {
   height: 100%;
-  overflow: hidden;
 }
 
 .body {
   box-sizing: border-box;
-  width: calc(100% / var(--scale-canvas));
-  height: calc(100% / var(--scale-canvas));
+  height: 100%;
   margin: 0;
   overflow: hidden;
   color: var(--color-text-primary);
@@ -14,5 +12,4 @@
   font-family: var(--font-family-sans);
   font-size: var(--font-size-ui-body);
   line-height: var(--line-height-ui);
-  zoom: var(--scale-canvas);
 }
