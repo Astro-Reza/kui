@@ -5,7 +5,16 @@
   },
   "claude/docs": {
     "owner": "claude",
-    "paths": ["README.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/**", ".claude/**", ".agent/**"]
+    "paths": [
+      "README.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "GEMINI.md",
+      ".agents/**",
+      ".claude/**",
+      ".agent/**",
+      "docs/SDD.md"
+    ]
   },
   "claude/gates": {
     "owner": "claude",
@@ -31,10 +40,11 @@
       "tsconfig.base.json",
       "src/core/tsconfig.json",
       "src/web/tsconfig.json",
-      "src/web/next.config.ts"
+      "src/web/next.config.ts",
+      "tools/checks/**"
     ]
   },
-  "claude/core": {
+  "claude/backend": {
     "owner": "claude",
     "paths": [
       "src/core/shared/**",
@@ -47,12 +57,11 @@
       "src/core/admin/**",
       "src/core/workspace/**",
       "src/core/ports/**",
-      "src/core/package.json"
+      "src/core/package.json",
+      "src/web/server/**",
+      "drizzle/**",
+      "src/web/package.json"
     ]
-  },
-  "claude/server": {
-    "owner": "claude",
-    "paths": ["drizzle/**", "src/web/package.json"]
   },
   "claude/ui-scale-sidebar-4b2e": {
     "owner": "claude",
@@ -76,16 +85,6 @@
       "tools/tsconfig.json"
     ]
   },
-  "claude/tracker-seed-4db5": {
-    "owner": "claude",
-    "paths": [
-      "src/web/server/**",
-      "src/web/features/projects/**",
-      "src/web/features/task-board/**",
-      "docs/SDD.md",
-      "tools/checks/**"
-    ]
-  },
   "claude/admin-home": {
     "owner": "claude",
     "paths": [
@@ -100,11 +99,15 @@
   },
   "claude/projects": {
     "owner": "claude",
-    "paths": ["src/web/app/(admin)/projects/**"]
+    "paths": ["src/web/app/(admin)/projects/**", "src/web/features/projects/**"]
   },
   "claude/tasks": {
     "owner": "claude",
-    "paths": ["src/web/features/task-list/**", "src/web/app/(admin)/tasks/**"]
+    "paths": [
+      "src/web/features/task-list/**",
+      "src/web/app/(admin)/tasks/**",
+      "src/web/features/task-board/**"
+    ]
   },
   "claude/volunteers": {
     "owner": "claude",
