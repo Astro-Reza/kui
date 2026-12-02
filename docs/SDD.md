@@ -203,7 +203,7 @@ The mechanical verification checks (TSD section 9) read this table. An invariant
 | INV-T1, INV-T4, INV-T5 | Property | `src/core/tasks` |
 | INV-T1a (A8) | Property | `src/core/tasks` |
 | INV-T2, INV-T3 | Type, Property | `src/core/tasks` |
-| INV-T6 | Property | `src/core/projects` |
+| INV-T6, INV-T9, INV-T10 | Property | `src/core/projects` |
 | INV-P1, INV-P2, INV-P3, INV-P4, INV-P5 | Property | `src/core/points` |
 | INV-G1, INV-G2 (A9) | Property | `src/core/projects` |
 | INV-A1, INV-A2 | Property | `src/core/analytics` |
@@ -274,7 +274,7 @@ The use cases in `core` are pure. A Server Action loads the records through the 
 - Work on a shared area (`core/*`, `design-system`, `shell`, `tools`, configuration) is its own assignment, serialized.
 
 ## Changelog
-- 2026-12-02 v1.2: cancelled projects can be reactivated to planned within 30 days and are then purged with their tasks, enrollments and recent views (INV-T6 reworded, INV-T9, INV-T10, Project.cancelledAt, reactivateProject, isProjectPurgeable). Section 7a rows for INV-T9 and INV-T10 arrive with the tests in the implementing change.
+- 2026-12-02 v1.2: cancelled projects can be reactivated to planned within 30 days and are then purged with their tasks, enrollments and recent views (INV-T6 reworded, INV-T9, INV-T10, Project.cancelledAt, reactivateProject, isProjectPurgeable). Section 7a owns INV-T9 and INV-T10 in `src/core/projects`.
 - 2026-12-01 v1.1: mock adapter seed lives in `src/web/server/adapters/mock/seed/` as the shared MemorySeed graph for mock mode and Turso adapter tests.
 - 2026-12-01 v1.0: cancelled tasks can be reactivated within 30 days and are then purged (INV-T7, INV-T8, cancelledAt, reactivateTask, isPurgeable).
 - 2026-11-30 v0.9: `src/core/admin` view models and `src/web/server/queries` per admin page; SnapshotSource port; `Project.heldFrom` so an on_hold project returns to the status it left (INV-T6); admin pages in the `(admin)` route group; Type invariants may use a negative `expectTypeOf` assertion.
