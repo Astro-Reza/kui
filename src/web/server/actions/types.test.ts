@@ -2,7 +2,7 @@ import type { VolunteerInputError } from "@kui/core/people";
 import type { ProjectInputError } from "@kui/core/projects";
 import { expectTypeOf, test } from "vitest";
 import type { GuardError } from "./guard";
-import type { createProject, setProjectStatus } from "./projects";
+import type { createProject, reactivateProject, setProjectStatus } from "./projects";
 import type {
   advanceTask,
   createTask,
@@ -27,6 +27,9 @@ test("action errors stay literal unions the UI can map exhaustively", () => {
   >();
   expectTypeOf<ErrorOf<typeof archiveVolunteers>>().toEqualTypeOf<"not_found" | GuardError>();
   expectTypeOf<ErrorOf<typeof createProject>>().toEqualTypeOf<ProjectInputError | GuardError>();
+  expectTypeOf<ErrorOf<typeof reactivateProject>>().toEqualTypeOf<
+    "not_cancelled" | "expired" | "not_found" | GuardError
+  >();
   expectTypeOf<ErrorOf<typeof setProjectStatus>>().toEqualTypeOf<
     "illegal_transition" | "not_found" | GuardError
   >();

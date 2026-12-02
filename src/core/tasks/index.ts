@@ -3,7 +3,6 @@ export {
   advanceTask,
   backlogReasons,
   byPosition,
-  cancelledRetentionDays,
   createTask,
   isCancelled,
   isPurgeable,

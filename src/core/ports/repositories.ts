@@ -21,6 +21,7 @@ export interface ProjectRepository {
   all(): Promise<Project[]>;
   byId(id: ProjectId): Promise<Project | null>;
   save(project: Project): Promise<void>;
+  remove(ids: readonly ProjectId[]): Promise<void>;
 }
 
 export interface TaskRepository {
