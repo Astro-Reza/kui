@@ -16,8 +16,11 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }: { readonly children: ReactNode }) {
+  const htmlClass = [sans.variable, styles["html"]]
+    .filter((name) => name !== undefined && name !== "")
+    .join(" ");
   return (
-    <html lang="en" className={sans.variable}>
+    <html lang="en" className={htmlClass}>
       <body className={styles["body"]}>{children}</body>
     </html>
   );

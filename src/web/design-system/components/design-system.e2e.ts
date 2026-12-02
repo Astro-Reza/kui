@@ -29,6 +29,39 @@ test("INV-D2 the canvas follows the color scheme", async ({ page }, testInfo) =>
   expect(canvas).toBe(testInfo.project.name === "dark" ? "rgb(43, 43, 43)" : "rgb(244, 244, 244)");
 });
 
+test("the runtime canvas scale is 67 percent of the Figma sizes", async ({ page }) => {
+  const scale = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--scale-canvas").trim(),
+  );
+  expect(scale).toBe("0.67");
+  const zoom = await page.evaluate(() => getComputedStyle(document.body).zoom);
+  expect(zoom === "0.67" || zoom === String(0.67)).toBe(true);
+});
+
+test("the sidebar account profile stays inside the viewport at the bottom of the sidebar", async ({
+  page,
+}) => {
+  const geometry = await page.evaluate(() => {
+    const profile = document.querySelector("[data-shell='user-profile']");
+    const sidebar = profile?.closest("aside");
+    if (!(profile instanceof HTMLElement) || !(sidebar instanceof HTMLElement)) {
+      return null;
+    }
+    const profileBox = profile.getBoundingClientRect();
+    const sidebarBox = sidebar.getBoundingClientRect();
+    return {
+      profileBottom: profileBox.bottom,
+      sidebarBottom: sidebarBox.bottom,
+      profileTop: profileBox.top,
+      viewportHeight: window.innerHeight,
+    };
+  });
+  expect(geometry).not.toBeNull();
+  expect(geometry?.profileBottom).toBeLessThanOrEqual((geometry?.viewportHeight ?? 0) + 1);
+  expect(Math.abs((geometry?.sidebarBottom ?? 0) - (geometry?.profileBottom ?? 0))).toBeLessThanOrEqual(2);
+  expect(geometry?.profileTop).toBeGreaterThan(0);
+});
+
 test("INV-D3 the design system gallery has no serious or critical axe violations", async ({ page }) => {
   const results = await new AxeBuilder({ page }).analyze();
   const findings = results.violations

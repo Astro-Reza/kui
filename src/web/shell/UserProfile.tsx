@@ -10,14 +10,14 @@ interface UserProfileProps {
 
 export function UserProfile({ name, role, action }: UserProfileProps) {
   return (
-    <div className={styles["profile"]}>
+    <div className={styles["profile"]} data-shell="user-profile">
       <div className={styles["identity"]}>
         <span className={styles["avatar"]} aria-hidden="true" />
         <div>
-          <Text variant="body-large" tone="secondary">
+          <Text variant="ui-body-medium" tone="secondary">
             {name}
           </Text>
-          <Text variant="body-small" tone="secondary">
+          <Text variant="ui-caption-medium" tone="secondary">
             {role}
           </Text>
         </div>

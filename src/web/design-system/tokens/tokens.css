@@ -119,6 +119,7 @@
   --shadow-card: 0 1px 2px 0 var(--color-effect-shadow-card), 0 4px 12px -2px var(--color-effect-shadow-card);
   --shadow-dock: 0 -3px 15px 0 var(--color-effect-shadow);
   --opacity-disabled: 0.4;
+  --scale-canvas: 0.67;
   --size-hairline: 1px;
   --size-icon: 24px;
   --size-icon-line: 18px;

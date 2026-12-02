@@ -118,6 +118,7 @@ export const tokens = [
   "--shadow-card",
   "--shadow-dock",
   "--opacity-disabled",
+  "--scale-canvas",
   "--size-hairline",
   "--size-icon",
   "--size-icon-line",
