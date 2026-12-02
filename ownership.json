@@ -5,43 +5,17 @@
   },
   "claude/docs": {
     "owner": "claude",
-    "paths": [
-      "docs/PRD.md",
-      "README.md",
-      "AGENTS.md",
-      "CLAUDE.md",
-      "GEMINI.md",
-      ".agents/**",
-      ".claude/**",
-      ".agent/**"
-    ]
-  },
-  "claude/design-system": {
-    "owner": "claude",
-    "paths": [
-      "src/web/design-system/**",
-      "src/web/shell/**",
-      "src/web/app/layout.tsx",
-      "src/web/app/layout.module.css",
-      "src/web/app/design-system/**",
-      "design/**",
-      "tools/tokens/**",
-      "docs/DESIGN.md"
-    ]
+    "paths": ["README.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/**", ".claude/**", ".agent/**"]
   },
   "claude/gates": {
     "owner": "claude",
     "paths": [
       ".github/**",
-      "gates/**",
       "tools/gates/**",
       "tools/eslint-plugin-local/**",
       "tools/review/**",
       "tools/db/**",
       "tools/package.json",
-      "tools/tsconfig.json",
-      "package.json",
-      "pnpm-lock.yaml",
       "pnpm-workspace.yaml",
       ".npmrc",
       ".node-version",
@@ -49,10 +23,8 @@
       ".prettierrc.json",
       ".prettierignore",
       "lefthook.yml",
-      "eslint.config.mjs",
       "stylelint.config.mjs",
       ".dependency-cruiser.cjs",
-      "knip.json",
       "commitlint.config.mjs",
       "vitest.config.ts",
       "playwright.config.ts",
@@ -82,6 +54,28 @@
     "owner": "claude",
     "paths": ["drizzle/**", "src/web/package.json"]
   },
+  "claude/ui-scale-sidebar-4b2e": {
+    "owner": "claude",
+    "paths": [
+      "src/web/design-system/**",
+      "src/web/shell/**",
+      "src/web/app/layout.tsx",
+      "src/web/app/layout.module.css",
+      "src/web/app/design-system/**",
+      "design/**",
+      "tools/tokens/**",
+      "tools/bombadil/**",
+      "docs/DESIGN.md",
+      "docs/PRD.md",
+      "docs/TSD.md",
+      "gates/**",
+      "package.json",
+      "pnpm-lock.yaml",
+      "eslint.config.mjs",
+      "knip.json",
+      "tools/tsconfig.json"
+    ]
+  },
   "claude/tracker-seed-4db5": {
     "owner": "claude",
     "paths": [
@@ -89,7 +83,6 @@
       "src/web/features/projects/**",
       "src/web/features/task-board/**",
       "docs/SDD.md",
-      "docs/TSD.md",
       "tools/checks/**"
     ]
   },
