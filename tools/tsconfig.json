@@ -9,5 +9,5 @@
     "tsBuildInfoFile": ".tsbuild/tsconfig.tsbuildinfo"
   },
   "include": ["**/*.ts"],
-  "exclude": ["node_modules", ".tsbuild"]
+  "exclude": ["node_modules", ".tsbuild", "bombadil/**"]
 }

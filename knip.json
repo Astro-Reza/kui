@@ -7,7 +7,7 @@
       "entry": ["design-system/tokens/tokens.ts", "**/*.e2e.ts"]
     },
     "tools": {
-      "entry": ["**/*.test.ts", "**/*.e2e.ts", "gates/axe-cli.ts"],
+      "entry": ["**/*.test.ts", "**/*.e2e.ts", "gates/axe-cli.ts", "bombadil/shell.ts"],
       "drizzle": {
         "config": ["db/drizzle.config.ts"]
       }

@@ -1,6 +1,6 @@
 # TSD: KUI Volunteer Tracker
 
-Status: draft v0.10, 2026-12-01. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
+Status: draft v0.11, 2026-12-02. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
 
 ## 1. Repository root
 
@@ -70,6 +70,7 @@ commitlint.config.mjs, vitest.config.ts, playwright.config.ts, tsconfig.base.jso
 | vitest, @vitest/coverage-v8, @testing-library/react, @testing-library/dom, happy-dom | dev | unit and component tests; `@testing-library/dom` is the peer that `@testing-library/react` requires |
 | fast-check | dev | property tests for invariants |
 | @playwright/test, @axe-core/playwright | dev | end-to-end, visual and accessibility tests |
+| @antithesishq/bombadil | dev | property-based browser exploration for shell and page invariants |
 | @commitlint/cli | dev | commit message and PR title gate |
 | lefthook | dev | local git hooks |
 | yaml | dev (tools) | finds comments in YAML files for the no-comments check |
@@ -154,6 +155,7 @@ Policy (needs the pull request context, so it runs in CI only):
 - **Vitest**: `src/core/**/*.test.ts` (unit and property), `src/web/**/*.test.tsx` (components with happy-dom), `tools/**/*.test.ts` (checks, lint rules and gate self-tests).
 - **fast-check**: every invariant in SDD section 7 has a test whose name starts with its id, for example `INV-E1 active enrollments never exceed spots`. Section 9 says how this is checked.
 - **Playwright**: each feature has `*.e2e.ts`. It runs against `next build` with the mock adapter and a fixed clock (`2027-12-08`, the date in the design). Both color schemes are covered.
+- **Bombadil**: optional property-based browser exploration via `pnpm test:bombadil` against a running app (`tools/bombadil/shell.ts`). Not a required CI job yet.
 - **axe**: every e2e route runs an axe scan. Serious and critical findings fail.
 - **Visual comparison**: Playwright screenshots are compared with `design/baselines/<frame>.png`. The difference is reported on the PR, not used as a gate, because font rendering differs between Figma and browsers.
 - **Coverage**: `src/core` must have 100% branch coverage, set as a per-directory threshold in `vitest.config.ts`. No coverage target applies to `web`, where e2e tests cover behavior. The `server` Vitest project runs `src/web/server/**/*.test.ts` in Node for the libSQL integration tests, as part of `gate:test`.
@@ -197,7 +199,7 @@ The `review` job runs a reviewer with the fixed prompt in `.agents/rules/verify.
 3. Components reference `var(--color-bg-surface)` and similar names only. TypeScript code refers to token names through `tokens.ts`.
 4. `tokens-fresh` and Stylelint keep the files honest.
 5. Code Connect maps each Figma component to its file in `design-system/components` where the Figma plan supports it. The current plan does not allow MCP publishing, so DESIGN.md section 8 holds the mapping.
-6. Token groups: `color`, `fontFamily` (Plus Jakarta Sans through `next/font`, variable `--font-plus-jakarta-sans`), `fontSize`, `fontWeight`, `lineHeight`, `space`, `radius`, `borderWidth`, `shadow`, `opacity` and `size`. `size` holds fixed component dimensions that Figma has no variables for.
+6. Token groups: `color`, `fontFamily` (Plus Jakarta Sans through `next/font`, variable `--font-plus-jakarta-sans`), `fontSize`, `fontWeight`, `lineHeight`, `space`, `radius`, `borderWidth`, `shadow`, `opacity`, `scale` and `size`. `size` holds fixed component dimensions that Figma has no variables for. `scale.canvas` (`--scale-canvas`) is the runtime zoom applied to the document body.
 7. INV-D2 e2e: `src/web/design-system/components/design-system.e2e.ts` loads `/design-system` in both modes and checks that every `var(--*)` in the stylesheets resolves, ignoring the `--lightningcss-*` helpers the build emits for `light-dark()`.
 
 ## 11. Enforcement of each hard rule
@@ -300,6 +302,7 @@ One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/fe
 8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
+- 2026-12-02 v0.11: `@antithesishq/bombadil` for property-based UI exploration; `scale` token group for the 67% canvas zoom.
 - 2026-12-01 v0.10: `markdown-allowlist` permits `src/web/server/adapters/mock/seed/README.md` for the deterministic tracker seed guide.
 - 2026-11-30 v0.9: invariant-kind accepts a negative `expectTypeOf` assertion in the owner path as a Type test; `server` Vitest project in `gate:test`; `pnpm db:generate` and `pnpm db:migrate` with drizzle-kit in `tools`; workspace manifests belong to the branch that uses their dependencies, and `owned-paths` lets that branch change `pnpm-lock.yaml` with them; `determinism` exempts the real clock in `src/web/server/clock.ts` from the time rules; a Type test may use `.not.toExtend`. `next.config.ts` sets `agentRules: false`, so `next dev` no longer writes `src/web/AGENTS.md`, which `markdown-allowlist` rejects; `gate:lint` runs `next typegen` before ESLint (`lint:ts`), so the CI lint job resolves `PageProps` without a prior types job.
 - 2026-11-30 v0.8: tokens pipeline lists the token groups, `next/font` and the INV-D2 e2e; Code Connect status. Gates (PR #6): knip treats `src/web` `**/*.e2e.ts` files as entry points; Stylelint bans `px`, `rem` and `em` outside the tokens folder, so every length, including `width`, `height`, borders, outlines, the `font` shorthand and `calc()`, is a token.
