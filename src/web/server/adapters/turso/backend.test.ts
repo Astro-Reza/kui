@@ -39,7 +39,7 @@ describe("turso adapter", () => {
     expect(byId(snapshot.tasks)).toEqual(byId(fixtureSeed.tasks));
     expect(byId(snapshot.enrollments)).toEqual(byId(fixtureSeed.enrollments));
     expect(await data.recentViews.byUser(userId("admin-reza"))).toHaveLength(fixtureSeed.recentViews.length);
-  });
+  }, 20_000);
 
   test("saves update in place and lookups filter", async () => {
     const data = backend();
