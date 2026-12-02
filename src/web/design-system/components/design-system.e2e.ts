@@ -31,34 +31,46 @@ test("INV-D2 the canvas follows the color scheme", async ({ page }, testInfo) =>
 
 test("the runtime canvas scale is 67 percent of the Figma sizes", async ({ page }) => {
   const scale = await page.evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue("--scale-canvas").trim(),
+    Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale-canvas")),
   );
-  expect(scale).toBe("0.67");
-  const zoom = await page.evaluate(() => getComputedStyle(document.body).zoom);
-  expect(zoom === "0.67" || zoom === String(0.67)).toBe(true);
+  expect(scale).toBeCloseTo(0.67, 5);
+  const zoom = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.body).zoom));
+  expect(zoom).toBeCloseTo(0.67, 5);
 });
 
-test("the sidebar account profile stays inside the viewport at the bottom of the sidebar", async ({
-  page,
-}) => {
+test("the sidebar account profile stays snapped to the bottom of the sidebar", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("[data-shell='user-profile']")).toBeVisible();
   const geometry = await page.evaluate(() => {
     const profile = document.querySelector("[data-shell='user-profile']");
     const sidebar = profile?.closest("aside");
-    if (!(profile instanceof HTMLElement) || !(sidebar instanceof HTMLElement)) {
+    const shell = document.querySelector("[data-shell='app-shell']");
+    if (
+      !(profile instanceof HTMLElement) ||
+      !(sidebar instanceof HTMLElement) ||
+      !(shell instanceof HTMLElement)
+    ) {
       return null;
     }
     const profileBox = profile.getBoundingClientRect();
     const sidebarBox = sidebar.getBoundingClientRect();
+    const shellBox = shell.getBoundingClientRect();
+    const canvasScale = Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--scale-canvas"),
+    );
     return {
       profileBottom: profileBox.bottom,
       sidebarBottom: sidebarBox.bottom,
+      shellBottom: shellBox.bottom,
       profileTop: profileBox.top,
+      visualBottom: profileBox.bottom * canvasScale,
       viewportHeight: window.innerHeight,
     };
   });
   expect(geometry).not.toBeNull();
-  expect(geometry?.profileBottom).toBeLessThanOrEqual((geometry?.viewportHeight ?? 0) + 1);
   expect(Math.abs((geometry?.sidebarBottom ?? 0) - (geometry?.profileBottom ?? 0))).toBeLessThanOrEqual(2);
+  expect(Math.abs((geometry?.shellBottom ?? 0) - (geometry?.sidebarBottom ?? 0))).toBeLessThanOrEqual(2);
+  expect(geometry?.visualBottom).toBeLessThanOrEqual((geometry?.viewportHeight ?? 0) + 1);
   expect(geometry?.profileTop).toBeGreaterThan(0);
 });
 
