@@ -1,6 +1,8 @@
 export {
   allowedProjectStatuses,
   createProject,
+  isProjectPurgeable,
+  reactivateProject,
   projectStatuses,
   projectTypes,
   setProjectStatus,
@@ -12,4 +14,5 @@ export {
   type ProjectStatus,
   type ProjectType,
 } from "./project";
+export { purgeableProjects, retainedProjects } from "./retention";
 export { goalPoints, goalStatus, goalStatuses, type GoalPoints, type GoalStatus } from "./goal";

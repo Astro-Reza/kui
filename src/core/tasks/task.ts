@@ -1,7 +1,7 @@
 import {
-  daysBetween,
   err,
   ok,
+  retentionElapsed,
   type Instant,
   type LocalDate,
   type ProjectId,
@@ -17,8 +17,6 @@ export type TaskStatus = (typeof taskStatuses)[number];
 
 export const backlogReasons = ["none", "on_hold", "cancelled"] as const;
 export type BacklogReason = (typeof backlogReasons)[number];
-
-export const cancelledRetentionDays = 30;
 
 export type TaskState =
   | {
@@ -106,7 +104,7 @@ export const setBacklogReason = (
 };
 
 export const isPurgeable = (task: Task, today: LocalDate): boolean =>
-  task.cancelledAt !== null && daysBetween(task.cancelledAt, today) >= cancelledRetentionDays;
+  retentionElapsed(task.cancelledAt, today);
 
 export const reactivateTask = (
   task: Task,

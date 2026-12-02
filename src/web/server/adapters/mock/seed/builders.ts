@@ -1,6 +1,6 @@
 import type { Enrollment, EnrollmentState } from "@kui/core/enrollment";
 import type { Division, Position, User } from "@kui/core/people";
-import type { Project, ProjectStatus, ProjectType } from "@kui/core/projects";
+import type { Project, ProjectState, ProjectType } from "@kui/core/projects";
 import { enrollmentId, projectId, taskId, userId, type Instant } from "@kui/core/shared";
 import type { Task, TaskCategory, TaskState } from "@kui/core/tasks";
 import { at, on } from "./clock";
@@ -39,42 +39,37 @@ export const volunteer = (
 
 type Holdable = "planned" | "in_progress";
 
+type ProjectSeedState =
+  | { readonly status: "planned" | "in_progress" | "finished"; readonly heldFrom: null }
+  | { readonly status: "on_hold"; readonly heldFrom: Holdable }
+  | { readonly status: "cancelled"; readonly heldFrom: null; readonly cancelledDaysAgo: number };
+
+const projectState = (state: ProjectSeedState): ProjectState => {
+  if (state.status === "on_hold") return { status: "on_hold", heldFrom: state.heldFrom, cancelledAt: null };
+  if (state.status === "cancelled")
+    return { status: "cancelled", heldFrom: null, cancelledAt: on(-state.cancelledDaysAgo) };
+  return { status: state.status, heldFrom: null, cancelledAt: null };
+};
+
 export const project = (
   id: string,
   title: string,
   type: ProjectType,
   window: readonly [number, number],
   created: number,
-  state:
-    | { readonly status: Exclude<ProjectStatus, "on_hold">; readonly heldFrom: null }
-    | { readonly status: "on_hold"; readonly heldFrom: Holdable },
+  state: ProjectSeedState,
   pointsTarget = 40,
-): Project =>
-  state.status === "on_hold"
-    ? {
-        id: projectId(id),
-        title,
-        type,
-        startsOn: on(window[0]),
-        endsOn: on(window[1]),
-        pointsTarget,
-        createdAt: at(created),
-        updatedAt: at(Math.min(0, created + 10)),
-        status: "on_hold",
-        heldFrom: state.heldFrom,
-      }
-    : {
-        id: projectId(id),
-        title,
-        type,
-        startsOn: on(window[0]),
-        endsOn: on(window[1]),
-        pointsTarget,
-        createdAt: at(created),
-        updatedAt: at(Math.min(0, created + 10)),
-        status: state.status,
-        heldFrom: null,
-      };
+): Project => ({
+  id: projectId(id),
+  title,
+  type,
+  startsOn: on(window[0]),
+  endsOn: on(window[1]),
+  pointsTarget,
+  createdAt: at(created),
+  updatedAt: at(Math.min(0, created + 10)),
+  ...projectState(state),
+});
 
 let taskPosition = 0;
 

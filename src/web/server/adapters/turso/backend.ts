@@ -50,6 +50,28 @@ export const databaseBackend = (db: Database, clock: Clock): Backend => {
           .values(project)
           .onConflictDoUpdate({ target: schema.projects.id, set: project });
       },
+      remove: async (ids) => {
+        if (ids.length === 0) return;
+        const taskIds = (
+          await db
+            .select({ id: schema.tasks.id })
+            .from(schema.tasks)
+            .where(inArray(schema.tasks.projectId, [...ids]))
+        ).map((row) => row.id);
+        await db.transaction(async (tx) => {
+          if (taskIds.length > 0) {
+            await tx.delete(schema.enrollments).where(inArray(schema.enrollments.taskId, taskIds));
+            await tx
+              .delete(schema.recentViews)
+              .where(and(eq(schema.recentViews.kind, "task"), inArray(schema.recentViews.refId, taskIds)));
+            await tx.delete(schema.tasks).where(inArray(schema.tasks.id, taskIds));
+          }
+          await tx
+            .delete(schema.recentViews)
+            .where(and(eq(schema.recentViews.kind, "project"), inArray(schema.recentViews.refId, [...ids])));
+          await tx.delete(schema.projects).where(inArray(schema.projects.id, [...ids]));
+        });
+      },
     },
     tasks: {
       all: allTasks,

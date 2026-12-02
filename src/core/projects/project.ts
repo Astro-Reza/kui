@@ -1,4 +1,12 @@
-import { err, ok, type Instant, type LocalDate, type ProjectId, type Result } from "../shared";
+import {
+  err,
+  ok,
+  retentionElapsed,
+  type Instant,
+  type LocalDate,
+  type ProjectId,
+  type Result,
+} from "../shared";
 
 export const projectTypes = ["camp", "event", "conference", "other"] as const;
 export type ProjectType = (typeof projectTypes)[number];
@@ -9,8 +17,13 @@ export type ProjectStatus = (typeof projectStatuses)[number];
 type Holdable = "planned" | "in_progress";
 
 export type ProjectState =
-  | { readonly status: "planned" | "in_progress" | "finished" | "cancelled"; readonly heldFrom: null }
-  | { readonly status: "on_hold"; readonly heldFrom: Holdable };
+  | {
+      readonly status: "planned" | "in_progress" | "finished";
+      readonly heldFrom: null;
+      readonly cancelledAt: null;
+    }
+  | { readonly status: "cancelled"; readonly heldFrom: null; readonly cancelledAt: LocalDate }
+  | { readonly status: "on_hold"; readonly heldFrom: Holdable; readonly cancelledAt: null };
 
 export type Project = {
   readonly id: ProjectId;
@@ -23,27 +36,44 @@ export type Project = {
   readonly updatedAt: Instant;
 } & ProjectState;
 
-const nextState = (state: ProjectState, to: ProjectStatus): ProjectState | null => {
+const nextState = (state: ProjectState, to: ProjectStatus, today: LocalDate): ProjectState | null => {
   if (state.status === "finished" || state.status === "cancelled") return null;
-  if (to === "cancelled") return { status: "cancelled", heldFrom: null };
-  if (state.status === "on_hold") return to === state.heldFrom ? { status: to, heldFrom: null } : null;
-  if (to === "on_hold") return { status: "on_hold", heldFrom: state.status };
-  if (state.status === "planned" && to === "in_progress") return { status: to, heldFrom: null };
-  if (state.status === "in_progress" && to === "finished") return { status: to, heldFrom: null };
+  if (to === "cancelled") return { status: "cancelled", heldFrom: null, cancelledAt: today };
+  if (state.status === "on_hold")
+    return to === state.heldFrom ? { status: to, heldFrom: null, cancelledAt: null } : null;
+  if (to === "on_hold") return { status: "on_hold", heldFrom: state.status, cancelledAt: null };
+  if (state.status === "planned" && to === "in_progress")
+    return { status: to, heldFrom: null, cancelledAt: null };
+  if (state.status === "in_progress" && to === "finished")
+    return { status: to, heldFrom: null, cancelledAt: null };
   return null;
 };
 
 export const setProjectStatus = (
   project: Project,
   to: ProjectStatus,
+  today: LocalDate,
   now: Instant,
 ): Result<Project, "illegal_transition"> => {
-  const state = nextState(project, to);
+  const state = nextState(project, to, today);
   return state === null ? err("illegal_transition") : ok({ ...project, ...state, updatedAt: now });
 };
 
+export const isProjectPurgeable = (project: Project, today: LocalDate): boolean =>
+  retentionElapsed(project.cancelledAt, today);
+
+export const reactivateProject = (
+  project: Project,
+  today: LocalDate,
+  now: Instant,
+): Result<Project, "not_cancelled" | "expired"> => {
+  if (project.status !== "cancelled") return err("not_cancelled");
+  if (isProjectPurgeable(project, today)) return err("expired");
+  return ok({ ...project, status: "planned", heldFrom: null, cancelledAt: null, updatedAt: now });
+};
+
 export const allowedProjectStatuses = (project: Project): ProjectStatus[] =>
-  projectStatuses.filter((to) => nextState(project, to) !== null);
+  projectStatuses.filter((to) => nextState(project, to, project.startsOn) !== null);
 
 export const takesEnrollments = (project: Project): boolean =>
   project.status === "planned" || project.status === "in_progress";
@@ -82,6 +112,7 @@ export const createProject = (
     pointsTarget: input.pointsTarget,
     status: "planned",
     heldFrom: null,
+    cancelledAt: null,
     createdAt: now,
     updatedAt: now,
   });

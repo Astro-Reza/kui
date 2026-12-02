@@ -41,6 +41,7 @@ export const projects = sqliteTable(
     endsOn: text("ends_on").notNull(),
     status: text("status", { enum: projectStatuses }).notNull(),
     heldFrom: text("held_from", { enum: ["planned", "in_progress"] }),
+    cancelledAt: text("cancelled_at"),
     pointsTarget: integer("points_target").notNull(),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
@@ -49,6 +50,7 @@ export const projects = sqliteTable(
     check("projects_type", oneOf("type", projectTypes)),
     check("projects_status", oneOf("status", projectStatuses)),
     check("projects_held_from", sql`(status = 'on_hold') = (held_from is not null)`),
+    check("projects_cancelled_at_iff_cancelled", sql`(status = 'cancelled') = (cancelled_at is not null)`),
     check("projects_target", sql`points_target >= 0`),
   ],
 );

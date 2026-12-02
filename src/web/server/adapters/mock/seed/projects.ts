@@ -41,10 +41,12 @@ export const projects: Project[] = [
   project("p-retreat", "Volunteer Retreat", "camp", [5, 7], -30, {
     status: "cancelled",
     heldFrom: null,
+    cancelledDaysAgo: 4,
   }),
   project("p-webinar", "Alumni Webinar Series", "conference", [40, 42], -15, {
     status: "cancelled",
     heldFrom: null,
+    cancelledDaysAgo: 2,
   }),
   project("p-gallery", "Photo Gallery Night", "other", [-110, -105], -140, {
     status: "finished",
