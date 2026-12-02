@@ -49,7 +49,7 @@ const apply = (
     case "advance":
       return advanceTask(task, today, now);
     case "reason":
-      return setBacklogReason(task, s.reason, now);
+      return setBacklogReason(task, s.reason, today, now);
     case "points":
       return setPoints(task, s.points, now);
   }
@@ -83,17 +83,16 @@ describe("task status machine", () => {
     );
   });
 
-  test("INV-T1a one status at a time, backlog advances only with reason none, cancelled is permanent", () => {
+  test("INV-T1a one status at a time, backlog advances only with reason none, a cancelled task is reactivated, not advanced", () => {
     fc.assert(
       fc.property(steps, (ss) => {
         run(ss, (before, s, after, ok) => {
           expect(order(after) - order(before)).toBeLessThanOrEqual(1);
           if (s.kind === "advance" && before.status === "backlog")
             expect(ok).toBe(before.backlogReason === "none");
-          if (isCancelled(before)) {
-            expect(after.status).toBe("backlog");
-            expect(after.backlogReason).toBe("cancelled");
-          }
+          if (isCancelled(before) && s.kind === "advance") expect(ok).toBe(false);
+          if (isCancelled(before) && s.kind === "reason") expect(ok).toBe(s.reason === "cancelled");
+          if (isCancelled(before) && !ok) expect(after).toEqual(before);
           if (before.backlogReason === "on_hold" && s.kind === "reason") expect(ok).toBe(true);
         });
       }),
@@ -145,41 +144,41 @@ describe("task status machine", () => {
 
   test("advance reports why it cannot move", () => {
     const held = { ...fresh, backlogReason: "on_hold" } as Task;
-    const cancelled = { ...fresh, backlogReason: "cancelled" } as Task;
+    const cancelled = { ...fresh, backlogReason: "cancelled", cancelledAt: today } as Task;
     const finished = { ...fresh, status: "finished", backlogReason: "none", completedOn: today } as Task;
     expect(advanceTask(held, today, now)).toEqual({ ok: false, error: "on_hold" });
     expect(advanceTask(cancelled, today, now)).toEqual({ ok: false, error: "cancelled" });
     expect(advanceTask(finished, today, now)).toEqual({ ok: false, error: "already_finished" });
-    expect(setBacklogReason(finished, "on_hold", now)).toEqual({ ok: false, error: "not_backlog" });
-    expect(setBacklogReason(cancelled, "none", now)).toEqual({ ok: false, error: "cancelled" });
+    expect(setBacklogReason(finished, "on_hold", today, now)).toEqual({ ok: false, error: "not_backlog" });
+    expect(setBacklogReason(cancelled, "none", today, now)).toEqual({ ok: false, error: "cancelled" });
     expect(setPoints(finished, 3, now)).toEqual({ ok: false, error: "finished" });
   });
 });
 
-type Base = Omit<Task, "status" | "backlogReason" | "completedOn">;
+type Base = Omit<Task, "status" | "backlogReason" | "completedOn" | "cancelledAt">;
 
 describe("task state types", () => {
   test("INV-T2 the type rejects a backlog reason outside backlog", () => {
     expectTypeOf<
-      Base & { status: "preparation"; backlogReason: "on_hold"; completedOn: null }
+      Base & { status: "preparation"; backlogReason: "on_hold"; completedOn: null; cancelledAt: null }
     >().not.toExtend<Task>();
     expectTypeOf<
-      Base & { status: "finished"; backlogReason: "cancelled"; completedOn: LocalDate }
+      Base & { status: "finished"; backlogReason: "cancelled"; completedOn: LocalDate; cancelledAt: null }
     >().not.toExtend<Task>();
     expectTypeOf<
-      Base & { status: "backlog"; backlogReason: "on_hold"; completedOn: null }
+      Base & { status: "backlog"; backlogReason: "on_hold"; completedOn: null; cancelledAt: null }
     >().toExtend<Task>();
   });
 
   test("INV-T3 the type ties completedOn to finished", () => {
     expectTypeOf<
-      Base & { status: "finished"; backlogReason: "none"; completedOn: null }
+      Base & { status: "finished"; backlogReason: "none"; completedOn: null; cancelledAt: null }
     >().not.toExtend<Task>();
     expectTypeOf<
-      Base & { status: "in_progress"; backlogReason: "none"; completedOn: LocalDate }
+      Base & { status: "in_progress"; backlogReason: "none"; completedOn: LocalDate; cancelledAt: null }
     >().not.toExtend<Task>();
     expectTypeOf<
-      Base & { status: "finished"; backlogReason: "none"; completedOn: LocalDate }
+      Base & { status: "finished"; backlogReason: "none"; completedOn: LocalDate; cancelledAt: null }
     >().toExtend<Task>();
   });
 });

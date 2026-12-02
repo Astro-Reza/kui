@@ -1,8 +1,8 @@
 import type { Enrollment, EnrollmentState } from "@kui/core/enrollment";
 import type { Division, Position, User } from "@kui/core/people";
 import type { Project, ProjectStatus, ProjectType } from "@kui/core/projects";
-import { enrollmentId, projectId, taskId, userId, type Instant, type LocalDate } from "@kui/core/shared";
-import type { BacklogReason, Task, TaskCategory } from "@kui/core/tasks";
+import { enrollmentId, projectId, taskId, userId, type Instant } from "@kui/core/shared";
+import type { Task, TaskCategory, TaskState } from "@kui/core/tasks";
 import { at, on } from "./clock";
 
 export const fixtureAdminId = userId("admin-reza");
@@ -78,50 +78,48 @@ export const project = (
 
 let taskPosition = 0;
 
-type TaskState =
-  | { readonly status: "backlog"; readonly backlogReason: BacklogReason; readonly completedOn: null }
-  | {
-      readonly status: "preparation" | "in_progress";
-      readonly backlogReason: "none";
-      readonly completedOn: null;
-    }
-  | { readonly status: "finished"; readonly backlogReason: "none"; readonly completedOn: LocalDate };
-
 export const openTask = {
   status: "backlog",
   backlogReason: "none",
   completedOn: null,
+  cancelledAt: null,
 } as const satisfies TaskState;
 
 export const prepTask = {
   status: "preparation",
   backlogReason: "none",
   completedOn: null,
+  cancelledAt: null,
 } as const satisfies TaskState;
 
 export const doingTask = {
   status: "in_progress",
   backlogReason: "none",
   completedOn: null,
+  cancelledAt: null,
 } as const satisfies TaskState;
 
 export const doneTask = (day: number): TaskState => ({
   status: "finished",
   backlogReason: "none",
   completedOn: on(day),
+  cancelledAt: null,
 });
 
 export const heldTask = {
   status: "backlog",
   backlogReason: "on_hold",
   completedOn: null,
+  cancelledAt: null,
 } as const satisfies TaskState;
 
-export const cancelledTask = {
-  status: "backlog",
-  backlogReason: "cancelled",
-  completedOn: null,
-} as const satisfies TaskState;
+export const cancelledTask = (daysAgo: number) =>
+  ({
+    status: "backlog",
+    backlogReason: "cancelled",
+    completedOn: null,
+    cancelledAt: on(-daysAgo),
+  }) as const satisfies TaskState;
 
 export const task = (
   id: string,
