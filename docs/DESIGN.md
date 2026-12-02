@@ -1,6 +1,6 @@
 # DESIGN.md: Dashboard IO visual system
 
-Status: v0.9, 2026-12-02. Living document; changes are recorded in the changelog.
+Status: v1.0, 2026-12-02. Living document; changes are recorded in the changelog.
 Source: Figma `WqwbailLITfP3B4TbWuvXe`, page "Main WebApp Design" (components on page "Components"). Values below were read from the Figma variables on 2026-11-30. `design/tokens.json` in the repo will be generated from the same variables and is the single source of truth for code.
 
 ## 1. Principles
@@ -202,7 +202,7 @@ There are no motion tokens or prototype transitions in the file. v1 uses no anim
 | *Focus Ring* (added 30 Nov) | — | CSS `:focus-visible` outline |
 | *Enroll Task Row* (added 30 Nov) | Available, Selected, Full, Enrolled, Started | `EnrollTaskRow`, built in the project-enrollment feature, not in the design system |
 | Panel container (no Figma component) | Content, Empty, No results, Loading, Error | `Panel` (INV-U1) |
-| Charts (Analytics) | not componentized in Figma | not built; the Analytics page thread draws them from tokens |
+| Charts (Analytics) | not componentized in Figma | not built; the Analytics page thread draws them from tokens. Volunteer breakdown charts use the two AD/ART divisions (Media & Design and Administration) only—fix any four-group Figma frame to match PRD Q11 (D9). |
 
 The shell components live in `src/web/shell`; every other component is exported from `src/web/design-system`. `/design-system` renders every component, variant and state in both modes for review and for the INV-D2 and INV-D3 e2e tests.
 
@@ -234,7 +234,7 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
 
 ### 10.2 Login
 - **Wrong credentials**: Inline Alert (Danger) above the fields, and both field borders in `icon/danger`. One generic message covers a wrong username, a wrong password and an archived account (INV-S3), so the form never reveals which accounts exist.
-- **Rate limited**: Inline Alert (Danger) with "Too many sign-in attempts", and Sign in disabled. The attempt limit and wait time are not in the PRD (see 10.6).
+- **Rate limited**: Inline Alert (Danger) with "Too many sign-in attempts", and Sign in disabled. Limits follow PRD Q8 (2026-11-30) and flow 1: 5 failed attempts for the same username within 15 minutes lock that username for 15 minutes and show the clock unlock time (not a live countdown); 20 sign-in requests per minute per IP (Firewall).
 - **Session expired**: Inline Alert (Info, `icon/accent`) with the username kept and the password focused.
 - **Signing in**: Sign in disabled, reading "Signing in…".
 - **Keyboard focus**: Focus Ring on Sign in.
@@ -267,7 +267,7 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
 - **Contrast** (REZA approved 30 Nov): `text/muted` Dark was #7A7A7A (3.3:1 on `bg/canvas`) and `text/danger` was just under 4.5:1 in both modes. New primitives `neutral/350`, `red/350` and `red/650` carry the AA values in section 3 in both Figma and code. `icon/muted`, `bg/button-danger` and `icon/danger` keep their old primitives. In code, a selected table row shows muted text in `text/subtle`.
 - **User Profile notification icon**: left out of code, because notifications are out of scope for v1. The slot takes an optional action instead.
   - `overlay/scrim` for the backdrop behind dialogs. No scrim is drawn yet, because no existing token fits.
-- **Rate limit**: how many attempts are allowed, and how long is the wait? Should the wait be shown as a countdown?
+- **Rate limit** (closed 2026-12-02, D12): PRD Q8 and flow 1. Five failed username attempts in 15 minutes lock for 15 minutes with a clock unlock time, not a countdown; 20 POSTs per minute per IP on sign-in.
 - **Q5**: should Reject exist, and does the volunteer see a reason? Reject is drawn but waits on this answer.
 - **Q6**: is the points target one number per project, or set per volunteer? It is drawn as one number.
 - **Still undesigned**, because the PRD has no behavior for them yet:
@@ -280,6 +280,7 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
   - Layouts narrower than 1920 px
 
 ## Changelog
+- 2026-12-02 v1.0: D9 and D12 recorded; Analytics division charts align with PRD Q11; sign-in rate limits reference PRD Q8.
 - 2026-12-02 v0.9: runtime canvas scale `0.67`; shell locks to the viewport with the sidebar account profile snapped to the bottom; typography role table for page consistency; shadcn/ui left out because it conflicts with INV-D1.
 - 2026-12-01 v0.8: the Sidebar carries the admin navigation from Figma by default, and Homepage is no longer marked active on other pages.
 - 2026-12-01 v0.7: the DataTable scroll area is a keyboard-focusable region named after the table caption ("<caption> table", so it never repeats the panel name), so a table wider than its panel can be scrolled from the keyboard.

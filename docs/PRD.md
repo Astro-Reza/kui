@@ -1,6 +1,6 @@
 # PRD: KUI Volunteer Tracker (Dashboard IO)
 
-Status: draft v1.0, 2026-12-02. A living document; every change is recorded in the changelog at the end.
+Status: draft v1.1, 2026-12-02. A living document; every change is recorded in the changelog at the end.
 Sources: Figma "Dashboard-IO-UNJ" (Admin and Volunteer sections), the AD/ART draft of 27 Nov 2026, REZA's answers of 30 Nov 2026.
 
 ## 1. Who it is for
@@ -61,7 +61,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 8. **Analytics**:
    - Four KPIs (active volunteers, tasks completed, average points per volunteer per week, completed on time), each compared with the previous period.
    - Average points per week, this period against the previous one.
-   - Top volunteers, volunteers by division, tasks by status, active projects, and the top performer of each division.
+   - Top volunteers, volunteers grouped by the two divisions (Media & Design and Administration), tasks by status, active projects, and the top performer of each division. Hospitality is a duty, not a division; any Figma chart that shows four people groups should be corrected to two divisions.
    - Period: 4 weeks, Quarter or Year. Export.
 
 ### Volunteer
@@ -122,7 +122,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - **Volunteer delete**: archives the volunteer. Their history stays in the analytics. *(Assumption A5)*
 - **Data**: v1 runs on seeded mock data. Mock data stands in for real data until the Turso persistence adapter lands. The app is deployed on Vercel.
 - **Canvas scale**: the UI renders at 67% of the 1920 Figma canvas sizes while filling the viewport. *(Assumption A10)*
-- **Project reactivation**: reactivating a cancelled project returns it to Planned, whatever status it had before it was cancelled. A project cancelled for 30 days is deleted with its tasks, their enrollments and recent views. *(Assumption A12, awaiting REZA's confirmation)*
+- **Project reactivation**: reactivating a cancelled project returns it to Planned, whatever status it had before it was cancelled. A project cancelled for 30 days is deleted with its tasks, their enrollments and recent views. *(Assumption A12, confirmed by REZA 2026-12-02)*
 - **Component kit**: page consistency uses the Figma-backed design system in `src/web/design-system` and `src/web/shell`. shadcn/ui is not adopted because its Tailwind utilities conflict with INV-D1. *(Assumption A11)*
 
 ## 7. Out of scope for v1
@@ -151,10 +151,13 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - A7 and A9 (2026-12-01): approved by REZA.
 - A8 (2026-12-01): approved with a change. A cancelled task can be reactivated, and is deleted after 30 days.
 - Q10 (2026-12-02): yes. A cancelled project is reactivatable and deleted after 30 days, like a task (A12).
+- A12 (2026-12-02): reactivating a cancelled project returns it to Planned (D7).
+- Q11 (2026-12-02): Analytics groups volunteers by the two AD/ART divisions only, not four Figma groups. Fix the Analytics frame in Figma, not the product model (D9).
 - A6 (2026-11-30): division tasks are restricted to that division's volunteers; promoted from assumption to requirement.
 
 ## Changelog
-- 2026-12-02 v1.0: Q10 resolved; a cancelled project can be reactivated within 30 days and is then deleted with its tasks; assumption A12 (reactivation returns the project to Planned) awaits REZA's confirmation.
+- 2026-12-02 v1.1: D7, D9 recorded; A12 and Q11 resolved.
+- 2026-12-02 v1.0: Q10 resolved; a cancelled project can be reactivated within 30 days and is then deleted with its tasks.
 - 2026-12-02 v0.9: assumptions A10 (67% canvas scale) and A11 (design system instead of shadcn/ui).
 - 2026-12-01 v0.8: A7 and A9 approved; A8 changed so a cancelled task can be reactivated and is deleted after 30 days; Q10 opened.
 - 2026-11-30 v0.7: deployment on Vercel with Turso; cancelled tasks are permanent (A8).
