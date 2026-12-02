@@ -1,4 +1,13 @@
-import { err, ok, type Instant, type LocalDate, type ProjectId, type Result, type TaskId } from "../shared";
+import {
+  daysBetween,
+  err,
+  ok,
+  type Instant,
+  type LocalDate,
+  type ProjectId,
+  type Result,
+  type TaskId,
+} from "../shared";
 
 export const taskCategories = ["general", "media_design", "administration"] as const;
 export type TaskCategory = (typeof taskCategories)[number];
@@ -9,14 +18,33 @@ export type TaskStatus = (typeof taskStatuses)[number];
 export const backlogReasons = ["none", "on_hold", "cancelled"] as const;
 export type BacklogReason = (typeof backlogReasons)[number];
 
+export const cancelledRetentionDays = 30;
+
 export type TaskState =
-  | { readonly status: "backlog"; readonly backlogReason: BacklogReason; readonly completedOn: null }
+  | {
+      readonly status: "backlog";
+      readonly backlogReason: "none" | "on_hold";
+      readonly completedOn: null;
+      readonly cancelledAt: null;
+    }
+  | {
+      readonly status: "backlog";
+      readonly backlogReason: "cancelled";
+      readonly completedOn: null;
+      readonly cancelledAt: LocalDate;
+    }
   | {
       readonly status: "preparation" | "in_progress";
       readonly backlogReason: "none";
       readonly completedOn: null;
+      readonly cancelledAt: null;
     }
-  | { readonly status: "finished"; readonly backlogReason: "none"; readonly completedOn: LocalDate };
+  | {
+      readonly status: "finished";
+      readonly backlogReason: "none";
+      readonly completedOn: LocalDate;
+      readonly cancelledAt: null;
+    };
 
 export type Task = {
   readonly id: TaskId;
@@ -41,12 +69,12 @@ const advanced = (task: Task, today: LocalDate): TaskState | "on_hold" | "cancel
   switch (task.status) {
     case "backlog":
       return task.backlogReason === "none"
-        ? { status: "preparation", backlogReason: "none", completedOn: null }
+        ? { status: "preparation", backlogReason: "none", completedOn: null, cancelledAt: null }
         : task.backlogReason;
     case "preparation":
-      return { status: "in_progress", backlogReason: "none", completedOn: null };
+      return { status: "in_progress", backlogReason: "none", completedOn: null, cancelledAt: null };
     case "in_progress":
-      return { status: "finished", backlogReason: "none", completedOn: today };
+      return { status: "finished", backlogReason: "none", completedOn: today, cancelledAt: null };
     case "finished":
       return "already_finished";
   }
@@ -61,14 +89,33 @@ export const advanceTask = (
   return typeof next === "string" ? err(next) : ok({ ...task, ...next, updatedAt: now });
 };
 
+const backlogState = (reason: BacklogReason, today: LocalDate): Extract<TaskState, { status: "backlog" }> =>
+  reason === "cancelled"
+    ? { status: "backlog", backlogReason: "cancelled", completedOn: null, cancelledAt: today }
+    : { status: "backlog", backlogReason: reason, completedOn: null, cancelledAt: null };
+
 export const setBacklogReason = (
   task: Task,
   reason: BacklogReason,
+  today: LocalDate,
   now: Instant,
 ): Result<Task, "not_backlog" | "cancelled"> => {
   if (task.status !== "backlog") return err("not_backlog");
-  if (task.backlogReason === "cancelled") return err("cancelled");
-  return ok({ ...task, backlogReason: reason, updatedAt: now });
+  if (task.backlogReason === "cancelled") return reason === "cancelled" ? ok(task) : err("cancelled");
+  return ok({ ...task, ...backlogState(reason, today), updatedAt: now });
+};
+
+export const isPurgeable = (task: Task, today: LocalDate): boolean =>
+  task.cancelledAt !== null && daysBetween(task.cancelledAt, today) >= cancelledRetentionDays;
+
+export const reactivateTask = (
+  task: Task,
+  today: LocalDate,
+  now: Instant,
+): Result<Task, "not_cancelled" | "expired"> => {
+  if (task.status !== "backlog" || task.backlogReason !== "cancelled") return err("not_cancelled");
+  if (isPurgeable(task, today)) return err("expired");
+  return ok({ ...task, backlogReason: "none", cancelledAt: null, updatedAt: now });
 };
 
 const validCount = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
@@ -123,6 +170,7 @@ export const createTask = (
     status: "backlog",
     backlogReason: "none",
     completedOn: null,
+    cancelledAt: null,
     createdAt: now,
     updatedAt: now,
   });

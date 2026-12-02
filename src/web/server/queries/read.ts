@@ -1,4 +1,4 @@
-import type { Snapshot } from "@kui/core/admin";
+import { withoutPurgeable, type Snapshot } from "@kui/core/admin";
 import type { Admin } from "@kui/core/people";
 import { err, ok, type LocalDate, type Result } from "@kui/core/shared";
 import { currentViewer } from "../auth/viewer";
@@ -23,8 +23,9 @@ export const adminRead = async <T>(
   if (viewer === undefined) return err("unavailable");
   if (viewer?.role !== "admin") return err("unauthorized");
   try {
-    const snapshot = await data.snapshot.load();
-    return ok(await build({ data, viewer, snapshot, today: data.clock.today() }));
+    const today = data.clock.today();
+    const snapshot = withoutPurgeable(await data.snapshot.load(), today);
+    return ok(await build({ data, viewer, snapshot, today }));
   } catch {
     return err("unavailable");
   }

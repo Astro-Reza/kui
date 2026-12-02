@@ -3,7 +3,14 @@ import type { ProjectInputError } from "@kui/core/projects";
 import { expectTypeOf, test } from "vitest";
 import type { GuardError } from "./guard";
 import type { createProject, setProjectStatus } from "./projects";
-import type { advanceTask, createTask, reviewEnrollment, setBacklogReason, setTaskPoints } from "./tasks";
+import type {
+  advanceTask,
+  createTask,
+  reactivateTask,
+  reviewEnrollment,
+  setBacklogReason,
+  setTaskPoints,
+} from "./tasks";
 import type { addVolunteer, archiveVolunteers, updateVolunteer } from "./volunteers";
 
 type ErrorOf<F extends (raw: unknown) => Promise<unknown>> =
@@ -28,6 +35,9 @@ test("action errors stay literal unions the UI can map exhaustively", () => {
   >();
   expectTypeOf<ErrorOf<typeof setBacklogReason>>().toEqualTypeOf<
     "not_backlog" | "cancelled" | "not_found" | GuardError
+  >();
+  expectTypeOf<ErrorOf<typeof reactivateTask>>().toEqualTypeOf<
+    "not_cancelled" | "expired" | "not_found" | GuardError
   >();
   expectTypeOf<ErrorOf<typeof setTaskPoints>>().toEqualTypeOf<
     "finished" | "invalid_points" | "not_found" | GuardError

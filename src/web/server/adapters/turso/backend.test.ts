@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createClient, type Client } from "@libsql/client";
 import { migrate } from "drizzle-orm/libsql/migrator";
-import { fixedClock, projectId, taskId, userId, type Instant } from "@kui/core/shared";
+import { enrollmentId, fixedClock, projectId, taskId, userId, type Instant } from "@kui/core/shared";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { fixtureNow, fixtureSeed } from "../mock/fixtures";
 import { connect, databaseBackend } from "./backend";
@@ -66,6 +66,32 @@ describe("turso adapter", () => {
     expect(data.ids.next("t")).toMatch(/^t-/);
   });
 
+  test("removing tasks deletes their enrollments and recent views and nothing else", async () => {
+    const data = backend();
+    const rundown = await data.tasks.byId(taskId("t-retreat-rundown"));
+    const [signed] = await data.enrollments.byTask(taskId("t-retreat-rundown"));
+    if (rundown === null || signed === undefined) throw new Error("seed");
+    await data.tasks.save({ ...rundown, id: taskId("t-retreat-old") });
+    await data.enrollments.save({ ...signed, id: enrollmentId("e-old"), taskId: taskId("t-retreat-old") });
+    const view = {
+      userId: userId("admin-reza"),
+      kind: "task" as const,
+      refId: taskId("t-retreat-old"),
+      viewedAt: fixtureNow,
+    };
+    await data.recentViews.save(view);
+    await data.tasks.remove([]);
+    expect(await data.tasks.byId(taskId("t-retreat-old"))).not.toBeNull();
+    await data.tasks.remove([taskId("t-retreat-old")]);
+    expect(await data.tasks.byId(taskId("t-retreat-old"))).toBeNull();
+    expect(await data.enrollments.byTask(taskId("t-retreat-old"))).toEqual([]);
+    expect((await data.recentViews.byUser(userId("admin-reza"))).some((v) => v.refId === view.refId)).toBe(
+      false,
+    );
+    expect(await data.tasks.byId(taskId("t-retreat-rundown"))).not.toBeNull();
+    expect((await data.enrollments.byTask(taskId("t-retreat-rundown"))).length).toBe(1);
+  });
+
   test("the database rejects records that break the state rules", async () => {
     const task = fixtureSeed.tasks[0];
     if (task === undefined) return;
@@ -78,6 +104,18 @@ describe("turso adapter", () => {
     await expect(
       client.execute({
         sql: "update tasks set completed_on = '2027-12-01' where status <> 'finished'",
+        args: [],
+      }),
+    ).rejects.toThrow();
+    await expect(
+      client.execute({
+        sql: "update tasks set backlog_reason = 'cancelled' where id = ?",
+        args: [task.id],
+      }),
+    ).rejects.toThrow();
+    await expect(
+      client.execute({
+        sql: "update tasks set cancelled_at = '2027-12-01' where backlog_reason <> 'cancelled'",
         args: [],
       }),
     ).rejects.toThrow();

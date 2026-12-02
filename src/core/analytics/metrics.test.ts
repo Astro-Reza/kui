@@ -43,6 +43,7 @@ const finishedTask = (i: number, completed: LocalDate, due: LocalDate): Task => 
   status: "finished",
   backlogReason: "none",
   completedOn: completed,
+  cancelledAt: null,
 });
 
 const tasksArb = fc
