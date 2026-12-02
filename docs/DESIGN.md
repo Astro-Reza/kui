@@ -1,13 +1,14 @@
 # DESIGN.md: Dashboard IO visual system
 
-Status: v0.4, 2026-11-30. Living document; changes are recorded in the changelog.
+Status: v0.9, 2026-12-02. Living document; changes are recorded in the changelog.
 Source: Figma `WqwbailLITfP3B4TbWuvXe`, page "Main WebApp Design" (components on page "Components"). Values below were read from the Figma variables on 2026-11-30. `design/tokens.json` in the repo will be generated from the same variables and is the single source of truth for code.
 
 ## 1. Principles
 - One component set, two themes. Dark and Light come from the **Tokens** collection modes; components bind only to semantic tokens, and tokens alias **Primitives**.
 - Cyan is the single accent. UNJ green is for the top bar and the login brand panel only.
 - Lanyard colors (division identity) appear only as dots, rings and tags.
-- Desktop canvas is 1920 × 1080 (analytics pages are taller). Narrower layouts are not designed yet.
+- Desktop canvas is designed at 1920 × 1080 (analytics pages are taller). `design/tokens.json` keeps the Figma lengths; the token generator multiplies length tokens by `--scale-canvas` (`0.67`) when writing CSS so the shell renders at 67% of those sizes. Narrower layouts are not designed yet.
+- Page consistency comes from this design system and shell, not from a third-party Tailwind kit such as shadcn/ui. shadcn/ui would introduce Tailwind utilities that break INV-D1 (token-only CSS).
 
 ## 2. Screens and frames
 
@@ -26,7 +27,7 @@ Source: Figma `WqwbailLITfP3B4TbWuvXe`, page "Main WebApp Design" (components on
 | Volunteer | Task | `2113:4903` | `2160:7014` |
 | Volunteer | My Progress | `2113:5005` | `2160:7049` |
 
-Shell on every screen: App Header (62 h) → Body = Sidebar (391 w) + Main (fill). Main padding 20 (Analytics 24). The Open Tabs Dock sits at the bottom of Main and uses Shadow/Dock.
+Shell on every screen: App Header (62 h) → Body = Sidebar (391 w) + Main (fill). The shell locks to the viewport height; Main scrolls, and the Sidebar account profile stays snapped to the bottom of the sidebar. Main padding 20 (Analytics 24). The Open Tabs Dock sits at the bottom of Main and uses Shadow/Dock.
 
 ### 2026-11-30 restructuring
 - On volunteer Homepage, Project Detail, Task and My Progress, 166 layers sat loose on top of empty frames. They now live inside their frames.
@@ -116,7 +117,17 @@ Shell on every screen: App Header (62 h) → Body = Sidebar (391 w) + Main (fill
 The lanyard tokens predate the AD/ART. Under the AD/ART, Hospitality is a duty, not a division, so `lanyard/hospitality` identifies Hospitality duty tasks rather than a group of people. Task categories are General, Media & Design and Administration (PRD, resolved Q1). The Administration tab is drawn for review in section 10.
 
 ## 4. Typography
-Family: **Plus Jakarta Sans** (`font-family-sans`). Text styles carry no color.
+Family: **Plus Jakarta Sans** (`font-family-sans`). Text styles carry no color. Use the `Text` component (or `textStyle(...)`) so every page shares the same sizes.
+
+| Role | Styles |
+|---|---|
+| Page title (visible) | `ui-title` |
+| Section label | `label-section` via `SectionHeader` |
+| Panel title | `ui-heading` via `PanelHeader` |
+| Body copy and table cells | `ui-body`, `ui-body-medium`, `ui-caption`, `ui-caption-medium` |
+| Shell nav and dock labels | `body-large` |
+| Shell account identity (sidebar and account menu) | `ui-body-medium`, `ui-caption-medium` |
+| Display metrics | `ui-display`, `ui-metric`, `display-stat` |
 
 | Style | Weight | Size | Line height |
 |---|---|---|---|
@@ -144,6 +155,7 @@ Family: **Plus Jakarta Sans** (`font-family-sans`). Text styles carry no color.
 - **Radius**: inner 4, sm 5, md 7, control 8, lg 10, card 12, full 999.
 - **Border width**: default 1, chart 2, focus 2.
 - **Component sizes** (code only, `--size-*`): fixed dimensions read from the Figma frames, such as icon 24, control 32, input 44, sidebar 391, dialog 560 and the table column widths. Figma has no variables for them.
+- **Canvas scale** (code only, `--scale-canvas`): `0.67`. The token generator scales `fontSize`, `space`, `radius`, `borderWidth`, `size` and `shadow` lengths by this factor when emitting CSS.
 
 ## 6. Elevation
 - Dark is flat. Surfaces are separated by tone (#242424 on #2B2B2B), and Shadow/Card is transparent.
@@ -268,6 +280,7 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
   - Layouts narrower than 1920 px
 
 ## Changelog
+- 2026-12-02 v0.9: runtime canvas scale `0.67`; shell locks to the viewport with the sidebar account profile snapped to the bottom; typography role table for page consistency; shadcn/ui left out because it conflicts with INV-D1.
 - 2026-12-01 v0.8: the Sidebar carries the admin navigation from Figma by default, and Homepage is no longer marked active on other pages.
 - 2026-12-01 v0.7: the DataTable scroll area is a keyboard-focusable region named after the table caption ("<caption> table", so it never repeats the panel name), so a table wider than its panel can be scrolled from the keyboard.
 - 2026-11-30 v0.6: Section Header leading icon (`size/icon-section` 16); the Sidebar takes the active page from the URL.

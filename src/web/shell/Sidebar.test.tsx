@@ -60,3 +60,11 @@ test("without entries the sidebar shows the admin navigation in the Figma order"
     links.filter((link) => link.getAttribute("aria-current") === "page").map((link) => link.textContent),
   ).toEqual(["Task"]);
 });
+
+test("the account profile is the last sidebar child so it stays snapped to the bottom", () => {
+  const { container } = render(<Sidebar entries={entries} user={{ name: "Reza", role: "Admin" }} />);
+  const sidebar = container.querySelector("aside");
+  expect(sidebar?.lastElementChild?.getAttribute("data-shell")).toBe("user-profile");
+  expect(screen.getByText("Reza")).toBeDefined();
+  expect(screen.getByText("Admin")).toBeDefined();
+});

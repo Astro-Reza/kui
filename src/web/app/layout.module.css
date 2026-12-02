@@ -1,7 +1,14 @@
+.html {
+  height: 100%;
+}
+
 .body {
+  box-sizing: border-box;
+  height: 100%;
   margin: 0;
-  background-color: var(--color-bg-canvas);
+  overflow: hidden;
   color: var(--color-text-primary);
+  background-color: var(--color-bg-canvas);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-ui-body);
   line-height: var(--line-height-ui);

@@ -1,7 +1,9 @@
 .profile {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
+  margin-top: auto;
   padding: var(--space-lg) var(--space-2xl);
   background-color: var(--color-bg-surface);
   border-top: var(--border-width-default) solid var(--color-border-default);
