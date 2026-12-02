@@ -11,7 +11,7 @@ interface AppShellProps {
 
 export function AppShell({ header, sidebar, dock, padding = "default", children }: AppShellProps) {
   return (
-    <div className={styles["shell"]}>
+    <div className={styles["shell"]} data-shell="app-shell">
       {header}
       <div className={styles["body"]}>
         {sidebar}
