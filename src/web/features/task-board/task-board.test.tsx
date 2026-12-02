@@ -42,7 +42,7 @@ const queries = (failing?: TaskStatus): BoardQueries => ({
     ),
 });
 
-const taskHref = (id: string) => `/design-system?open=${id}` as const;
+const taskHref = (id: string) => `/tasks?open=${id}` as const;
 
 const column = async (status: TaskStatus, search = "", failing?: TaskStatus) =>
   render(await BoardColumn({ status, queries: queries(failing), search, path: "/design-system", taskHref }));
@@ -58,7 +58,7 @@ test("a column names its status and lists its cards with due date and category",
   await column("backlog");
   expect(screen.getByRole("heading", { level: 2, name: "Backlog" })).toBeDefined();
   const link = within(region("Backlog")).getByRole("link", { name: /Prepare Tax Document/ });
-  expect(link.getAttribute("href")).toBe("/design-system?open=t1");
+  expect(link.getAttribute("href")).toBe("/tasks?open=t1");
   expect(within(link).getByText("21 November 2026")).toBeDefined();
   expect(within(link).getByText("General")).toBeDefined();
   expect(within(region("Backlog")).getByText("Administration")).toBeDefined();

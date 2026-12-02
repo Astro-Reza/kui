@@ -5,7 +5,7 @@ import type { User } from "../people/user";
 import type { Project } from "../projects/project";
 import type { ProjectId, TaskId, UserId } from "../shared";
 import type { Task } from "../tasks/task";
-import type { RecentView } from "../workspace/workspace";
+import type { OpenTab, RecentView, WorkspaceRef } from "../workspace/workspace";
 
 export interface SnapshotSource {
   load(): Promise<Snapshot>;
@@ -42,6 +42,12 @@ export interface EnrollmentRepository {
 export interface RecentViewRepository {
   byUser(id: UserId): Promise<RecentView[]>;
   save(view: RecentView): Promise<void>;
+}
+
+export interface OpenTabRepository {
+  byUser(id: UserId): Promise<OpenTab[]>;
+  save(tab: OpenTab): Promise<void>;
+  remove(userId: UserId, ref: WorkspaceRef): Promise<void>;
 }
 
 export interface SignInFailureRepository {

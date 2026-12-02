@@ -31,7 +31,7 @@ test("a project without tasks shows an empty progress bar", () => {
   expect(project?.progress).toBe(0);
 });
 
-test("task rows list their enrolled volunteers by name and open their project", () => {
+test("task rows list their enrolled volunteers by name and open the task", () => {
   const [task] = toUpcomingTasks([
     {
       id: "t",
@@ -42,7 +42,7 @@ test("task rows list their enrolled volunteers by name and open their project", 
     } as unknown as TaskRow,
   ]);
   expect(task?.assignees).toEqual(["Citra", "Dimas"]);
-  expect(task?.href).toBe("/projects?open=p-expo");
+  expect(task?.href).toBe("/tasks?open=t");
 });
 
 test("a failed read becomes the panel's error state", () => {

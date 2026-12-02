@@ -14,7 +14,13 @@ const weekday = (date: string): string =>
     new Date(`${date}T00:00:00Z`),
   );
 
-export async function AdminFrame({ children }: { readonly children: ReactNode }) {
+export async function AdminFrame({
+  children,
+  dock,
+}: {
+  readonly children: ReactNode;
+  readonly dock?: ReactNode;
+}) {
   const shell = await loadShell();
   if (!shell.ok) {
     return (
@@ -30,6 +36,7 @@ export async function AdminFrame({ children }: { readonly children: ReactNode })
   const tag = division === null ? undefined : divisionTag[division];
   return (
     <AppShell
+      dock={dock}
       header={
         <AppHeader
           title="International Office Volunteer Team KPI Dashboard"

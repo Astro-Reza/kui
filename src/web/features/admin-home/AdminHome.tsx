@@ -84,7 +84,7 @@ function OngoingProjectsSection({
   createProject,
 }: {
   readonly source: AdminHomeSources["ongoingProjects"];
-  readonly createProject: ReactNode;
+  readonly createProject?: ReactNode;
 }) {
   const [state, reload] = usePanel(source);
   return (
@@ -127,7 +127,7 @@ function LatestProjectsSection({
 }: {
   readonly source: AdminHomeSources["latestProjects"];
   readonly now: string;
-  readonly createProject: ReactNode;
+  readonly createProject?: ReactNode;
 }) {
   const [state, reload] = usePanel(source);
   return (
@@ -187,7 +187,7 @@ function TaskSection({
   readonly source: PanelSource<readonly UpcomingTask[]>;
   readonly title: string;
   readonly label: string;
-  readonly createTask: ReactNode;
+  readonly createTask?: ReactNode;
 }) {
   const [state, reload] = usePanel(source);
   return (

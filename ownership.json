@@ -1,21 +1,11 @@
 {
-  "claude/ownership": {
+  "claude/phase-0": {
     "owner": "claude",
-    "paths": ["ownership.json"]
+    "paths": ["docs/PRD.md", "docs/DESIGN.md", "docs/PROCESS-LOG.md"]
   },
   "claude/docs": {
     "owner": "claude",
-    "paths": [
-      "README.md",
-      "AGENTS.md",
-      "CLAUDE.md",
-      "GEMINI.md",
-      ".agents/**",
-      ".claude/**",
-      ".agent/**",
-      "docs/SDD.md",
-      "docs/PRD.md"
-    ]
+    "paths": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/**", ".claude/**", ".agent/**", "docs/SDD.md"]
   },
   "claude/gates": {
     "owner": "claude",
@@ -61,7 +51,6 @@
       "src/web/app/layout.module.css",
       "src/web/app/design-system/**",
       "tools/tokens/**",
-      "docs/DESIGN.md",
       "src/web/design-system/**",
       "design/**"
     ]
@@ -76,12 +65,7 @@
       "src/core/enrollment/**",
       "src/core/points/**",
       "src/core/analytics/**",
-      "src/core/admin/**",
-      "src/core/workspace/**",
-      "src/core/ports/**",
       "src/core/package.json",
-      "src/web/server/**",
-      "drizzle/**",
       "src/web/package.json"
     ]
   },
@@ -90,31 +74,86 @@
     "paths": [
       "src/web/app/page.tsx",
       "src/web/app/page.test.tsx",
-      "src/web/app/(admin)/layout.tsx",
       "src/web/app/(admin)/layout.module.css",
-      "src/web/app/(admin)/page.tsx",
-      "src/web/app/(admin)/page.test.tsx",
-      "src/web/features/admin-home/**"
+      "src/web/app/(admin)/page.test.tsx"
     ]
   },
   "claude/projects": {
     "owner": "claude",
-    "paths": ["src/web/app/(admin)/projects/**", "src/web/features/projects/**"]
+    "paths": ["src/web/features/projects/AdminProjects.tsx", "src/web/features/projects/panels.tsx"]
   },
   "claude/tasks": {
     "owner": "claude",
     "paths": [
-      "src/web/app/(admin)/tasks/**",
-      "src/web/features/task-board/**",
-      "src/web/features/task-list/**"
+      "src/web/app/(admin)/tasks/tabs.ts",
+      "src/web/app/(admin)/tasks/general/**",
+      "src/web/app/(admin)/tasks/media-design/**",
+      "src/web/app/(admin)/tasks/administration/**",
+      "src/web/features/task-board/AdminTaskBoard.tsx",
+      "src/web/features/task-board/BoardColumn.tsx",
+      "src/web/features/task-list/CreateTask.tsx",
+      "src/web/features/task-list/CreateTaskDialog.tsx"
     ]
   },
   "claude/volunteers": {
     "owner": "claude",
-    "paths": ["src/web/app/(admin)/volunteers/**", "src/web/features/volunteers/**"]
+    "paths": ["src/web/app/(admin)/volunteers/**"]
   },
   "claude/analytics": {
     "owner": "claude",
     "paths": ["src/web/features/analytics/**", "src/web/app/(admin)/analytics/**"]
+  },
+  "claude/auth": {
+    "owner": "claude",
+    "paths": ["src/web/features/auth/**", "src/web/app/sign-in/**", "src/web/app/api/auth/**"]
+  },
+  "claude/open-tabs": {
+    "owner": "claude",
+    "paths": [
+      "ownership.json",
+      "README.md",
+      "drizzle/**",
+      "src/core/admin/**",
+      "src/core/ports/**",
+      "src/core/workspace/**",
+      "src/web/server/**",
+      "src/web/app/(admin)/layout.tsx",
+      "src/web/app/(admin)/page.tsx",
+      "src/web/app/(admin)/projects/page.tsx",
+      "src/web/app/(admin)/tasks/page.tsx",
+      "src/web/features/admin-home/**",
+      "src/web/features/open-tabs/**",
+      "src/web/features/projects/AdminProjects.module.css",
+      "src/web/features/projects/CreateProject.tsx",
+      "src/web/features/projects/CreateProjectDialog.tsx",
+      "src/web/features/projects/index.ts",
+      "src/web/features/task-board/task-board.test.tsx",
+      "src/web/features/task-list/task-list.test.tsx",
+      "src/web/features/volunteers/**"
+    ]
+  },
+  "claude/task-control": {
+    "owner": "claude",
+    "paths": ["src/web/features/task-control/**", "src/web/app/(admin)/tasks/[id]/control/**"]
+  },
+  "claude/project-control": {
+    "owner": "claude",
+    "paths": ["src/web/features/project-control/**", "src/web/app/(admin)/projects/[id]/control/**"]
+  },
+  "claude/report-export": {
+    "owner": "claude",
+    "paths": ["src/web/features/report-export/**", "src/web/app/api/export/**"]
+  },
+  "claude/volunteer-home": {
+    "owner": "claude",
+    "paths": ["src/web/features/volunteer-home/**", "src/web/app/(volunteer)/page.tsx"]
+  },
+  "claude/project-enrollment": {
+    "owner": "claude",
+    "paths": ["src/web/features/project-enrollment/**", "src/web/app/(volunteer)/projects/**"]
+  },
+  "claude/my-progress": {
+    "owner": "claude",
+    "paths": ["src/web/features/my-progress/**", "src/web/app/(volunteer)/my-progress/**"]
   }
 }

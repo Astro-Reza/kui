@@ -21,10 +21,12 @@ export interface VolunteerRow {
   readonly rank: number;
   readonly activeTasks: number;
   readonly lastActiveOn: LocalDate | null;
+  readonly lastActiveAt: Instant | null;
 }
 
 export interface VolunteerTable {
   readonly today: LocalDate;
+  readonly now: Instant;
   readonly topPoints: number;
   readonly rows: readonly VolunteerRow[];
 }
@@ -36,6 +38,7 @@ export const volunteerTable = (
   snapshot: Snapshot,
   filter: VolunteerFilter,
   today: LocalDate,
+  now: Instant,
 ): VolunteerTable => {
   const all = rankedVolunteers(snapshot, membershipYear(today));
   const needle = filter.query.trim().toLowerCase();
@@ -60,8 +63,9 @@ export const volunteerTable = (
         rank: standing.rank,
         activeTasks: standing.activeTasks,
         lastActiveOn: last === null ? null : jakartaDate(last),
+        lastActiveAt: last,
       },
     ];
   });
-  return { today, topPoints: all[0]?.standing.points ?? 0, rows };
+  return { today, now, topPoints: all[0]?.standing.points ?? 0, rows };
 };

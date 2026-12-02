@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { Result } from "@kui/core/shared";
 import {
   reloadAdministrationTasks,
@@ -28,9 +29,19 @@ const reloadWith =
   async (): Promise<PanelLoad<V>> =>
     toPanelLoad(await action({}), view);
 
-export function AdminHomeLive({ initial }: { readonly initial: AdminHomeInitial }) {
+export function AdminHomeLive({
+  initial,
+  createProject,
+  createTask,
+}: {
+  readonly initial: AdminHomeInitial;
+  readonly createProject?: ReactNode;
+  readonly createTask?: ReactNode;
+}) {
   return (
     <AdminHome
+      createProject={createProject}
+      createTask={createTask}
       sources={{
         now: initial.now,
         topPerformers: {

@@ -95,6 +95,7 @@ const columns = (order: PointsOrder, onSort: () => void): readonly DataColumn[] 
 interface RowContext {
   readonly top: number;
   readonly today: string;
+  readonly now: string;
   readonly onEdit: (volunteer: Volunteer) => void;
   readonly onRemove: (volunteer: Volunteer) => void;
 }
@@ -141,7 +142,7 @@ const toRow = (volunteer: Volunteer, context: RowContext): DataRow => ({
     ),
     lastActive: (
       <Text as="span" variant="ui-body" tone="subtle" className={styles["cell-text"]}>
-        {lastActiveLabel(volunteer.lastActiveOn, context.today)}
+        {lastActiveLabel(volunteer.lastActiveAt, context.now, context.today)}
       </Text>
     ),
     actions: (
@@ -263,6 +264,7 @@ export function Volunteers({ load, onReload, onAdd, onEdit, onRemove, onExport }
           toRow(volunteer, {
             top: load.topPoints,
             today: load.today,
+            now: load.now,
             onEdit: (target) => {
               setEditing({ kind: "edit", volunteer: target });
             },
