@@ -199,7 +199,7 @@ The `review` job runs a reviewer with the fixed prompt in `.agents/rules/verify.
 3. Components reference `var(--color-bg-surface)` and similar names only. TypeScript code refers to token names through `tokens.ts`.
 4. `tokens-fresh` and Stylelint keep the files honest.
 5. Code Connect maps each Figma component to its file in `design-system/components` where the Figma plan supports it. The current plan does not allow MCP publishing, so DESIGN.md section 8 holds the mapping.
-6. Token groups: `color`, `fontFamily` (Plus Jakarta Sans through `next/font`, variable `--font-plus-jakarta-sans`), `fontSize`, `fontWeight`, `lineHeight`, `space`, `radius`, `borderWidth`, `shadow`, `opacity`, `scale` and `size`. `size` holds fixed component dimensions that Figma has no variables for. `scale.canvas` (`--scale-canvas`) is the runtime zoom applied to the document body.
+6. Token groups: `color`, `fontFamily` (Plus Jakarta Sans through `next/font`, variable `--font-plus-jakarta-sans`), `fontSize`, `fontWeight`, `lineHeight`, `space`, `radius`, `borderWidth`, `shadow`, `opacity`, `scale` and `size`. `size` holds fixed component dimensions that Figma has no variables for. `scale.canvas` (`--scale-canvas`, currently `0.67`) is applied by the token generator to length tokens when writing CSS.
 7. INV-D2 e2e: `src/web/design-system/components/design-system.e2e.ts` loads `/design-system` in both modes and checks that every `var(--*)` in the stylesheets resolves, ignoring the `--lightningcss-*` helpers the build emits for `light-dark()`.
 
 ## 11. Enforcement of each hard rule

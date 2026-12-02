@@ -7,7 +7,7 @@ Source: Figma `WqwbailLITfP3B4TbWuvXe`, page "Main WebApp Design" (components on
 - One component set, two themes. Dark and Light come from the **Tokens** collection modes; components bind only to semantic tokens, and tokens alias **Primitives**.
 - Cyan is the single accent. UNJ green is for the top bar and the login brand panel only.
 - Lanyard colors (division identity) appear only as dots, rings and tags.
-- Desktop canvas is designed at 1920 × 1080 (analytics pages are taller). The runtime applies `--scale-canvas` (`0.67`) so the shell renders at 67% of those Figma sizes while filling the viewport. Narrower layouts are not designed yet.
+- Desktop canvas is designed at 1920 × 1080 (analytics pages are taller). `design/tokens.json` keeps the Figma lengths; the token generator multiplies length tokens by `--scale-canvas` (`0.67`) when writing CSS so the shell renders at 67% of those sizes. Narrower layouts are not designed yet.
 - Page consistency comes from this design system and shell, not from a third-party Tailwind kit such as shadcn/ui. shadcn/ui would introduce Tailwind utilities that break INV-D1 (token-only CSS).
 
 ## 2. Screens and frames
@@ -155,7 +155,7 @@ Family: **Plus Jakarta Sans** (`font-family-sans`). Text styles carry no color. 
 - **Radius**: inner 4, sm 5, md 7, control 8, lg 10, card 12, full 999.
 - **Border width**: default 1, chart 2, focus 2.
 - **Component sizes** (code only, `--size-*`): fixed dimensions read from the Figma frames, such as icon 24, control 32, input 44, sidebar 391, dialog 560 and the table column widths. Figma has no variables for them.
-- **Canvas scale** (code only, `--scale-canvas`): `0.67`. Applied as `zoom` on the document body with inverse width/height so the shell still fills the viewport.
+- **Canvas scale** (code only, `--scale-canvas`): `0.67`. The token generator scales `fontSize`, `space`, `radius`, `borderWidth`, `size` and `shadow` lengths by this factor when emitting CSS.
 
 ## 6. Elevation
 - Dark is flat. Surfaces are separated by tone (#242424 on #2B2B2B), and Shadow/Card is transparent.
