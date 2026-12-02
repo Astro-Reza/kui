@@ -84,6 +84,7 @@ const task = (id: string, p: string, patch: object): Task => ({
   status: "backlog",
   backlogReason: "none",
   completedOn: null,
+  cancelledAt: null,
   ...patch,
 });
 
@@ -121,7 +122,7 @@ const snapshot: Snapshot = {
       position: 1,
       dueOn: addDays(today, 1),
     }),
-    task("t3", "p1", { backlogReason: "cancelled", category: "administration" }),
+    task("t3", "p1", { backlogReason: "cancelled", cancelledAt: today, category: "administration" }),
     task("t4", "p2", { category: "administration", position: 2 }),
     task("t5", "p2", { backlogReason: "on_hold" }),
     task("t6", "p1", { status: "in_progress", position: 3 }),

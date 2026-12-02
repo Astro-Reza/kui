@@ -69,6 +69,7 @@ export const tasks = sqliteTable(
     backlogReason: text("backlog_reason", { enum: backlogReasons }).notNull(),
     position: integer("position").notNull(),
     completedOn: text("completed_on"),
+    cancelledAt: text("cancelled_at"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
@@ -78,6 +79,10 @@ export const tasks = sqliteTable(
     check("tasks_status", oneOf("status", taskStatuses)),
     check("tasks_backlog_reason", oneOf("backlog_reason", backlogReasons)),
     check("tasks_reason_only_in_backlog", sql`status = 'backlog' or backlog_reason = 'none'`),
+    check(
+      "tasks_cancelled_at_iff_cancelled",
+      sql`(backlog_reason = 'cancelled') = (cancelled_at is not null)`,
+    ),
     check("tasks_completed_iff_finished", sql`(status = 'finished') = (completed_on is not null)`),
     check("tasks_counts", sql`points >= 0 and spots >= 1`),
   ],

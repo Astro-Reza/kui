@@ -11,7 +11,7 @@ import {
   type Instant,
   type LocalDate,
 } from "@kui/core/shared";
-import { backlogReasons, taskCategories, type Task } from "@kui/core/tasks";
+import { taskCategories, type Task } from "@kui/core/tasks";
 import type { RecentView } from "@kui/core/workspace";
 import { z } from "zod";
 import type * as schema from "./schema";
@@ -76,15 +76,28 @@ const taskRow = z
     z.union([
       z.object({
         status: z.literal("backlog"),
-        backlogReason: z.enum(backlogReasons),
+        backlogReason: z.enum(["none", "on_hold"]),
         completedOn: z.null(),
+        cancelledAt: z.null(),
+      }),
+      z.object({
+        status: z.literal("backlog"),
+        backlogReason: z.literal("cancelled"),
+        completedOn: z.null(),
+        cancelledAt: localDate,
       }),
       z.object({
         status: z.enum(["preparation", "in_progress"]),
         backlogReason: z.literal("none"),
         completedOn: z.null(),
+        cancelledAt: z.null(),
       }),
-      z.object({ status: z.literal("finished"), backlogReason: z.literal("none"), completedOn: localDate }),
+      z.object({
+        status: z.literal("finished"),
+        backlogReason: z.literal("none"),
+        completedOn: localDate,
+        cancelledAt: z.null(),
+      }),
     ]),
   );
 
