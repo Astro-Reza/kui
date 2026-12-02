@@ -3,8 +3,11 @@ export {
   advanceTask,
   backlogReasons,
   byPosition,
+  cancelledRetentionDays,
   createTask,
   isCancelled,
+  isPurgeable,
+  reactivateTask,
   setBacklogReason,
   setPoints,
   taskCategories,
@@ -19,3 +22,4 @@ export {
   type TaskStatus,
   type VolunteerColumn,
 } from "./task";
+export { purgeableTasks, retainedTasks } from "./retention";

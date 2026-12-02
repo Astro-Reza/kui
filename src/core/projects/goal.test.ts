@@ -69,8 +69,10 @@ const task = (id: string, pts: number, cancelled: boolean, project = "p1"): Task
   createdAt: now,
   updatedAt: now,
   status: "backlog",
-  backlogReason: cancelled ? "cancelled" : "none",
   completedOn: null,
+  ...(cancelled
+    ? { backlogReason: "cancelled" as const, cancelledAt: "2027-12-08" as LocalDate }
+    : { backlogReason: "none" as const, cancelledAt: null }),
 });
 
 const enrollment = (
