@@ -8,10 +8,6 @@
   min-width: 0;
 }
 
-.controls {
-  --control-height: calc(var(--size-input) * 1.2);
-}
-
 .header,
 .controls {
   display: flex;
@@ -37,7 +33,7 @@
 
 .filters > * {
   box-sizing: border-box;
-  height: var(--control-height);
+  height: var(--size-input-large);
   border-radius: var(--radius-card);
 }
 

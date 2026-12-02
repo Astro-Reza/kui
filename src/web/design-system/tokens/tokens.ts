@@ -134,6 +134,7 @@ export const tokens = [
   "--size-checkbox",
   "--size-control",
   "--size-input",
+  "--size-input-large",
   "--size-avatar-sm",
   "--size-avatar-md",
   "--size-avatar-profile",
