@@ -13,7 +13,8 @@
       ".agents/**",
       ".claude/**",
       ".agent/**",
-      "docs/SDD.md"
+      "docs/SDD.md",
+      "docs/PRD.md"
     ]
   },
   "claude/gates": {
@@ -41,7 +42,28 @@
       "src/core/tsconfig.json",
       "src/web/tsconfig.json",
       "src/web/next.config.ts",
-      "tools/checks/**"
+      "tools/checks/**",
+      "tools/bombadil/**",
+      "docs/TSD.md",
+      "gates/**",
+      "package.json",
+      "pnpm-lock.yaml",
+      "eslint.config.mjs",
+      "knip.json",
+      "tools/tsconfig.json"
+    ]
+  },
+  "claude/design-system": {
+    "owner": "claude",
+    "paths": [
+      "src/web/shell/**",
+      "src/web/app/layout.tsx",
+      "src/web/app/layout.module.css",
+      "src/web/app/design-system/**",
+      "tools/tokens/**",
+      "docs/DESIGN.md",
+      "src/web/design-system/**",
+      "design/**"
     ]
   },
   "claude/backend": {
@@ -63,26 +85,6 @@
       "src/web/package.json"
     ]
   },
-  "claude/ui-scale-sidebar-4b2e": {
-    "owner": "claude",
-    "paths": [
-      "src/web/shell/**",
-      "src/web/app/layout.tsx",
-      "src/web/app/layout.module.css",
-      "src/web/app/design-system/**",
-      "tools/tokens/**",
-      "tools/bombadil/**",
-      "docs/DESIGN.md",
-      "docs/PRD.md",
-      "docs/TSD.md",
-      "gates/**",
-      "package.json",
-      "pnpm-lock.yaml",
-      "eslint.config.mjs",
-      "knip.json",
-      "tools/tsconfig.json"
-    ]
-  },
   "claude/admin-home": {
     "owner": "claude",
     "paths": [
@@ -91,34 +93,28 @@
       "src/web/app/(admin)/layout.tsx",
       "src/web/app/(admin)/layout.module.css",
       "src/web/app/(admin)/page.tsx",
-      "src/web/app/(admin)/page.test.tsx"
+      "src/web/app/(admin)/page.test.tsx",
+      "src/web/features/admin-home/**"
     ]
   },
   "claude/projects": {
     "owner": "claude",
-    "paths": ["src/web/app/(admin)/projects/**"]
+    "paths": ["src/web/app/(admin)/projects/**", "src/web/features/projects/**"]
   },
   "claude/tasks": {
     "owner": "claude",
-    "paths": ["src/web/app/(admin)/tasks/**", "src/web/features/task-board/**"]
+    "paths": [
+      "src/web/app/(admin)/tasks/**",
+      "src/web/features/task-board/**",
+      "src/web/features/task-list/**"
+    ]
   },
   "claude/volunteers": {
     "owner": "claude",
-    "paths": ["src/web/app/(admin)/volunteers/**"]
+    "paths": ["src/web/app/(admin)/volunteers/**", "src/web/features/volunteers/**"]
   },
   "claude/analytics": {
     "owner": "claude",
     "paths": ["src/web/features/analytics/**", "src/web/app/(admin)/analytics/**"]
-  },
-  "claude/ui-polish-volunteers": {
-    "owner": "claude",
-    "paths": [
-      "src/web/design-system/**",
-      "design/**",
-      "src/web/features/projects/**",
-      "src/web/features/admin-home/**",
-      "src/web/features/task-list/**",
-      "src/web/features/volunteers/**"
-    ]
   }
 }
