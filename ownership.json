@@ -66,12 +66,10 @@
   "claude/ui-scale-sidebar-4b2e": {
     "owner": "claude",
     "paths": [
-      "src/web/design-system/**",
       "src/web/shell/**",
       "src/web/app/layout.tsx",
       "src/web/app/layout.module.css",
       "src/web/app/design-system/**",
-      "design/**",
       "tools/tokens/**",
       "tools/bombadil/**",
       "docs/DESIGN.md",
@@ -88,7 +86,6 @@
   "claude/admin-home": {
     "owner": "claude",
     "paths": [
-      "src/web/features/admin-home/**",
       "src/web/app/page.tsx",
       "src/web/app/page.test.tsx",
       "src/web/app/(admin)/layout.tsx",
@@ -99,22 +96,29 @@
   },
   "claude/projects": {
     "owner": "claude",
-    "paths": ["src/web/app/(admin)/projects/**", "src/web/features/projects/**"]
+    "paths": ["src/web/app/(admin)/projects/**"]
   },
   "claude/tasks": {
     "owner": "claude",
-    "paths": [
-      "src/web/features/task-list/**",
-      "src/web/app/(admin)/tasks/**",
-      "src/web/features/task-board/**"
-    ]
+    "paths": ["src/web/app/(admin)/tasks/**", "src/web/features/task-board/**"]
   },
   "claude/volunteers": {
     "owner": "claude",
-    "paths": ["src/web/features/volunteers/**", "src/web/app/(admin)/volunteers/**"]
+    "paths": ["src/web/app/(admin)/volunteers/**"]
   },
   "claude/analytics": {
     "owner": "claude",
     "paths": ["src/web/features/analytics/**", "src/web/app/(admin)/analytics/**"]
+  },
+  "claude/ui-polish-volunteers": {
+    "owner": "claude",
+    "paths": [
+      "src/web/design-system/**",
+      "design/**",
+      "src/web/features/projects/**",
+      "src/web/features/admin-home/**",
+      "src/web/features/task-list/**",
+      "src/web/features/volunteers/**"
+    ]
   }
 }
