@@ -1,6 +1,6 @@
 # PRD: KUI Volunteer Tracker (Dashboard IO)
 
-Status: draft v0.9, 2026-12-02. A living document; every change is recorded in the changelog at the end.
+Status: draft v1.0, 2026-12-02. A living document; every change is recorded in the changelog at the end.
 Sources: Figma "Dashboard-IO-UNJ" (Admin and Volunteer sections), the AD/ART draft of 27 Nov 2026, REZA's answers of 30 Nov 2026.
 
 ## 1. Who it is for
@@ -103,7 +103,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 ## 6. Feature behavior rules
 - **Enrollable task**: status Backlog (not on hold, not cancelled) or Preparation, at least one spot left, project not finished or cancelled. Preparation tasks still take enrollments (confirmed by REZA, Q3).
 - **Division tasks**: Media & Design and Administration tasks can be taken only by volunteers of that division. General tasks are open to everyone. (confirmed by REZA, 2026-11-30)
-- **Project status**: Planned, In Progress, Finished, plus On Hold (returns to where it was) and Cancelled (final). Tasks of an on-hold project cannot take new enrollments. *(Assumption A7)*
+- **Project status**: Planned, In Progress, Finished, plus On Hold (returns to where it was) and Cancelled. A cancelled project can be reactivated for 30 days, which returns it to Planned, then it is deleted together with its tasks, their enrollments and recent views. Tasks of an on-hold project cannot take new enrollments. *(Assumptions A7 and A12)*
 - **Task advance**: one step at a time. An on-hold Backlog task must be taken off hold before it advances. A cancelled task never advances; it must be reactivated first, which returns it to Backlog as active. A task cancelled for 30 days is deleted together with its enrollments. *(Assumption A8, revised by REZA 2026-12-01)*
 - **Cancelled work and goals**: a cancelled project has no goal status and is left out of goal counts. Points enrolled on a cancelled task do not count toward On track. *(Assumption A9)*
 - **Withdraw**: allowed until the task enters In Progress, after a confirm dialog. A volunteer who withdrew can enroll again while spots remain. *(Assumption A2)*
@@ -122,6 +122,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - **Volunteer delete**: archives the volunteer. Their history stays in the analytics. *(Assumption A5)*
 - **Data**: v1 runs on seeded mock data. Mock data stands in for real data until the Turso persistence adapter lands. The app is deployed on Vercel.
 - **Canvas scale**: the UI renders at 67% of the 1920 Figma canvas sizes while filling the viewport. *(Assumption A10)*
+- **Project reactivation**: reactivating a cancelled project returns it to Planned, whatever status it had before it was cancelled. A project cancelled for 30 days is deleted with its tasks, their enrollments and recent views. *(Assumption A12, awaiting REZA's confirmation)*
 - **Component kit**: page consistency uses the Figma-backed design system in `src/web/design-system` and `src/web/shell`. shadcn/ui is not adopted because its Tailwind utilities conflict with INV-D1. *(Assumption A11)*
 
 ## 7. Out of scope for v1
@@ -136,7 +137,6 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - Still undesigned, so not built: Sort and View options, panel "…" menus, sidebar global search results, the Reports page, Edit Profile
 
 ## 8. Open questions
-- **Q10.** Should cancelled projects also be reactivatable and deleted after 30 days, like tasks? Today they are final and are not deleted.
 - **Q2.** Who is an admin: all BPH members and KUI staff, or only some of them?
 - **Q4.** Do performance points and ranks reset each membership period, or count from the start of membership (A3)?
 - **Q5.** Should a rejected point confirmation be possible, and does the volunteer see why?
@@ -149,10 +149,12 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - Q8 (2026-11-30): 5 failed attempts per username in 15 minutes lock that username for 15 minutes, showing the unlock time; 20 requests per minute per IP.
 - Q9 (2026-11-30): the admin homepage gets an Upcoming Administration tasks panel.
 - A7 and A9 (2026-12-01): approved by REZA.
-- A8 (2026-12-01): approved with a change. A cancelled task can be reactivated, and is deleted after 30 days. This applies to tasks only; a cancelled project stays final (Q10).
+- A8 (2026-12-01): approved with a change. A cancelled task can be reactivated, and is deleted after 30 days.
+- Q10 (2026-12-02): yes. A cancelled project is reactivatable and deleted after 30 days, like a task (A12).
 - A6 (2026-11-30): division tasks are restricted to that division's volunteers; promoted from assumption to requirement.
 
 ## Changelog
+- 2026-12-02 v1.0: Q10 resolved; a cancelled project can be reactivated within 30 days and is then deleted with its tasks; assumption A12 (reactivation returns the project to Planned) awaits REZA's confirmation.
 - 2026-12-02 v0.9: assumptions A10 (67% canvas scale) and A11 (design system instead of shadcn/ui).
 - 2026-12-01 v0.8: A7 and A9 approved; A8 changed so a cancelled task can be reactivated and is deleted after 30 days; Q10 opened.
 - 2026-11-30 v0.7: deployment on Vercel with Turso; cancelled tasks are permanent (A8).

@@ -1,6 +1,6 @@
 # SDD: KUI Volunteer Tracker
 
-Status: draft v1.1, 2026-12-01. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
+Status: draft v1.2, 2026-12-02. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
 
 ## 1. Goals that shape the architecture
 1. Many agents can work in parallel without touching the same files.
@@ -124,7 +124,7 @@ User        id, username, name, email, nim?, role(admin|volunteer),
             archivedAt?
 Project     id, title, type(camp|event|conference|other), startsOn, endsOn,
             status(planned|in_progress|on_hold|cancelled|finished), heldFrom(planned|in_progress)?  set only while on_hold,
-            pointsTarget, createdAt, updatedAt
+            pointsTarget, cancelledAt?  set only while status=cancelled, createdAt, updatedAt
 Task        id, projectId, title, category(general|media_design|administration), dueOn, points, spots,
             status(backlog|preparation|in_progress|finished), backlogReason(none|on_hold|cancelled),
             position, completedOn?, cancelledAt?  set only while backlogReason=cancelled, createdAt, updatedAt
@@ -155,7 +155,9 @@ These are what the verification layer checks. Each one has an id that tests and 
 - **INV-T1a** A task advances one status at a time; a backlog task advances only when its reason is none; on_hold can return to none, and a cancelled task never advances until it is reactivated. *Property*
 - **INV-T7** Reactivating a cancelled task sets backlogReason to none and clears cancelledAt, keeps its enrollments, and is allowed only while the task is within its 30 days. Cancelling sets cancelledAt to today. *Property*
 - **INV-T8** A task is purgeable if and only if backlogReason is cancelled and 30 or more calendar days have passed since cancelledAt. Purging deletes the task and all its enrollments, and never touches a task that is not purgeable. *Property*
-- **INV-T6** Project status moves planned → in_progress → finished. on_hold is reachable from planned or in_progress and returns to the status it left; cancelled is reachable from any non-finished status and is terminal. *Property*
+- **INV-T6** Project status moves planned → in_progress → finished. on_hold is reachable from planned or in_progress and returns to the status it left; cancelled is reachable from any non-finished status; it leaves only through reactivateProject, within 30 days. *Property*
+- **INV-T9** Reactivating a cancelled project sets status to planned and clears cancelledAt, keeps its tasks and enrollments, and is allowed only while the project is within its 30 days. Cancelling sets cancelledAt to today. *Property*
+- **INV-T10** A project is purgeable if and only if status is cancelled and 30 or more calendar days have passed since cancelledAt. Purging deletes the project, all its tasks, their enrollments and the recent views of the project, and never touches a project that is not purgeable. *Property*
 - **INV-T2** backlogReason is none unless status is backlog. *Type (discriminated union) and property*
 - **INV-T3** completedOn is set if and only if status is finished. *Type and property*
 - **INV-T4** Points are a non-negative integer and can change only while status is not finished. *Property*
@@ -242,6 +244,8 @@ withdraw(input: { enrollment: Enrollment; task: Task; actor: User; now: Instant 
 advanceTask(task: Task, today: LocalDate): Result<Task, 'on_hold' | 'cancelled' | 'already_finished'>
 reactivateTask(task: Task, today: LocalDate): Result<Task, 'not_cancelled' | 'expired'>
 isPurgeable(task: Task, today: LocalDate): boolean
+reactivateProject(project: Project, today: LocalDate): Result<Project, 'not_cancelled' | 'expired'>
+isProjectPurgeable(project: Project, today: LocalDate): boolean
 setProjectStatus(project: Project, to: ProjectStatus): Result<Project, 'illegal_transition'>
 lockout(failures: SignInFailure[], now: Instant): { locked: false } | { locked: true; until: Instant }
 setPoints(task: Task, points: number): Result<Task, 'finished' | 'invalid_points'>
@@ -270,6 +274,7 @@ The use cases in `core` are pure. A Server Action loads the records through the 
 - Work on a shared area (`core/*`, `design-system`, `shell`, `tools`, configuration) is its own assignment, serialized.
 
 ## Changelog
+- 2026-12-02 v1.2: cancelled projects can be reactivated to planned within 30 days and are then purged with their tasks, enrollments and recent views (INV-T6 reworded, INV-T9, INV-T10, Project.cancelledAt, reactivateProject, isProjectPurgeable). Section 7a rows for INV-T9 and INV-T10 arrive with the tests in the implementing change.
 - 2026-12-01 v1.1: mock adapter seed lives in `src/web/server/adapters/mock/seed/` as the shared MemorySeed graph for mock mode and Turso adapter tests.
 - 2026-12-01 v1.0: cancelled tasks can be reactivated within 30 days and are then purged (INV-T7, INV-T8, cancelledAt, reactivateTask, isPurgeable).
 - 2026-11-30 v0.9: `src/core/admin` view models and `src/web/server/queries` per admin page; SnapshotSource port; `Project.heldFrom` so an on_hold project returns to the status it left (INV-T6); admin pages in the `(admin)` route group; Type invariants may use a negative `expectTypeOf` assertion.
