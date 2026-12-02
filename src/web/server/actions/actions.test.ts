@@ -1,4 +1,5 @@
 import { env } from "node:process";
+import { addDays, enrollmentId, taskId } from "@kui/core/shared";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -127,6 +128,11 @@ describe("admin actions", () => {
       ok: false,
       error: "cancelled",
     });
+    expect((await tasks.reactivateTask({ id: "t-retreat-rundown" })).ok).toBe(true);
+    expect(await tasks.reactivateTask({ id: "t-retreat-rundown" })).toEqual({
+      ok: false,
+      error: "not_cancelled",
+    });
     expect((await tasks.setBacklogReason({ id: "t-summit-branding", reason: "none" })).ok).toBe(true);
     expect(await tasks.setTaskPoints({ id: "t-culture-mc", points: 3 })).toEqual({
       ok: false,
@@ -158,6 +164,40 @@ describe("admin actions", () => {
       ok: false,
       error: "invalid_title",
     });
+  });
+
+  test("INV-T7 a task cancelled today can be reactivated and keeps its enrollments", async () => {
+    const { tasks } = await load();
+    const { backend } = await import("../data/select");
+    const data = await backend();
+    const before = await data.enrollments.byTask(taskId("t-expo-booth"));
+    expect((await tasks.setBacklogReason({ id: "t-expo-booth", reason: "cancelled" })).ok).toBe(true);
+    expect((await data.tasks.byId(taskId("t-expo-booth")))?.cancelledAt).toBe(data.clock.today());
+    expect((await tasks.reactivateTask({ id: "t-expo-booth" })).ok).toBe(true);
+    expect(await data.tasks.byId(taskId("t-expo-booth"))).toMatchObject({
+      backlogReason: "none",
+      cancelledAt: null,
+    });
+    expect(await data.enrollments.byTask(taskId("t-expo-booth"))).toEqual(before);
+  });
+
+  test("INV-T8 a task cancelled more than thirty days ago is hidden at once and purged by the next task write", async () => {
+    const { tasks, board } = await load();
+    const { backend } = await import("../data/select");
+    const data = await backend();
+    const rundown = await data.tasks.byId(taskId("t-retreat-rundown"));
+    const [signed] = await data.enrollments.byTask(taskId("t-retreat-rundown"));
+    if (rundown?.backlogReason !== "cancelled" || signed === undefined) throw new Error("seed");
+    const old = { ...rundown, id: taskId("t-retreat-old"), cancelledAt: addDays(data.clock.today(), -45) };
+    await data.tasks.save(old);
+    await data.enrollments.save({ ...signed, id: enrollmentId("e-old"), taskId: old.id });
+    const shown = await board.loadTaskBoard();
+    expect(JSON.stringify(shown)).not.toContain("t-retreat-old");
+    expect(await data.tasks.byId(taskId("t-retreat-old"))).not.toBeNull();
+    expect(await tasks.reactivateTask({ id: "t-retreat-old" })).toEqual({ ok: false, error: "expired" });
+    expect(await data.tasks.byId(taskId("t-retreat-old"))).toBeNull();
+    expect(await data.enrollments.byTask(taskId("t-retreat-old"))).toEqual([]);
+    expect(await data.tasks.byId(taskId("t-retreat-rundown"))).not.toBeNull();
   });
 
   test("volunteers are added, edited and archived", async () => {

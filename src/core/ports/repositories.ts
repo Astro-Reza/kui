@@ -28,6 +28,7 @@ export interface TaskRepository {
   byId(id: TaskId): Promise<Task | null>;
   byProject(id: ProjectId): Promise<Task[]>;
   save(task: Task): Promise<void>;
+  remove(ids: readonly TaskId[]): Promise<void>;
 }
 
 export interface EnrollmentRepository {

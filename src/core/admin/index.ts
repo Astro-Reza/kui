@@ -1,4 +1,4 @@
-export type { Snapshot } from "./snapshot";
+export { withoutPurgeable, type Snapshot } from "./snapshot";
 export type { ProjectCard, TaskRow, VolunteerStanding } from "./rows";
 export { latestProjects, ongoingProjects, topPerformers, upcomingTasks, type TopPerformers } from "./home";
 export { projectList, projectStats, recentProjects, type ProjectStats } from "./projects";

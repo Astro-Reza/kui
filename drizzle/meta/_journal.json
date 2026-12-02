@@ -8,6 +8,13 @@
       "when": 1796069667554,
       "tag": "0000_black_baron_strucker",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796125358926,
+      "tag": "0001_pretty_brood",
+      "breakpoints": true
     }
   ]
 }

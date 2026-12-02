@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { env } from "node:process";
 import { createClient, type Client } from "@libsql/client";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import type { Clock } from "@kui/core/shared";
 import type { Backend } from "../../data/backend";
@@ -59,6 +59,16 @@ export const databaseBackend = (db: Database, clock: Clock): Backend => {
         (await db.select().from(schema.tasks).where(eq(schema.tasks.projectId, id))).map(toTask),
       save: async (task) => {
         await db.insert(schema.tasks).values(task).onConflictDoUpdate({ target: schema.tasks.id, set: task });
+      },
+      remove: async (ids) => {
+        if (ids.length === 0) return;
+        await db.batch([
+          db.delete(schema.enrollments).where(inArray(schema.enrollments.taskId, [...ids])),
+          db
+            .delete(schema.recentViews)
+            .where(and(eq(schema.recentViews.kind, "task"), inArray(schema.recentViews.refId, [...ids]))),
+          db.delete(schema.tasks).where(inArray(schema.tasks.id, [...ids])),
+        ]);
       },
     },
     enrollments: {
