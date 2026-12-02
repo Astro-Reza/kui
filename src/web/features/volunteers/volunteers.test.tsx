@@ -211,7 +211,7 @@ describe("volunteers page", () => {
 
   test("the role filter narrows the table", () => {
     renderPage(ready);
-    fireEvent.change(screen.getByRole("combobox", { name: "Role" }), { target: { value: "division_head" } });
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Division head", hidden: true }));
     expect(bodyRows()).toHaveLength(2);
   });
 
@@ -307,7 +307,7 @@ describe("volunteers page", () => {
 
   test("export sends the chosen format with the current filters", () => {
     const props = renderPage(ready);
-    fireEvent.change(screen.getByRole("combobox", { name: "Role" }), { target: { value: "member" } });
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Member", hidden: true }));
     fireEvent.click(screen.getByRole("menuitem", { name: "XLSX", hidden: true }));
     expect(props.onExport).toHaveBeenCalledWith("xlsx", { search: "", division: "all", role: "member" });
   });

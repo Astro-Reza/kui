@@ -15,7 +15,6 @@ import {
   PanelHeader,
   SearchField,
   SegmentedControl,
-  Select,
   SelectionBar,
   TableFooter,
   Text,
@@ -78,8 +77,10 @@ const exportLabel: Readonly<Record<ExportFormat, string>> = { csv: "CSV", xlsx: 
 const isDivisionFilter = (value: string): value is DivisionFilter =>
   value === "all" || divisions.some((division) => division === value);
 
-const isRoleFilter = (value: string): value is RoleFilter =>
-  value === "all" || roles.some((role) => role === value);
+const roleOptions: readonly { readonly value: RoleFilter; readonly label: string }[] = [
+  { value: "all", label: "All roles" },
+  ...roles.map((role) => ({ value: role, label: roleName[role] })),
+];
 
 const columns = (order: PointsOrder, onSort: () => void): readonly DataColumn[] => [
   { key: "volunteer", header: "Volunteer", width: "fill" },
@@ -106,10 +107,10 @@ const toRow = (volunteer: Volunteer, context: RowContext): DataRow => ({
       <span className={styles["identity"]}>
         <Avatar name={volunteer.name} division={divisionTone[volunteer.division]} />
         <span className={styles["identity-text"]}>
-          <Text variant="ui-body-medium" tone="primary">
+          <Text variant="ui-body-medium" tone="primary" className={styles["cell-text"]}>
             {volunteer.name}
           </Text>
-          <Text variant="ui-caption" tone="muted">
+          <Text variant="ui-caption" tone="muted" className={styles["cell-caption"]}>
             {volunteer.email}
           </Text>
         </span>
@@ -117,13 +118,13 @@ const toRow = (volunteer: Volunteer, context: RowContext): DataRow => ({
     ),
     division: <DivisionTag division={divisionTone[volunteer.division]} />,
     role: (
-      <Text as="span" variant="ui-body" tone="subtle">
+      <Text as="span" variant="ui-body" tone="subtle" className={styles["cell-text"]}>
         {roleName[roleOf(volunteer.position)]}
       </Text>
     ),
     points: (
       <span className={styles["points"]}>
-        <Text as="span" variant="ui-body-medium" tone="primary">
+        <Text as="span" variant="ui-body-medium" tone="primary" className={styles["cell-text"]}>
           {volunteer.points}
         </Text>
         <Meter
@@ -134,12 +135,12 @@ const toRow = (volunteer: Volunteer, context: RowContext): DataRow => ({
       </span>
     ),
     active: (
-      <Text as="span" variant="ui-body" tone="secondary">
+      <Text as="span" variant="ui-body" tone="secondary" className={styles["cell-text"]}>
         {volunteer.activeTasks}
       </Text>
     ),
     lastActive: (
-      <Text as="span" variant="ui-body" tone="subtle">
+      <Text as="span" variant="ui-body" tone="subtle" className={styles["cell-text"]}>
         {lastActiveLabel(volunteer.lastActiveOn, context.today)}
       </Text>
     ),
@@ -282,7 +283,7 @@ export function Volunteers({ load, onReload, onAdd, onEdit, onRemove, onExport }
   return (
     <fieldset disabled={!hydrated} className={styles["page"]}>
       <div className={styles["header"]}>
-        <Text as="h1" variant="ui-title" tone="primary">
+        <Text as="h1" variant="heading-h2" tone="primary">
           Volunteers
         </Text>
         <div className={styles["header-actions"]}>
@@ -340,18 +341,29 @@ export function Volunteers({ load, onReload, onAdd, onEdit, onRemove, onExport }
               if (isDivisionFilter(value)) changeFilters({ ...filters, division: value });
             }}
           />
-          <Select
-            label="Role"
-            value={filters.role}
-            options={[
-              { value: "all", label: "All roles" },
-              ...roles.map((role) => ({ value: role, label: roleName[role] })),
-            ]}
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              if (isRoleFilter(value)) changeFilters({ ...filters, role: value });
-            }}
-          />
+          <div className={styles["role"]}>
+            <Button
+              variant="secondary"
+              icon="line-chevron-down"
+              iconPosition="end"
+              popoverTarget="volunteers-role"
+            >
+              {filters.role === "all" ? "All roles" : roleName[filters.role]}
+            </Button>
+            <Menu id="volunteers-role" label="Filter by role">
+              {roleOptions.map((option) => (
+                <MenuItem
+                  key={option.value}
+                  selected={filters.role === option.value}
+                  onSelect={() => {
+                    changeFilters({ ...filters, role: option.value });
+                  }}
+                >
+                  {option.label}
+                </MenuItem>
+              ))}
+            </Menu>
+          </div>
         </div>
         {chosen.length > 0 && (
           <SelectionBar summary={`${String(chosen.length)} selected`}>

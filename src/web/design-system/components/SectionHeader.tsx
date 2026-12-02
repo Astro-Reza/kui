@@ -14,7 +14,7 @@ interface SectionHeaderProps {
 export function SectionHeader({ title, as: Tag = "h2", icon, action }: SectionHeaderProps) {
   return (
     <div className={styles["header"]}>
-      <Tag className={cx(styles["title"], textStyle("label-section"))}>
+      <Tag className={cx(styles["title"], textStyle("body-large"))}>
         {icon === undefined ? null : <Icon name={icon} size="section" tone="highlight" />}
         {title}
       </Tag>

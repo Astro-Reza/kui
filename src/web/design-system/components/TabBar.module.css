@@ -1,33 +1,36 @@
 .bar {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
   width: 100%;
-  background-color: var(--color-bg-header);
-  border-bottom: var(--border-width-default) solid var(--color-border-default);
 }
 
 .tab {
   display: inline-flex;
   align-items: center;
   margin: 0;
-  padding: var(--space-xl) var(--space-3xl);
-  color: var(--color-text-primary);
+  padding: var(--space-md) var(--space-2xl);
+  color: var(--color-text-secondary);
   text-decoration: none;
   white-space: nowrap;
   background-color: transparent;
-  border: none;
-  border-right: var(--border-width-default) solid var(--color-border-default);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-full);
   cursor: pointer;
 }
 
 .tab:hover {
+  color: var(--color-text-primary);
   background-color: var(--color-bg-row-hover);
 }
 
 .active,
 .active:hover {
-  background-color: var(--color-bg-selected);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-surface);
+  border-color: var(--color-border-control);
 }
 
 .tab:focus-visible {
-  outline-offset: calc(var(--border-width-focus) * -1);
+  outline-offset: var(--border-width-focus);
 }

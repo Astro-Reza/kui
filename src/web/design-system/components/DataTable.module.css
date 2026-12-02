@@ -64,6 +64,10 @@
   vertical-align: middle;
 }
 
+.head .cell {
+  padding-top: 0;
+}
+
 .cell:first-child {
   padding-inline-start: var(--space-grid-6);
 }

@@ -17,7 +17,7 @@ export function ProjectCard({ title, href, edited, dates, type, contributors }: 
   return (
     <Link href={href} className={styles["card"]}>
       <div className={styles["header"]}>
-        <h3 className={cx(styles["text"], textStyle("heading-h2"))}>{title}</h3>
+        <h3 className={cx(styles["text"], textStyle("heading-h2"), styles["name"])}>{title}</h3>
         <p className={cx(styles["text"], textStyle("caption-regular"))}>{edited}</p>
       </div>
       <div className={styles["details"]}>

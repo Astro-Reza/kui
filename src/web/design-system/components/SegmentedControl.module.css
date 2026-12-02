@@ -1,11 +1,11 @@
 .control {
   display: inline-flex;
-  align-items: center;
+  align-items: stretch;
   gap: var(--space-grid-1);
   padding: var(--space-grid-1);
-  background-color: var(--color-bg-header);
+  background-color: var(--color-bg-surface);
   border: var(--border-width-default) solid var(--color-border-hairline);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-lg);
 }
 
 .segment {
@@ -13,27 +13,28 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-grid-2);
-  padding: var(--space-grid-1) var(--space-grid-3);
+  padding: var(--space-grid-1) var(--space-grid-4);
   border: var(--border-width-default) solid transparent;
-  border-radius: var(--radius-inner);
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 
 .label {
-  color: var(--color-text-subtle);
+  color: var(--color-text-secondary);
 }
 
 .count {
   color: var(--color-text-muted);
 }
 
-.segment:hover {
-  background-color: var(--color-bg-row-hover);
+.segment:hover .label {
+  color: var(--color-text-primary);
 }
 
 .segment:has(:checked) {
   background-color: var(--color-bg-raised);
-  border-color: var(--color-border-hairline);
+  border-color: var(--color-border-default);
+  box-shadow: var(--shadow-card);
 }
 
 .segment:has(:checked) .label {
