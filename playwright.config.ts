@@ -11,8 +11,8 @@ export default defineConfig({
     baseURL: `http://localhost:${String(port)}`,
   },
   projects: [
-    { name: "light", use: { ...devices["Desktop Chrome"], colorScheme: "light" } },
-    { name: "dark", use: { ...devices["Desktop Chrome"], colorScheme: "dark" } },
+    { name: "light", grepInvert: /@dark/, use: { ...devices["Desktop Chrome"], colorScheme: "light" } },
+    { name: "dark", grepInvert: /@light/, use: { ...devices["Desktop Chrome"], colorScheme: "dark" } },
   ],
   webServer: {
     command: `pnpm --filter @kui/web start --port ${String(port)}`,
