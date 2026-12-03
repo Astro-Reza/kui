@@ -5,6 +5,7 @@ import {
   allowedProjectStatuses,
   createProject,
   projectStatuses,
+  setPointsTarget,
   setProjectStatus,
   takesEnrollments,
   type Project,
@@ -72,6 +73,21 @@ describe("project status", () => {
       { ...planned, status: "finished", heldFrom: null, cancelledAt: null },
     ];
     expect(states.map(takesEnrollments)).toEqual([true, true, false, false, false]);
+  });
+});
+
+describe("set points target", () => {
+  test("points target is a non-negative integer and changes on an active project", () => {
+    expect(setPointsTarget(planned, 25, now)).toMatchObject({ ok: true, value: { pointsTarget: 25 } });
+    expect(setPointsTarget(planned, -1, now)).toEqual({ ok: false, error: "invalid_target" });
+    expect(setPointsTarget(planned, 1.5, now)).toEqual({ ok: false, error: "invalid_target" });
+    const cancelled = {
+      ...planned,
+      status: "cancelled" as const,
+      heldFrom: null,
+      cancelledAt: today,
+    };
+    expect(setPointsTarget(cancelled, 10, now)).toEqual({ ok: false, error: "cancelled" });
   });
 });
 

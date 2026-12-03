@@ -24,8 +24,8 @@ test("tab ids round-trip and hrefs match open routes", () => {
   const project = tab("project", "p-expo", 0);
   const task = tab("task", "t-buddy", 1);
   expect(tabId(project)).toBe("project:p-expo");
-  expect(tabHref(project)).toBe("/projects?open=p-expo");
-  expect(tabHref(task)).toBe("/tasks?open=t-buddy");
+  expect(tabHref(project)).toBe("/projects/p-expo/control");
+  expect(tabHref(task)).toBe("/tasks/t-buddy/control");
   expect(parseTabId("project:p-expo")).toEqual({ kind: "project", refId: "p-expo" });
 });
 
@@ -35,5 +35,5 @@ test("unknown projects or tasks are omitted from the dock", () => {
     [{ id: "p-expo", title: "Expo" }],
     [],
   );
-  expect(entries).toEqual([{ id: "project:p-expo", label: "Expo", href: "/projects?open=p-expo" }]);
+  expect(entries).toEqual([{ id: "project:p-expo", label: "Expo", href: "/projects/p-expo/control" }]);
 });

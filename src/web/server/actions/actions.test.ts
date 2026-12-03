@@ -164,6 +164,11 @@ describe("admin actions", () => {
       ok: false,
       error: "invalid_title",
     });
+    expect((await projects.setProjectPointsTarget({ id: "p-culture", pointsTarget: 50 })).ok).toBe(true);
+    expect(await projects.setProjectPointsTarget({ id: "p-culture", pointsTarget: -1 })).toEqual({
+      ok: false,
+      error: "invalid_input",
+    });
   });
 
   test("INV-T7 a task cancelled today can be reactivated and keeps its enrollments", async () => {

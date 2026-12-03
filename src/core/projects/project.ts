@@ -117,3 +117,13 @@ export const createProject = (
     updatedAt: now,
   });
 };
+
+export const setPointsTarget = (
+  project: Project,
+  pointsTarget: number,
+  now: Instant,
+): Result<Project, "invalid_target" | "cancelled"> => {
+  if (project.status === "cancelled") return err("cancelled");
+  if (!Number.isSafeInteger(pointsTarget) || pointsTarget < 0) return err("invalid_target");
+  return ok({ ...project, pointsTarget, updatedAt: now });
+};
