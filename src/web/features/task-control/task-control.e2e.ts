@@ -8,14 +8,14 @@ test("admin finishes a task and confirms its volunteers from the edit window @li
   const title = /Orientation recap video/i;
   await page.goto(`/tasks/${taskId}/control`);
   const editor = page.getByRole("region", { name: "Edit Task" });
-  const editFooter = page.locator("footer");
+  const dock = page.getByRole("navigation", { name: "Open tabs" });
   await expect(editor).toBeVisible();
   await expect(editor.getByLabel("Task name")).toHaveValue("Orientation recap video");
   await expect(editor.getByRole("heading", { name: "Task Volunteers" })).toBeVisible();
-  await expect(editFooter.getByRole("button", { name: "Discard", exact: true })).toBeVisible();
+  await expect(editor.getByRole("button", { name: "Discard", exact: true })).toBeVisible();
 
   await editor.getByLabel("Status").selectOption("finished");
-  await editFooter.getByRole("button", { name: "Save", exact: true }).click();
+  await editor.getByRole("button", { name: "Save", exact: true }).click();
   await expect(editor.getByLabel("Status")).toHaveValue("finished", { timeout: 15_000 });
 
   const volunteers = editor.getByRole("region", { name: "Task volunteers table" });
@@ -24,7 +24,10 @@ test("admin finishes a task and confirms its volunteers from the edit window @li
   await editor.getByRole("button", { name: "Confirm 2" }).click();
   await expect(volunteers.getByText("Confirmed", { exact: true })).toHaveCount(2, { timeout: 15_000 });
 
-  const dock = editFooter.getByRole("navigation", { name: "Open tabs" });
+  await dock.getByRole("link", { name: title }).click();
+  await expect(editor).toBeHidden();
+  await dock.getByRole("link", { name: title }).click();
+  await expect(editor).toBeVisible();
   await expect(dock.getByRole("link", { name: title })).toHaveAttribute("href", `/tasks/${taskId}/control`);
   await dock.getByRole("button", { name: /Close Orientation recap video/ }).click();
   await expect(dock.getByRole("link", { name: title })).toHaveCount(0);
@@ -35,7 +38,7 @@ test("admin opens the edit project window and saving nothing says so @light", as
   const editor = page.getByRole("region", { name: "Edit Project" });
   await expect(editor).toBeVisible();
   await expect(editor.getByRole("heading", { name: "Project Volunteers" })).toBeVisible();
-  await page.locator("footer").getByRole("button", { name: "Save", exact: true }).click();
+  await editor.getByRole("button", { name: "Save", exact: true }).click();
   await expect(editor.getByRole("status")).toContainText("There are no changes to save.");
 });
 

@@ -57,8 +57,12 @@ export function EditSessionsClient({ tabs, activeTabId, title, kind, children }:
     router.push(discardHref(kind));
   };
 
+  const selectTab = (id: string) => {
+    if (id === activeTabId) setMinimized((current) => !current);
+  };
+
   return (
-    <div className={styles["root"]}>
+    <>
       <section
         role="region"
         aria-label={title}
@@ -67,7 +71,7 @@ export function EditSessionsClient({ tabs, activeTabId, title, kind, children }:
         hidden={minimized}
       >
         <header className={styles["titlebar"]}>
-          <Text as="h2" variant="heading-h3" tone="primary">
+          <Text as="h2" variant="heading-h3" tone="secondary">
             {title}
           </Text>
           <div className={styles["window-actions"]}>
@@ -88,6 +92,7 @@ export function EditSessionsClient({ tabs, activeTabId, title, kind, children }:
             <IconButton
               icon="line-x"
               label="Close"
+              tone="danger"
               onClick={() => {
                 closeTab(activeTabId);
               }}
@@ -96,76 +101,51 @@ export function EditSessionsClient({ tabs, activeTabId, title, kind, children }:
           </div>
         </header>
         <div className={styles["body"]}>{children}</div>
-      </section>
-
-      <footer className={styles["footer"]}>
-        <MinimizedBar
-          minimized={minimized}
-          onRestore={() => {
-            setMinimized(false);
-          }}
-          title={title}
-        />
-        <div className={styles["footer-actions"]}>
+        <footer className={styles["footer"]}>
           <Button variant="danger" size="compact" disabled={pending} onClick={discard}>
             Discard
           </Button>
           <Button size="compact" type="submit" form={editFormId(kind)} disabled={pending}>
             Save
           </Button>
-        </div>
-        <nav aria-label="Open tabs" className={styles["tabs"]}>
-          {tabs.map((tab) => {
-            const active = tab.id === activeTabId;
-            return (
-              <div key={tab.id} className={styles["tab"]} data-active={active ? "true" : "false"}>
-                <Link
-                  href={tab.href}
-                  className={styles["tab-link"]}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <Text as="span" variant="body-large" tone={active ? "primary" : "secondary"}>
-                    {tab.label}
-                  </Text>
-                </Link>
-                <button
-                  type="button"
-                  aria-label={`Close ${tab.label}`}
-                  className={styles["tab-close"]}
-                  disabled={pending}
-                  onClick={() => {
-                    closeTab(tab.id);
-                  }}
-                >
-                  <Icon name="close" tone="subtle" />
-                </button>
-              </div>
-            );
-          })}
-        </nav>
-      </footer>
-    </div>
-  );
-}
+        </footer>
+      </section>
 
-function MinimizedBar({
-  minimized,
-  onRestore,
-  title,
-}: {
-  readonly minimized: boolean;
-  readonly onRestore: () => void;
-  readonly title: string;
-}) {
-  if (!minimized) return null;
-  return (
-    <button type="button" className={styles["minimized"]} onClick={onRestore}>
-      <Text as="span" variant="ui-body-medium" tone="primary">
-        {title}
-      </Text>
-      <Text as="span" variant="ui-caption" tone="subtle">
-        Minimized — click to restore
-      </Text>
-    </button>
+      <nav aria-label="Open tabs" className={styles["tabs"]}>
+        {tabs.map((tab) => {
+          const active = tab.id === activeTabId;
+          return (
+            <div key={tab.id} className={styles["tab"]} data-active={active ? "true" : "false"}>
+              <Link
+                href={tab.href}
+                className={styles["tab-link"]}
+                aria-current={active ? "page" : undefined}
+                aria-expanded={active ? !minimized : undefined}
+                onClick={(event) => {
+                  if (!active) return;
+                  event.preventDefault();
+                  selectTab(tab.id);
+                }}
+              >
+                <Text as="span" variant="body-large" tone={active ? "primary" : "secondary"}>
+                  {tab.label}
+                </Text>
+              </Link>
+              <button
+                type="button"
+                aria-label={`Close ${tab.label}`}
+                className={styles["tab-close"]}
+                disabled={pending}
+                onClick={() => {
+                  closeTab(tab.id);
+                }}
+              >
+                <Icon name="close" tone="subtle" />
+              </button>
+            </div>
+          );
+        })}
+      </nav>
+    </>
   );
 }
