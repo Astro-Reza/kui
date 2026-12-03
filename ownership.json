@@ -3,10 +3,6 @@
     "owner": "claude",
     "paths": ["ownership.json"]
   },
-  "claude/phase-0": {
-    "owner": "claude",
-    "paths": ["docs/PRD.md", "docs/DESIGN.md"]
-  },
   "claude/docs": {
     "owner": "claude",
     "paths": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/**", ".claude/**", ".agent/**", "docs/SDD.md"]
@@ -23,7 +19,6 @@
       "pnpm-workspace.yaml",
       ".npmrc",
       ".node-version",
-      ".gitignore",
       ".prettierrc.json",
       ".prettierignore",
       "lefthook.yml",
@@ -41,7 +36,6 @@
       "gates/**",
       "package.json",
       "pnpm-lock.yaml",
-      "eslint.config.mjs",
       "knip.json",
       "tools/tsconfig.json"
     ]
@@ -62,7 +56,6 @@
     "owner": "claude",
     "paths": [
       "src/core/shared/**",
-      "src/core/people/**",
       "src/core/projects/goal.ts",
       "src/core/projects/goal.test.ts",
       "src/core/projects/retention.ts",
@@ -71,8 +64,7 @@
       "src/core/enrollment/**",
       "src/core/points/**",
       "src/core/analytics/**",
-      "src/core/package.json",
-      "src/web/package.json"
+      "src/core/package.json"
     ]
   },
   "claude/admin-home": {
@@ -111,37 +103,66 @@
   },
   "claude/auth": {
     "owner": "claude",
-    "paths": ["src/web/features/auth/**", "src/web/app/sign-in/**", "src/web/app/api/auth/**"]
+    "paths": [
+      "docs/PRD.md",
+      "docs/DESIGN.md",
+      "eslint.config.mjs",
+      ".gitignore",
+      "playwright.config.ts",
+      "playwright/auth.setup.ts",
+      "README.md",
+      "src/core/people/**",
+      "src/web/package.json",
+      "src/web/features/auth/**",
+      "src/web/app/sign-in/**",
+      "src/web/app/api/auth/**",
+      "src/web/middleware.ts",
+      "src/web/server/auth/**",
+      "src/web/server/actions/guard.ts",
+      "src/web/server/actions/mock-dev.ts",
+      "src/web/server/queries/**",
+      "src/web/server/data/**",
+      "src/web/server/adapters/mock/**",
+      "src/web/app/(admin)/layout.tsx",
+      "src/web/features/admin-home/AdminFrame.tsx",
+      "src/web/features/open-tabs/MockDevPanel.tsx",
+      "src/web/features/open-tabs/MockDevTools.tsx"
+    ]
   },
   "claude/open-tabs": {
     "owner": "claude",
     "paths": [
-      "README.md",
       "drizzle/**",
       "src/core/admin/**",
       "src/core/ports/**",
       "src/core/workspace/**",
-      "src/web/server/actions/guard.ts",
-      "src/web/server/actions/mock-dev.ts",
       "src/web/server/actions/purge.ts",
       "src/web/server/actions/refresh.ts",
       "src/web/server/actions/tasks.ts",
       "src/web/server/actions/types.test.ts",
       "src/web/server/actions/volunteers.ts",
       "src/web/server/actions/workspace.ts",
-      "src/web/server/adapters/**",
-      "src/web/server/auth/**",
-      "src/web/server/data/**",
+      "src/web/server/adapters/turso/**",
       "src/web/server/clock.ts",
-      "src/web/server/queries/**",
-      "src/web/app/(admin)/layout.tsx",
       "src/web/app/(admin)/page.tsx",
       "src/web/app/(admin)/projects/page.tsx",
       "src/web/app/(admin)/tasks/page.tsx",
-      "src/web/features/admin-home/**",
-      "src/web/features/open-tabs/MockDevPanel.tsx",
+      "src/web/features/admin-home/AdminHome.module.css",
+      "src/web/features/admin-home/AdminHome.tsx",
+      "src/web/features/admin-home/AdminHomeLive.tsx",
+      "src/web/features/admin-home/AdminHomePage.tsx",
+      "src/web/features/admin-home/HomeSection.tsx",
+      "src/web/features/admin-home/actions.ts",
+      "src/web/features/admin-home/admin-home.e2e.ts",
+      "src/web/features/admin-home/admin-home.test.tsx",
+      "src/web/features/admin-home/index.ts",
+      "src/web/features/admin-home/links.ts",
+      "src/web/features/admin-home/model.ts",
+      "src/web/features/admin-home/queries.ts",
+      "src/web/features/admin-home/to-view.test.tsx",
+      "src/web/features/admin-home/toView.ts",
+      "src/web/features/admin-home/usePanel.ts",
       "src/web/features/open-tabs/MockDevTools.module.css",
-      "src/web/features/open-tabs/MockDevTools.tsx",
       "src/web/features/open-tabs/OpenTabsDockLive.tsx",
       "src/web/features/open-tabs/OpenTabsPanel.tsx",
       "src/web/features/open-tabs/RecordWorkspaceOpen.tsx",
@@ -170,8 +191,7 @@
       "src/web/features/task-control/**",
       "src/web/app/(admin)/tasks/[id]/control/**",
       "src/web/features/project-control/**",
-      "src/web/app/(admin)/projects/[id]/control/**",
-      "playwright.config.ts"
+      "src/web/app/(admin)/projects/[id]/control/**"
     ]
   },
   "claude/report-export": {
