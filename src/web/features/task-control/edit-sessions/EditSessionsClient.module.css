@@ -17,8 +17,8 @@
 .panel {
   display: flex;
   flex-direction: column;
-  width: var(--size-dialog-wide);
-  max-height: 70vh;
+  width: calc(100vw - var(--size-sidebar) - var(--space-grid-8));
+  max-height: 76vh;
   overflow: hidden;
   border: var(--border-width-default) solid var(--color-border-default);
   border-radius: var(--radius-card);
@@ -27,7 +27,12 @@
 }
 
 .panel[data-expanded="true"] {
-  width: min(calc(var(--size-dialog-wide) * 1.45), calc(100vw - var(--space-grid-8)));
+  width: calc(100vw - var(--space-grid-8));
+  max-height: 82vh;
+}
+
+.panel[hidden] {
+  display: none;
 }
 
 .titlebar {

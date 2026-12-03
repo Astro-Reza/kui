@@ -9,7 +9,7 @@ import { closeWorkspaceTab } from "../../../server/actions/workspace";
 import { parseTabId } from "./controlRoute";
 import styles from "./EditSessionsClient.module.css";
 import type { ControlKind } from "./controlRoute";
-import { discardHref } from "./controlRoute";
+import { discardHref, editFormId } from "./controlRoute";
 
 interface EditSessionsClientProps {
   readonly tabs: readonly OpenTabEntry[];
@@ -57,51 +57,46 @@ export function EditSessionsClient({ tabs, activeTabId, title, kind, children }:
     router.push(discardHref(kind));
   };
 
-  const save = () => {
-    router.refresh();
-  };
-
   return (
     <div className={styles["root"]}>
-      {!minimized && (
-        <section
-          role="region"
-          aria-label={title}
-          className={styles["panel"]}
-          data-expanded={expanded ? "true" : "false"}
-        >
-          <header className={styles["titlebar"]}>
-            <Text as="h2" variant="heading-h3" tone="primary">
-              {title}
-            </Text>
-            <div className={styles["window-actions"]}>
-              <IconButton
-                icon="line-minus"
-                label="Minimize"
-                onClick={() => {
-                  setMinimized(true);
-                }}
-              />
-              <IconButton
-                icon="view"
-                label={expanded ? "Restore" : "Expand"}
-                onClick={() => {
-                  setExpanded((current) => !current);
-                }}
-              />
-              <IconButton
-                icon="line-x"
-                label="Close"
-                onClick={() => {
-                  closeTab(activeTabId);
-                }}
-                disabled={pending}
-              />
-            </div>
-          </header>
-          <div className={styles["body"]}>{children}</div>
-        </section>
-      )}
+      <section
+        role="region"
+        aria-label={title}
+        className={styles["panel"]}
+        data-expanded={expanded ? "true" : "false"}
+        hidden={minimized}
+      >
+        <header className={styles["titlebar"]}>
+          <Text as="h2" variant="heading-h3" tone="primary">
+            {title}
+          </Text>
+          <div className={styles["window-actions"]}>
+            <IconButton
+              icon="line-minus"
+              label="Minimize"
+              onClick={() => {
+                setMinimized(true);
+              }}
+            />
+            <IconButton
+              icon="view"
+              label={expanded ? "Restore" : "Expand"}
+              onClick={() => {
+                setExpanded((current) => !current);
+              }}
+            />
+            <IconButton
+              icon="line-x"
+              label="Close"
+              onClick={() => {
+                closeTab(activeTabId);
+              }}
+              disabled={pending}
+            />
+          </div>
+        </header>
+        <div className={styles["body"]}>{children}</div>
+      </section>
 
       <footer className={styles["footer"]}>
         <MinimizedBar
@@ -115,7 +110,7 @@ export function EditSessionsClient({ tabs, activeTabId, title, kind, children }:
           <Button variant="danger" size="compact" disabled={pending} onClick={discard}>
             Discard
           </Button>
-          <Button size="compact" disabled={pending} onClick={save}>
+          <Button size="compact" type="submit" form={editFormId(kind)} disabled={pending}>
             Save
           </Button>
         </div>

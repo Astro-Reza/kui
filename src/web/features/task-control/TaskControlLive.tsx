@@ -2,182 +2,134 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type SubmitEvent } from "react";
-import type { BacklogReason } from "@kui/core/tasks";
-import { backlogReasons } from "@kui/core/tasks";
-import { Button, InlineAlert, Select, Text, TextField } from "../../design-system";
-import {
-  advanceTask,
-  reactivateTask,
-  reviewEnrollment,
-  setBacklogReason,
-  setTaskPoints,
-} from "../../server/actions/tasks";
+import { InlineAlert, Select, Text, TextField } from "../../design-system";
+import { advanceTask, reactivateTask, setBacklogReason, setTaskPoints } from "../../server/actions/tasks";
+import { editFormId } from "./edit-sessions/controlRoute";
 import styles from "./TaskControl.module.css";
 import {
   actionMessage,
-  advanceLabel,
-  backlogLabels,
-  canAdvance,
-  statusLabel,
+  categoryLabel,
+  choiceLabel,
+  draftOf,
+  planSave,
+  pointsEditable,
+  statusChoices,
+  type SaveStep,
+  type StatusChoice,
   type TaskControlView,
+  type TaskDraft,
 } from "./model";
+import { TaskVolunteers } from "./TaskVolunteers";
 
 interface TaskControlLiveProps {
   readonly view: TaskControlView;
 }
 
+type ActionResult = { readonly ok: true } | { readonly ok: false; readonly error: string };
+
+type Notice =
+  | { readonly kind: "none" }
+  | { readonly kind: "error"; readonly message: string }
+  | { readonly kind: "unchanged" };
+
+const perform = (id: string, step: SaveStep): Promise<ActionResult> => {
+  switch (step.kind) {
+    case "points":
+      return setTaskPoints({ id, points: step.points });
+    case "advance":
+      return advanceTask({ id });
+    case "reason":
+      return setBacklogReason({ id, reason: step.reason });
+    case "reactivate":
+      return reactivateTask({ id });
+  }
+};
+
+const isChoice = (view: TaskControlView, value: string): value is StatusChoice =>
+  statusChoices(view).some((choice) => choice === value);
+
 export function TaskControlLive({ view }: TaskControlLiveProps) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [points, setPoints] = useState(String(view.points));
+  const [draft, setDraft] = useState<TaskDraft>(() => draftOf(view));
+  const [errors, setErrors] = useState<{ readonly points?: string; readonly status?: string }>({});
+  const [notice, setNotice] = useState<Notice>({ kind: "none" });
   const [pending, startTransition] = useTransition();
 
-  const run = (work: () => Promise<{ ok: boolean; error?: string }>) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (pending) return;
+    const plan = planSave(view, draft);
+    if (!plan.ok) {
+      setErrors(plan.errors);
+      setNotice({ kind: "none" });
+      return;
+    }
+    setErrors({});
+    if (plan.steps.length === 0) {
+      setNotice({ kind: "unchanged" });
+      return;
+    }
     startTransition(async () => {
-      setError(null);
-      const result = await work();
-      if (!result.ok) {
-        setError(actionMessage(result.error ?? "unavailable"));
-        return;
+      setNotice({ kind: "none" });
+      for (const step of plan.steps) {
+        const result = await perform(view.id, step);
+        if (!result.ok) {
+          setNotice({ kind: "error", message: actionMessage(result.error) });
+          router.refresh();
+          return;
+        }
       }
       router.refresh();
     });
   };
 
-  const submitPoints = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    run(() => setTaskPoints({ id: view.id, points: Number(points) }));
-  };
-
-  const inReview = view.enrollments.filter((row) => row.state === "in_review");
-  const finished = view.status === "finished";
+  const editablePoints = pointsEditable(view);
 
   return (
-    <article className={styles["panel"]} aria-label={`Task control · ${view.title}`}>
-      <header className={styles["header"]}>
-        <Text as="h1" variant="heading-h2" tone="primary">
-          {view.title}
-        </Text>
-        <Text as="p" variant="ui-body" tone="secondary">
-          {view.projectTitle}
-        </Text>
-        <div className={styles["meta"]}>
-          <Text as="span" variant="ui-caption-medium" tone="subtle">
-            {statusLabel[view.status]}
-            {view.status === "backlog" && view.backlogReason !== "none"
-              ? ` · ${backlogLabels[view.backlogReason]}`
-              : ""}
-          </Text>
-          <Text as="span" variant="ui-caption-medium" tone="subtle">
-            {view.points} points
-          </Text>
-        </div>
-      </header>
-
-      {error !== null && <InlineAlert tone="danger" title={error} />}
-
-      {!finished && (
-        <section className={styles["section"]} aria-label="Active controls">
-          {canAdvance(view) && (
-            <Button
-              disabled={pending}
-              onClick={() => {
-                run(() => advanceTask({ id: view.id }));
-              }}
-            >
-              {advanceLabel(view.status)}
-            </Button>
-          )}
-          {view.status === "backlog" && view.backlogReason !== "cancelled" && (
-            <Select
-              label="Backlog reason"
-              value={view.backlogReason}
-              options={backlogReasons.map((reason) => ({ value: reason, label: backlogLabels[reason] }))}
-              onChange={(event) => {
-                const reason = event.currentTarget.value as BacklogReason;
-                run(() => setBacklogReason({ id: view.id, reason }));
-              }}
-              disabled={pending}
-              layout="stacked"
-              fullWidth
-            />
-          )}
-          {view.backlogReason === "cancelled" && (
-            <Button
-              variant="secondary"
-              disabled={pending}
-              onClick={() => {
-                run(() => reactivateTask({ id: view.id }));
-              }}
-            >
-              Reactivate task
-            </Button>
-          )}
-          {view.backlogReason !== "cancelled" && (
-            <form className={styles["row"]} onSubmit={submitPoints}>
-              <TextField
-                label="Points"
-                name="points"
-                type="number"
-                min={0}
-                step={1}
-                inputMode="numeric"
-                value={points}
-                onChange={(event) => {
-                  setPoints(event.currentTarget.value);
-                }}
-              />
-              <Button size="compact" type="submit" disabled={pending}>
-                Save points
-              </Button>
-            </form>
-          )}
-        </section>
-      )}
-
-      {finished && (
-        <section className={styles["section"]} aria-label="Point confirmation">
-          <Text as="h2" variant="heading-h3" tone="primary">
-            Confirm points
-          </Text>
-          {inReview.length === 0 ? (
-            <Text as="p" variant="body-large" tone="secondary">
-              Every enrollment on this task has been reviewed.
+    <article className={styles["panel"]} aria-label={`Task control · ${view.title}`} aria-busy={pending}>
+      <form id={editFormId("task")} className={styles["form"]} onSubmit={submit} noValidate>
+        {notice.kind === "error" && <InlineAlert tone="danger" title={notice.message} />}
+        {notice.kind === "unchanged" && <InlineAlert tone="info" title="There are no changes to save." />}
+        <fieldset className={styles["fields"]} disabled={pending}>
+          <legend className={styles["legend"]}>
+            <Text as="span" variant="ui-caption-medium" tone="subtle">
+              {`${view.projectTitle} · ${categoryLabel[view.category]}`}
             </Text>
-          ) : (
-            <ul className={styles["review-list"]}>
-              {inReview.map((row) => (
-                <li key={row.id} className={styles["review-item"]}>
-                  <Text as="span" variant="ui-body-medium" tone="primary">
-                    {row.name}
-                  </Text>
-                  <div className={styles["review-actions"]}>
-                    <Button
-                      size="compact"
-                      variant="secondary"
-                      disabled={pending}
-                      onClick={() => {
-                        run(() => reviewEnrollment({ id: row.id, decision: "reject" }));
-                      }}
-                    >
-                      Reject
-                    </Button>
-                    <Button
-                      size="compact"
-                      disabled={pending}
-                      onClick={() => {
-                        run(() => reviewEnrollment({ id: row.id, decision: "confirm" }));
-                      }}
-                    >
-                      Confirm
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+          </legend>
+          <TextField label="Task name" name="title" value={view.title} readOnly />
+          <TextField label="PIC" name="pic" value="" placeholder="Not tracked yet" readOnly />
+          <TextField label="Date" name="dueOn" type="date" value={view.dueOn} readOnly />
+          <Select
+            label="Status"
+            name="status"
+            layout="stacked"
+            fullWidth
+            value={draft.status}
+            options={statusChoices(view).map((choice) => ({ value: choice, label: choiceLabel[choice] }))}
+            aria-invalid={errors.status !== undefined}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              if (isChoice(view, value)) setDraft({ ...draft, status: value });
+            }}
+          />
+          <TextField
+            label="Points"
+            name="points"
+            type="number"
+            min={0}
+            step={1}
+            inputMode="numeric"
+            value={draft.points}
+            readOnly={!editablePoints}
+            {...(errors.points === undefined ? {} : { error: errors.points })}
+            onChange={(event) => {
+              setDraft({ ...draft, points: event.currentTarget.value });
+            }}
+          />
+          <TextField label="Description" name="description" value="" placeholder="Not tracked yet" readOnly />
+        </fieldset>
+      </form>
+      <TaskVolunteers view={view} />
     </article>
   );
 }

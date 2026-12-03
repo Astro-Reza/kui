@@ -1,4 +1,5 @@
 import { ErrorState, Text } from "../../design-system";
+import { TryAgain } from "./TryAgain";
 import { ProjectControlLive } from "./ProjectControlLive";
 import styles from "./ProjectControl.module.css";
 import { loadProjectControl } from "./queries";
@@ -6,9 +7,10 @@ import { loadProjectControl } from "./queries";
 interface ProjectControlPageProps {
   readonly id: string;
   readonly embedded?: boolean;
+  readonly formId: string;
 }
 
-export async function ProjectControlPage({ id, embedded = false }: ProjectControlPageProps) {
+export async function ProjectControlPage({ id, embedded = false, formId }: ProjectControlPageProps) {
   const loaded = await loadProjectControl(id);
   if (!loaded.ok) {
     return (
@@ -20,6 +22,7 @@ export async function ProjectControlPage({ id, embedded = false }: ProjectContro
               ? "Sign in as an admin to manage this project."
               : "Something went wrong while loading. Try again."
           }
+          action={loaded.error === "unauthorized" ? undefined : <TryAgain />}
         />
       </main>
     );
@@ -38,6 +41,7 @@ export async function ProjectControlPage({ id, embedded = false }: ProjectContro
       <ProjectControlLive
         key={`${loaded.value.view.status}-${String(loaded.value.view.pointsTarget)}`}
         view={loaded.value.view}
+        formId={formId}
       />
     </main>
   );
