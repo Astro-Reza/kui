@@ -31,7 +31,6 @@
       ".dependency-cruiser.cjs",
       "commitlint.config.mjs",
       "vitest.config.ts",
-      "playwright.config.ts",
       "tsconfig.base.json",
       "src/core/tsconfig.json",
       "src/web/tsconfig.json",
@@ -171,7 +170,8 @@
       "src/web/features/task-control/**",
       "src/web/app/(admin)/tasks/[id]/control/**",
       "src/web/features/project-control/**",
-      "src/web/app/(admin)/projects/[id]/control/**"
+      "src/web/app/(admin)/projects/[id]/control/**",
+      "playwright.config.ts"
     ]
   },
   "claude/report-export": {
