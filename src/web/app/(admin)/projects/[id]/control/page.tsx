@@ -1,5 +1,6 @@
 import { RecordWorkspaceOpen } from "../../../../../features/open-tabs";
 import { ProjectControlPage } from "../../../../../features/project-control";
+import { AdminProjects, CreateProject } from "../../../../../features/projects";
 import {
   EditSessionsChrome,
   editFormId,
@@ -21,6 +22,11 @@ export default async function Page({ params }: PageProps) {
   return (
     <>
       <RecordWorkspaceOpen kind="project" refId={id} />
+      <AdminProjects
+        search=""
+        projectHref={(projectId) => `/projects?open=${encodeURIComponent(projectId)}`}
+        renderCreate={(placement) => <CreateProject placement={placement} />}
+      />
       <EditSessionsChrome tabs={entries} activeTabId={activeTabId} title="Edit Project" kind="project">
         <ProjectControlPage id={id} embedded formId={editFormId("project")} />
       </EditSessionsChrome>
