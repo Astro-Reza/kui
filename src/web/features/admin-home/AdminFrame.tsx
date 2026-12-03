@@ -17,9 +17,11 @@ const weekday = (date: string): string =>
 export async function AdminFrame({
   children,
   dock,
+  accountMenu = null,
 }: {
   readonly children: ReactNode;
   readonly dock?: ReactNode;
+  readonly accountMenu?: ReactNode;
 }) {
   const shell = await loadShell();
   if (!shell.ok) {
@@ -42,7 +44,7 @@ export async function AdminFrame({
           title="International Office Volunteer Team KPI Dashboard"
           date={`${weekday(today)}, ${longDate(today)}`}
           account={{ name, role: "Admin", username, division: tag }}
-          accountMenu={null}
+          accountMenu={accountMenu}
         />
       }
       sidebar={<Sidebar user={{ name, role: "Admin" }} />}

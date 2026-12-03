@@ -64,16 +64,27 @@ Do not invent SQL-only shapes. Keep branded ids and core types so mock and Turso
 
 E2E anchors preserved: `Ayu Lestari`, `Bima Saputra`, clock date Wednesday 8 December 2027.
 
-## Mock viewer and reset (dev only)
+## Sign-in and dev passwords (mock mode)
 
-When `KUI_DATA` is not `turso` (the default local mode):
+When `KUI_DATA` is not `turso` (the default local mode), sign in with each seed user's **username** (not the internal id) and the shared dev password.
 
-| Mechanism | What it does |
+| Setting | Purpose |
 |---|---|
-| `KUI_MOCK_VIEWER` | Env var: user id to impersonate (defaults to `admin-reza`). Examples: `admin-sari`, `v1` (Ayu Lestari). |
-| Mock dev bar | Footer on admin pages (development only): pick any seed user from the dropdown, or **Reset seed** to reload `fixtureSeed` and clear in-memory edits. Sets the `kui_mock_viewer` cookie; env still wins when the cookie is absent. |
+| `KUI_DEV_SEED_PASSWORD` | Optional override for the mock-only seed password. Never set in production. |
+| Default password | `kui-dev-seed` when the env var is unset (development and e2e only). |
 
-Volunteer ids are `v1`…`v24`; admins are `admin-reza`, `admin-sari`, `admin-dono`, `admin-mira`.
+Examples:
+
+| User | Username | Role |
+|---|---|---|
+| Reza Pratama | `reza` | admin |
+| Sari Wulandari | `sari` | admin |
+| Ayu Lestari | `ayu.lestari` | volunteer |
+| Archived volunteer (INV-S3) | `joko.santoso` | volunteer |
+
+The mock dev bar (development only) offers **Reset seed** to reload `fixtureSeed`, clear in-memory edits, and reset Better Auth's memory adapter. Use **Sign out** and sign in again to switch users.
+
+`KUI_MOCK_VIEWER` remains available only under Vitest for unit tests.
 
 ## Related analysis
 
