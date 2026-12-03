@@ -5,13 +5,14 @@ import { TaskControlLive } from "./TaskControlLive";
 
 interface TaskControlPageProps {
   readonly id: string;
+  readonly embedded?: boolean;
 }
 
-export async function TaskControlPage({ id }: TaskControlPageProps) {
+export async function TaskControlPage({ id, embedded = false }: TaskControlPageProps) {
   const loaded = await loadTaskControl(id);
   if (!loaded.ok) {
     return (
-      <main className={styles["page"]}>
+      <main className={styles["page"]} data-embedded={embedded ? "true" : undefined}>
         <ErrorState
           title="Couldn't load task control"
           body={
@@ -25,7 +26,7 @@ export async function TaskControlPage({ id }: TaskControlPageProps) {
   }
   if (loaded.value.kind === "missing") {
     return (
-      <main className={styles["page"]}>
+      <main className={styles["page"]} data-embedded={embedded ? "true" : undefined}>
         <Text as="p" variant="body-large" tone="secondary">
           That task was not found.
         </Text>
@@ -33,7 +34,7 @@ export async function TaskControlPage({ id }: TaskControlPageProps) {
     );
   }
   return (
-    <main className={styles["page"]}>
+    <main className={styles["page"]} data-embedded={embedded ? "true" : undefined}>
       <TaskControlLive
         key={`${loaded.value.view.status}-${String(loaded.value.view.points)}-${loaded.value.view.enrollments.map((row) => `${row.id}:${row.state}`).join(",")}`}
         view={loaded.value.view}

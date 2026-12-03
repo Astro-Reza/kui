@@ -4,6 +4,10 @@ test("admin finishes and confirms enrollments from the control panel @light", as
   const taskId = "t-orientation-video";
   const title = /Orientation recap video/i;
   await page.goto(`/tasks/${taskId}/control`);
+  const editFooter = page.locator("footer");
+  await expect(page.getByRole("region", { name: "Edit Task" })).toBeVisible();
+  await expect(editFooter.getByRole("button", { name: "Discard", exact: true })).toBeVisible();
+  await expect(editFooter.getByRole("button", { name: "Save", exact: true })).toBeVisible();
   await expect(page.locator("article[aria-label^='Task control']")).toBeVisible();
   await page.getByRole("button", { name: "Move to Finished" }).click();
   await expect(page.getByRole("heading", { name: "Confirm points" })).toBeVisible();
@@ -16,7 +20,7 @@ test("admin finishes and confirms enrollments from the control panel @light", as
     timeout: 15_000,
   });
 
-  const dock = page.getByRole("navigation", { name: "Open tabs" });
+  const dock = page.locator("footer").getByRole("navigation", { name: "Open tabs" });
   await expect(dock.getByRole("link", { name: title })).toHaveAttribute("href", `/tasks/${taskId}/control`);
   await dock.getByRole("button", { name: /Close Orientation recap video/ }).click();
   await expect(dock.getByRole("link", { name: title })).toHaveCount(0);

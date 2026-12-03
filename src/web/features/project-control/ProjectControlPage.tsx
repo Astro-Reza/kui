@@ -5,13 +5,14 @@ import { loadProjectControl } from "./queries";
 
 interface ProjectControlPageProps {
   readonly id: string;
+  readonly embedded?: boolean;
 }
 
-export async function ProjectControlPage({ id }: ProjectControlPageProps) {
+export async function ProjectControlPage({ id, embedded = false }: ProjectControlPageProps) {
   const loaded = await loadProjectControl(id);
   if (!loaded.ok) {
     return (
-      <main className={styles["page"]}>
+      <main className={styles["page"]} data-embedded={embedded ? "true" : undefined}>
         <ErrorState
           title="Couldn't load project control"
           body={
@@ -25,7 +26,7 @@ export async function ProjectControlPage({ id }: ProjectControlPageProps) {
   }
   if (loaded.value.kind === "missing") {
     return (
-      <main className={styles["page"]}>
+      <main className={styles["page"]} data-embedded={embedded ? "true" : undefined}>
         <Text as="p" variant="body-large" tone="secondary">
           That project was not found.
         </Text>
@@ -33,7 +34,7 @@ export async function ProjectControlPage({ id }: ProjectControlPageProps) {
     );
   }
   return (
-    <main className={styles["page"]}>
+    <main className={styles["page"]} data-embedded={embedded ? "true" : undefined}>
       <ProjectControlLive
         key={`${loaded.value.view.status}-${String(loaded.value.view.pointsTarget)}`}
         view={loaded.value.view}

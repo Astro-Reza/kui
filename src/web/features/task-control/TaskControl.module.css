@@ -4,6 +4,11 @@
   padding: var(--space-grid-8) var(--space-grid-6) var(--space-grid-10);
 }
 
+.page[data-embedded="true"] {
+  display: block;
+  padding: 0;
+}
+
 .panel {
   width: min(100%, var(--size-dialog-wide));
   display: flex;
@@ -14,6 +19,14 @@
   border-radius: var(--radius-card);
   background: var(--color-bg-surface);
   box-shadow: var(--shadow-card);
+}
+
+.page[data-embedded="true"] .panel {
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .header {
