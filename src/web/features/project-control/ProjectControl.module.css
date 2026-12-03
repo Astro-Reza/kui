@@ -1,0 +1,42 @@
+.page {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-grid-8) var(--space-grid-6) var(--space-grid-10);
+}
+
+.panel {
+  width: min(100%, var(--size-dialog-wide));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-grid-6);
+  padding: var(--space-grid-8);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-grid-2);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-grid-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-grid-3);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-grid-4);
+  align-items: flex-end;
+}

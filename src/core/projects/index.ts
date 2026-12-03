@@ -5,6 +5,7 @@ export {
   reactivateProject,
   projectStatuses,
   projectTypes,
+  setPointsTarget,
   setProjectStatus,
   takesEnrollments,
   type Project,

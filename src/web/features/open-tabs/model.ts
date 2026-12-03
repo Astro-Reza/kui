@@ -6,8 +6,8 @@ export const tabId = (tab: OpenTab): string => `${tab.kind}:${tab.refId}`;
 
 export const tabHref = (tab: OpenTab): Route =>
   tab.kind === "task"
-    ? (`/tasks?open=${encodeURIComponent(tab.refId)}` as Route)
-    : (`/projects?open=${encodeURIComponent(tab.refId)}` as Route);
+    ? (`/tasks/${encodeURIComponent(tab.refId)}/control` as Route)
+    : (`/projects/${encodeURIComponent(tab.refId)}/control` as Route);
 
 export const parseTabId = (
   id: string,
