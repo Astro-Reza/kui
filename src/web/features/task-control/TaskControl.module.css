@@ -29,52 +29,95 @@
   box-shadow: none;
 }
 
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-grid-2);
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-grid-3);
-}
-
 .section {
   display: flex;
   flex-direction: column;
   gap: var(--space-grid-4);
 }
 
-.row {
+.form {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--space-grid-4);
-  align-items: flex-end;
 }
 
-.review-list {
+.fields {
   display: flex;
   flex-direction: column;
   gap: var(--space-grid-3);
+  min-width: 0;
   margin: 0;
   padding: 0;
-  list-style: none;
+  border: none;
 }
 
-.review-item {
-  display: flex;
-  justify-content: space-between;
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-grid-2);
+}
+
+.fields > div {
+  display: grid;
+  grid-template-columns: var(--size-col-role) minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-grid-4);
-  padding: var(--space-grid-4);
-  border: var(--border-width-default) solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-raised);
+  column-gap: var(--space-grid-4);
 }
 
-.review-actions {
+.fields > div > :nth-child(3) {
+  grid-column: 2;
+}
+
+.roster {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-grid-3);
+  min-width: 0;
+}
+
+.roster-header,
+.roster-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-grid-3);
+}
+
+.roster-controls {
+  justify-content: flex-start;
+}
+
+.roster-actions,
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-grid-2);
+}
+
+.row-actions {
+  justify-content: flex-end;
+  gap: var(--space-grid-1);
+}
+
+.search {
+  width: var(--size-search-input);
+}
+
+.identity {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-grid-3);
+  min-width: 0;
+}
+
+.identity-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.points {
+  display: flex;
+  align-items: center;
   gap: var(--space-grid-3);
 }

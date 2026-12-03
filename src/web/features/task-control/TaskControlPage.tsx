@@ -1,4 +1,5 @@
 import { ErrorState, Text } from "../../design-system";
+import { TryAgain } from "./TryAgain";
 import { loadTaskControl } from "./queries";
 import styles from "./TaskControl.module.css";
 import { TaskControlLive } from "./TaskControlLive";
@@ -20,6 +21,7 @@ export async function TaskControlPage({ id, embedded = false }: TaskControlPageP
               ? "Sign in as an admin to manage this task."
               : "Something went wrong while loading. Try again."
           }
+          action={loaded.error === "unauthorized" ? undefined : <TryAgain />}
         />
       </main>
     );
@@ -36,7 +38,7 @@ export async function TaskControlPage({ id, embedded = false }: TaskControlPageP
   return (
     <main className={styles["page"]} data-embedded={embedded ? "true" : undefined}>
       <TaskControlLive
-        key={`${loaded.value.view.status}-${String(loaded.value.view.points)}-${loaded.value.view.enrollments.map((row) => `${row.id}:${row.state}`).join(",")}`}
+        key={`${loaded.value.view.status}-${loaded.value.view.backlogReason}-${String(loaded.value.view.points)}`}
         view={loaded.value.view}
       />
     </main>

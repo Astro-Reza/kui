@@ -36,3 +36,5 @@ export const parseTabId = (id: string): { readonly kind: ControlKind; readonly r
   const refId = id.slice(split + 1);
   return refId === "" ? null : { kind, refId };
 };
+
+export const editFormId = (kind: ControlKind): string => `edit-${kind}-form`;

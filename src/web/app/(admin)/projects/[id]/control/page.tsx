@@ -1,6 +1,10 @@
 import { RecordWorkspaceOpen } from "../../../../../features/open-tabs";
 import { ProjectControlPage } from "../../../../../features/project-control";
-import { EditSessionsChrome, loadEditSessionForControl } from "../../../../../features/task-control";
+import {
+  EditSessionsChrome,
+  editFormId,
+  loadEditSessionForControl,
+} from "../../../../../features/task-control";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +22,7 @@ export default async function Page({ params }: PageProps) {
     <>
       <RecordWorkspaceOpen kind="project" refId={id} />
       <EditSessionsChrome tabs={entries} activeTabId={activeTabId} title="Edit Project" kind="project">
-        <ProjectControlPage id={id} embedded />
+        <ProjectControlPage id={id} embedded formId={editFormId("project")} />
       </EditSessionsChrome>
     </>
   );
