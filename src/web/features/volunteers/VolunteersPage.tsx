@@ -23,6 +23,7 @@ export async function VolunteersPage() {
           volunteers: result.value.rows,
           topPoints: result.value.topPoints,
           today: result.value.today,
+          now: result.value.now,
         }
       : { kind: "error" },
   );

@@ -1,6 +1,7 @@
 import type {
   EnrollmentRepository,
   ProjectRepository,
+  OpenTabRepository,
   RecentViewRepository,
   SignInFailureRepository,
   SnapshotSource,
@@ -22,5 +23,6 @@ export interface Backend {
   readonly tasks: TaskRepository;
   readonly enrollments: EnrollmentRepository;
   readonly recentViews: RecentViewRepository;
+  readonly openTabs: OpenTabRepository;
   readonly signInFailures: SignInFailureRepository;
 }

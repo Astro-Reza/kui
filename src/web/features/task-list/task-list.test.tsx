@@ -66,7 +66,7 @@ const queries = (overrides: Partial<TaskListQueries> = {}): TaskListQueries => (
   ...overrides,
 });
 
-const taskHref = (id: string) => `/design-system?open=${id}` as const;
+const taskHref = (id: string) => `/tasks?open=${id}` as const;
 
 const listPanel = async (overrides: Partial<TaskListQueries> = {}, search = "") =>
   render(
@@ -138,7 +138,7 @@ test("INV-U1 a loading section is busy and shows no cards", () => {
 test("task cards show the title, due date and category and link to the task", async () => {
   await listPanel();
   const link = screen.getByRole("link", { name: /Visa letter drafts/ });
-  expect(link.getAttribute("href")).toBe("/design-system?open=t2");
+  expect(link.getAttribute("href")).toBe("/tasks?open=t2");
   expect(within(link).getByText("10 January 2027")).toBeDefined();
   expect(within(link).getByText("Administration")).toBeDefined();
 });

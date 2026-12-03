@@ -1,5 +1,6 @@
 import { AdminTaskBoard, normalizeSearch } from "../../../features/task-board";
-import { CreateTask, RecordOpenedTask } from "../../../features/task-list";
+import { RecordWorkspaceOpen } from "../../../features/open-tabs";
+import { CreateTask } from "../../../features/task-list";
 import { taskHref, taskTabs, type TaskSearchParams } from "./tabs";
 
 export const metadata = {
@@ -11,7 +12,7 @@ export default async function TaskBoardPage({ searchParams }: { readonly searchP
   const opened = normalizeSearch(open);
   return (
     <>
-      {opened !== "" && <RecordOpenedTask taskId={opened} />}
+      {opened !== "" && <RecordWorkspaceOpen kind="task" refId={opened} />}
       <AdminTaskBoard
         tabs={taskTabs}
         activeTab="kanban"

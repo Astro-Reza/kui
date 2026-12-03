@@ -267,7 +267,8 @@ describe("tasks page", () => {
 
 describe("volunteers page", () => {
   test("filters by name or email, division and position", () => {
-    const all = volunteerTable(snapshot, { query: "", division: "all", positions: [] }, today);
+    const now = "2027-12-08T02:00:00.000Z" as Instant;
+    const all = volunteerTable(snapshot, { query: "", division: "all", positions: [] }, today, now);
     expect(all.today).toBe(today);
     expect(all.topPoints).toBe(10);
     expect(all.rows.map((r) => r.name)).toEqual(["Ayu", "Bima", "Citra"]);
@@ -279,25 +280,30 @@ describe("volunteers page", () => {
     });
     expect(all.rows.find((r) => r.name === "Ayu")?.lastActiveOn).toBe("2027-12-08");
     expect(
-      volunteerTable(snapshot, { query: "U2@", division: "all", positions: [] }, today).rows.map(
+      volunteerTable(snapshot, { query: "U2@", division: "all", positions: [] }, today, now).rows.map(
         (r) => r.name,
       ),
     ).toEqual(["Bima"]);
     expect(
-      volunteerTable(snapshot, { query: "", division: "media_design", positions: [] }, today).rows,
+      volunteerTable(snapshot, { query: "", division: "media_design", positions: [] }, today, now).rows,
     ).toHaveLength(2);
     expect(
-      volunteerTable(snapshot, { query: "", division: "all", positions: ["ketua_administration"] }, today)
-        .rows,
+      volunteerTable(
+        snapshot,
+        { query: "", division: "all", positions: ["ketua_administration"] },
+        today,
+        now,
+      ).rows,
     ).toHaveLength(1);
     const idle = volunteerTable(
       { ...snapshot, enrollments: [] },
       { query: "", division: "all", positions: [] },
       today,
+      now,
     );
     expect(idle.rows[0]?.lastActiveOn).toBeNull();
     expect(
-      volunteerTable({ ...snapshot, users: [] }, { query: "", division: "all", positions: [] }, today)
+      volunteerTable({ ...snapshot, users: [] }, { query: "", division: "all", positions: [] }, today, now)
         .topPoints,
     ).toBe(0);
   });

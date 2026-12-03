@@ -16,6 +16,7 @@ import {
 import { Volunteers, type VolunteersProps } from "./Volunteers";
 
 const today = "2027-12-08";
+const now = "2027-12-08T02:30:00.000Z";
 
 const volunteer = (overrides: Partial<Volunteer> & Pick<Volunteer, "id" | "name" | "points">): Volunteer => ({
   username: overrides.id,
@@ -25,6 +26,7 @@ const volunteer = (overrides: Partial<Volunteer> & Pick<Volunteer, "id" | "name"
   position: "member",
   activeTasks: 2,
   lastActiveOn: "2027-12-08",
+  lastActiveAt: "2027-12-08T02:00:00.000Z",
   ...overrides,
 });
 
@@ -38,6 +40,7 @@ const roster: readonly Volunteer[] = [
     division: "administration",
     position: "ketua_administration",
     lastActiveOn: "2027-12-05",
+    lastActiveAt: "2027-12-05T10:00:00.000Z",
   }),
   volunteer({
     id: "aditya",
@@ -45,6 +48,7 @@ const roster: readonly Volunteer[] = [
     points: 176,
     position: "ketua_media_design",
     lastActiveOn: null,
+    lastActiveAt: null,
   }),
 ];
 
@@ -64,7 +68,7 @@ const renderPage = (load: VolunteersLoad, overrides: Partial<VolunteersProps> = 
   return props;
 };
 
-const ready: VolunteersLoad = { kind: "ready", volunteers: roster, topPoints: 212, today };
+const ready: VolunteersLoad = { kind: "ready", volunteers: roster, topPoints: 212, today, now };
 
 const panel = () => screen.getByRole("region", { name: "Volunteers" });
 
@@ -104,11 +108,12 @@ describe("volunteer model", () => {
     expect(sortByPoints(roster, "ascending")[0]?.id).toBe("salsabila");
   });
 
-  test("last active reads in days from the injected today", () => {
-    expect(lastActiveLabel("2027-12-08", today)).toBe("Today");
-    expect(lastActiveLabel("2027-12-07", today)).toBe("Yesterday");
-    expect(lastActiveLabel("2027-12-05", today)).toBe("3 days ago");
-    expect(lastActiveLabel(null, today)).toBe("Never");
+  test("last active reads in minutes and hours under a day, then days", () => {
+    const now = "2027-12-08T02:00:00.000Z";
+    expect(lastActiveLabel("2027-12-08T01:45:00.000Z", now, today)).toBe("15m ago");
+    expect(lastActiveLabel("2027-12-07T12:00:00.000Z", now, today)).toBe("14h ago");
+    expect(lastActiveLabel("2027-12-05T10:00:00.000Z", now, today)).toBe("3 days ago");
+    expect(lastActiveLabel(null, now, today)).toBe("Never");
   });
 
   test("page summary counts the rows on the page", () => {
@@ -171,7 +176,7 @@ describe("volunteers page", () => {
     const first = rows[0];
     if (first === undefined) throw new Error("no rows");
     expect(within(first).getByText("Team lead")).toBeDefined();
-    expect(within(first).getByText("Today")).toBeDefined();
+    expect(within(first).getByText("30m ago")).toBeDefined();
     expect(screen.getByText("Showing 1–4 of 4")).toBeDefined();
   });
 
@@ -216,7 +221,7 @@ describe("volunteers page", () => {
   });
 
   test("INV-U1 no volunteers shows the empty state with Add volunteer", () => {
-    renderPage({ kind: "ready", volunteers: [], topPoints: 0, today });
+    renderPage({ kind: "ready", volunteers: [], topPoints: 0, today, now });
     expect(panel().dataset["state"]).toBe("empty");
     expect(within(panel()).getByRole("button", { name: "Add volunteer" })).toBeDefined();
   });

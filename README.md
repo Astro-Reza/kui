@@ -37,6 +37,8 @@ TypeScript, Next.js (App Router) and React, CSS Modules with tokens generated fr
 
 Node.js 22 and pnpm 10. `pnpm install` also installs the git hooks. `pnpm gate` runs every required check.
 
+Local mock mode (default) uses deterministic seed data. Set `KUI_MOCK_VIEWER` to a seed user id (`admin-reza`, `v1`, …) or use the mock dev bar at the bottom of admin pages in development. See `src/web/server/adapters/mock/seed/README.md`.
+
 ## How work happens
 
 - `main` is protected by a ruleset once Phase 3 applies it. Every change goes through a pull request from a branch named `<agent>/<folder>`.

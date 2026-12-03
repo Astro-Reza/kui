@@ -115,6 +115,24 @@ export const enrollments = sqliteTable(
   ],
 );
 
+export const openTabs = sqliteTable(
+  "open_tabs",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    kind: text("kind", { enum: ["task", "project"] }).notNull(),
+    refId: text("ref_id").notNull(),
+    openedAt: text("opened_at").notNull(),
+    position: integer("position").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.kind, table.refId] }),
+    check("open_tabs_kind", oneOf("kind", ["task", "project"])),
+    check("open_tabs_position", sql`position >= 0`),
+  ],
+);
+
 export const recentViews = sqliteTable(
   "recent_views",
   {

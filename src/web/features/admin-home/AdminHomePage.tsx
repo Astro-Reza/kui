@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { AdminHomeLive } from "./AdminHomeLive";
 import {
   loadLatestProjects,
@@ -8,7 +9,12 @@ import {
 } from "./queries";
 import { toLatestProjects, toOngoingProjects, toPanelLoad, toTopPerformers, toUpcomingTasks } from "./toView";
 
-export async function AdminHomePage() {
+interface AdminHomePageProps {
+  readonly createProject?: ReactNode;
+  readonly createTask?: ReactNode;
+}
+
+export async function AdminHomePage({ createProject, createTask }: AdminHomePageProps) {
   const [now, top, ongoing, latest, general, mediaDesign, administration] = await Promise.all([
     loadNow(),
     loadTopPerformers(),
@@ -20,6 +26,8 @@ export async function AdminHomePage() {
   ]);
   return (
     <AdminHomeLive
+      createProject={createProject}
+      createTask={createTask}
       initial={{
         now: now.ok ? now.value : "",
         latestProjects: now.ok ? toPanelLoad(latest, toLatestProjects) : { status: "error" },
