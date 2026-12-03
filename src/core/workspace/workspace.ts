@@ -24,3 +24,29 @@ export const recordView = (views: readonly RecentView[], view: RecentView): Rece
   ...views.filter((v) => !(v.userId === view.userId && v.kind === view.kind && v.refId === view.refId)),
   view,
 ];
+
+const sameRef = (a: OpenTab, b: OpenTab): boolean =>
+  a.userId === b.userId && a.kind === b.kind && a.refId === b.refId;
+
+export const openTabsForUser = (tabs: readonly OpenTab[], userId: UserId): OpenTab[] =>
+  tabs.filter((tab) => tab.userId === userId).sort((a, b) => a.position - b.position);
+
+export const openTab = (tabs: readonly OpenTab[], tab: OpenTab): OpenTab[] => {
+  const others = tabs.filter((t) => !sameRef(t, tab));
+  const mine = openTabsForUser(others, tab.userId);
+  return [...others, { ...tab, position: mine.length }];
+};
+
+export const closeTab = (tabs: readonly OpenTab[], userId: UserId, ref: WorkspaceRef): OpenTab[] => {
+  const others = tabs.filter(
+    (tab) => !(tab.userId === userId && tab.kind === ref.kind && tab.refId === ref.refId),
+  );
+  const mine = openTabsForUser(
+    others.filter((tab) => tab.userId === userId),
+    userId,
+  );
+  return [
+    ...others.filter((tab) => tab.userId !== userId),
+    ...mine.map((tab, position) => ({ ...tab, position })),
+  ];
+};

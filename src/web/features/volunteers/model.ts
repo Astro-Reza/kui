@@ -24,6 +24,7 @@ export interface Volunteer {
   readonly points: number;
   readonly activeTasks: number;
   readonly lastActiveOn: string | null;
+  readonly lastActiveAt: string | null;
 }
 
 export type VolunteersLoad =
@@ -34,6 +35,7 @@ export type VolunteersLoad =
       readonly volunteers: readonly Volunteer[];
       readonly topPoints: number;
       readonly today: string;
+      readonly now: string;
     };
 
 export type DivisionFilter = "all" | VolunteerDivision;
@@ -166,10 +168,14 @@ const dayMs = 86_400_000;
 
 const epochDay = (date: string): number => Math.floor(Date.parse(`${date}T00:00:00Z`) / dayMs);
 
-export const lastActiveLabel = (lastActiveOn: string | null, today: string): string => {
-  if (lastActiveOn === null) return "Never";
-  const days = Math.max(0, epochDay(today) - epochDay(lastActiveOn));
-  if (days === 0) return "Today";
+export const lastActiveLabel = (lastActiveAt: string | null, now: string, today: string): string => {
+  if (lastActiveAt === null) return "Never";
+  const elapsed = Math.max(0, Date.parse(now) - Date.parse(lastActiveAt));
+  const minute = 60_000;
+  const hour = 60 * minute;
+  if (elapsed < hour) return `${String(Math.floor(elapsed / minute))}m ago`;
+  if (elapsed < dayMs) return `${String(Math.floor(elapsed / hour))}h ago`;
+  const days = Math.max(0, epochDay(today) - epochDay(lastActiveAt.slice(0, 10)));
   if (days === 1) return "Yesterday";
   return `${String(days)} days ago`;
 };

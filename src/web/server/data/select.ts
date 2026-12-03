@@ -20,3 +20,8 @@ export const backend = (): Promise<Backend> => {
   current ??= create();
   return current;
 };
+
+export const resetMockBackend = (): void => {
+  if (dataSource() !== "mock") return;
+  current = null;
+};

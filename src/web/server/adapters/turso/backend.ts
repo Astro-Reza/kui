@@ -3,15 +3,21 @@ import { env } from "node:process";
 import { createClient, type Client } from "@libsql/client";
 import { and, eq, inArray } from "drizzle-orm";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
-import type { Clock } from "@kui/core/shared";
+import { closeTab, openTab, type OpenTab } from "@kui/core/workspace";
+import type { Clock, UserId } from "@kui/core/shared";
 import type { Backend } from "../../data/backend";
 import { systemClock } from "../../clock";
-import { toEnrollment, toFailure, toProject, toRecentView, toTask, toUser } from "./rows";
+import { toEnrollment, toFailure, toOpenTab, toProject, toRecentView, toTask, toUser } from "./rows";
 import * as schema from "./schema";
 
 export type Database = LibSQLDatabase<typeof schema>;
 
 export const connect = (client: Client): Database => drizzle(client, { schema });
+
+const replaceUserTabs = async (db: Database, userId: UserId, tabs: readonly OpenTab[]) => {
+  await db.delete(schema.openTabs).where(eq(schema.openTabs.userId, userId));
+  if (tabs.length > 0) await db.insert(schema.openTabs).values([...tabs]);
+};
 
 export const databaseBackend = (db: Database, clock: Clock): Backend => {
   const allUsers = async () => (await db.select().from(schema.users)).map(toUser);
@@ -64,11 +70,17 @@ export const databaseBackend = (db: Database, clock: Clock): Backend => {
             await tx
               .delete(schema.recentViews)
               .where(and(eq(schema.recentViews.kind, "task"), inArray(schema.recentViews.refId, taskIds)));
+            await tx
+              .delete(schema.openTabs)
+              .where(and(eq(schema.openTabs.kind, "task"), inArray(schema.openTabs.refId, taskIds)));
             await tx.delete(schema.tasks).where(inArray(schema.tasks.id, taskIds));
           }
           await tx
             .delete(schema.recentViews)
             .where(and(eq(schema.recentViews.kind, "project"), inArray(schema.recentViews.refId, [...ids])));
+          await tx
+            .delete(schema.openTabs)
+            .where(and(eq(schema.openTabs.kind, "project"), inArray(schema.openTabs.refId, [...ids])));
           await tx.delete(schema.projects).where(inArray(schema.projects.id, [...ids]));
         });
       },
@@ -89,6 +101,9 @@ export const databaseBackend = (db: Database, clock: Clock): Backend => {
           db
             .delete(schema.recentViews)
             .where(and(eq(schema.recentViews.kind, "task"), inArray(schema.recentViews.refId, [...ids]))),
+          db
+            .delete(schema.openTabs)
+            .where(and(eq(schema.openTabs.kind, "task"), inArray(schema.openTabs.refId, [...ids]))),
           db.delete(schema.tasks).where(inArray(schema.tasks.id, [...ids])),
         ]);
       },
@@ -123,6 +138,24 @@ export const databaseBackend = (db: Database, clock: Clock): Backend => {
             target: [schema.recentViews.userId, schema.recentViews.kind, schema.recentViews.refId],
             set: { viewedAt: view.viewedAt },
           });
+      },
+    },
+    openTabs: {
+      byUser: async (id) =>
+        (await db.select().from(schema.openTabs).where(eq(schema.openTabs.userId, id)))
+          .map(toOpenTab)
+          .sort((a, b) => a.position - b.position),
+      save: async (tab) => {
+        const current = (
+          await db.select().from(schema.openTabs).where(eq(schema.openTabs.userId, tab.userId))
+        ).map(toOpenTab);
+        await replaceUserTabs(db, tab.userId, openTab(current, tab));
+      },
+      remove: async (userId, ref) => {
+        const current = (
+          await db.select().from(schema.openTabs).where(eq(schema.openTabs.userId, userId))
+        ).map(toOpenTab);
+        await replaceUserTabs(db, userId, closeTab(current, userId, ref));
       },
     },
     signInFailures: {

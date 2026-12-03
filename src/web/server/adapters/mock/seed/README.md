@@ -64,6 +64,17 @@ Do not invent SQL-only shapes. Keep branded ids and core types so mock and Turso
 
 E2E anchors preserved: `Ayu Lestari`, `Bima Saputra`, clock date Wednesday 8 December 2027.
 
+## Mock viewer and reset (dev only)
+
+When `KUI_DATA` is not `turso` (the default local mode):
+
+| Mechanism | What it does |
+|---|---|
+| `KUI_MOCK_VIEWER` | Env var: user id to impersonate (defaults to `admin-reza`). Examples: `admin-sari`, `v1` (Ayu Lestari). |
+| Mock dev bar | Footer on admin pages (development only): pick any seed user from the dropdown, or **Reset seed** to reload `fixtureSeed` and clear in-memory edits. Sets the `kui_mock_viewer` cookie; env still wins when the cookie is absent. |
+
+Volunteer ids are `v1`…`v24`; admins are `admin-reza`, `admin-sari`, `admin-dono`, `admin-mira`.
+
 ## Related analysis
 
 Project store analysis (rules, schema, admin panels, A7–A9): see the coordinator Project doc `docs/seed-analysis.md` for this seed task.

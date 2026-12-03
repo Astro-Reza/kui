@@ -12,7 +12,7 @@ import {
   type LocalDate,
 } from "@kui/core/shared";
 import { taskCategories, type Task } from "@kui/core/tasks";
-import type { RecentView } from "@kui/core/workspace";
+import type { OpenTab, RecentView } from "@kui/core/workspace";
 import { z } from "zod";
 import type * as schema from "./schema";
 
@@ -137,6 +137,23 @@ const recentViewRow = z.discriminatedUnion("kind", [
   }),
 ]);
 
+const openTabRow = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("project"),
+    refId: z.string().transform(projectId),
+    userId: z.string().transform(userId),
+    openedAt: instant,
+    position: z.number().int().nonnegative(),
+  }),
+  z.object({
+    kind: z.literal("task"),
+    refId: z.string().transform(taskId),
+    userId: z.string().transform(userId),
+    openedAt: instant,
+    position: z.number().int().nonnegative(),
+  }),
+]);
+
 const failureRow = z.object({ username: z.string(), at: instant });
 
 export const toUser = (row: typeof schema.users.$inferSelect): User => userRow.parse(row);
@@ -146,5 +163,6 @@ export const toEnrollment = (row: typeof schema.enrollments.$inferSelect): Enrol
   enrollmentRow.parse(row);
 export const toRecentView = (row: typeof schema.recentViews.$inferSelect): RecentView =>
   recentViewRow.parse(row);
+export const toOpenTab = (row: typeof schema.openTabs.$inferSelect): OpenTab => openTabRow.parse(row);
 export const toFailure = (row: typeof schema.signInFailures.$inferSelect): SignInFailure =>
   failureRow.parse(row);

@@ -4,11 +4,19 @@ import type { SignInFailure, User } from "@kui/core/people";
 import type { Project } from "@kui/core/projects";
 import type { Clock } from "@kui/core/shared";
 import type { Task } from "@kui/core/tasks";
-import { recordView, type RecentView } from "@kui/core/workspace";
+import {
+  closeTab,
+  openTab,
+  openTabsForUser,
+  recordView,
+  type OpenTab,
+  type RecentView,
+} from "@kui/core/workspace";
 import type { Backend } from "../../data/backend";
 
 export interface MemorySeed extends Snapshot {
   readonly recentViews: readonly RecentView[];
+  readonly openTabs?: readonly OpenTab[];
 }
 
 const upsert = <T extends { readonly id: string }>(items: readonly T[], item: T): T[] =>
@@ -20,6 +28,7 @@ export const memoryBackend = (seed: MemorySeed, clock: Clock): Backend => {
   let tasks: readonly Task[] = seed.tasks;
   let enrollments: readonly Enrollment[] = seed.enrollments;
   let views: readonly RecentView[] = seed.recentViews;
+  let openTabs: readonly OpenTab[] = seed.openTabs ?? [];
   let failures: readonly SignInFailure[] = [];
   let counter = 0;
   return {
@@ -56,6 +65,13 @@ export const memoryBackend = (seed: MemorySeed, clock: Clock): Backend => {
           (v) =>
             !((v.kind === "project" && gone.has(v.refId)) || (v.kind === "task" && goneTasks.has(v.refId))),
         );
+        openTabs = openTabs.filter(
+          (tab) =>
+            !(
+              (tab.kind === "project" && gone.has(tab.refId)) ||
+              (tab.kind === "task" && goneTasks.has(tab.refId))
+            ),
+        );
         return Promise.resolve();
       },
     },
@@ -72,6 +88,7 @@ export const memoryBackend = (seed: MemorySeed, clock: Clock): Backend => {
         tasks = tasks.filter((t) => !gone.has(t.id));
         enrollments = enrollments.filter((e) => !gone.has(e.taskId));
         views = views.filter((v) => !(v.kind === "task" && gone.has(v.refId)));
+        openTabs = openTabs.filter((tab) => !(tab.kind === "task" && gone.has(tab.refId)));
         return Promise.resolve();
       },
     },
@@ -88,6 +105,17 @@ export const memoryBackend = (seed: MemorySeed, clock: Clock): Backend => {
       byUser: (id) => Promise.resolve(views.filter((v) => v.userId === id)),
       save: (view) => {
         views = recordView(views, view);
+        return Promise.resolve();
+      },
+    },
+    openTabs: {
+      byUser: (id) => Promise.resolve(openTabsForUser(openTabs, id)),
+      save: (tab) => {
+        openTabs = openTab(openTabs, tab);
+        return Promise.resolve();
+      },
+      remove: (userId, ref) => {
+        openTabs = closeTab(openTabs, userId, ref);
         return Promise.resolve();
       },
     },
