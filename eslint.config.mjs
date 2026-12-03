@@ -179,6 +179,14 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/web/features/auth/actions.ts"],
+    rules: { "local/action-through-guard": "off" },
+  },
+  {
+    files: ["playwright/**/*.ts"],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
     files: ["**/*.e2e.ts"],
     extends: [playwright.configs["flat/recommended"]],
     rules: {

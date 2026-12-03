@@ -1,4 +1,4 @@
-import type { Admin, User } from "@kui/core/people";
+import type { Admin, User, Volunteer } from "@kui/core/people";
 import { err, type Result } from "@kui/core/shared";
 import type { z } from "zod";
 import { currentViewer } from "../auth/viewer";
@@ -32,5 +32,7 @@ const guarded =
   };
 
 const isAdmin = (user: User): user is Admin => user.role === "admin";
+const isVolunteer = (user: User): user is Volunteer => user.role === "volunteer";
 
 export const adminAction = guarded(isAdmin);
+export const volunteerAction = guarded(isVolunteer);

@@ -137,13 +137,13 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - Still undesigned, so not built: Sort and View options, panel "…" menus, sidebar global search results, the Reports page, Edit Profile
 
 ## 8. Open questions
-- **Q2.** Who is an admin: all BPH members and KUI staff, or only some of them?
 - **Q4.** Do performance points and ranks reset each membership period, or count from the start of membership (A3)?
 - **Q5.** Should a rejected point confirmation be possible, and does the volunteer see why?
 - **Q6.** Is the points target one number for all volunteers in a project, or set per volunteer?
 - **Q7.** What do the "vs last quarter" comparisons use when the period is 4 weeks or Year: the previous period of the same length?
 
 ## Resolved questions
+- Q2 (2026-12-03): admins are all BPH members and KUI staff; `role=admin` on the user record is the permission flag (D5).
 - Q1 (2026-11-30): Administration is its own task category, like Media & Design.
 - Q3 (2026-11-30): Preparation tasks are still open for enrollment.
 - Q8 (2026-11-30): 5 failed attempts per username in 15 minutes lock that username for 15 minutes, showing the unlock time; 20 requests per minute per IP.
@@ -154,6 +154,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - A6 (2026-11-30): division tasks are restricted to that division's volunteers; promoted from assumption to requirement.
 
 ## Changelog
+- 2026-12-03 v1.1: Q2 resolved (D5): every BPH position and KUI staff user is an admin via the `admin` role.
 - 2026-12-02 v1.0: Q10 resolved; a cancelled project can be reactivated within 30 days and is then deleted with its tasks; assumption A12 (reactivation returns the project to Planned) awaits REZA's confirmation.
 - 2026-12-02 v0.9: assumptions A10 (67% canvas scale) and A11 (design system instead of shadcn/ui).
 - 2026-12-01 v0.8: A7 and A9 approved; A8 changed so a cancelled task can be reactivated and is deleted after 30 days; Q10 opened.

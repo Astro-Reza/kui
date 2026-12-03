@@ -267,7 +267,7 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
 - **Contrast** (REZA approved 30 Nov): `text/muted` Dark was #7A7A7A (3.3:1 on `bg/canvas`) and `text/danger` was just under 4.5:1 in both modes. New primitives `neutral/350`, `red/350` and `red/650` carry the AA values in section 3 in both Figma and code. `icon/muted`, `bg/button-danger` and `icon/danger` keep their old primitives. In code, a selected table row shows muted text in `text/subtle`.
 - **User Profile notification icon**: left out of code, because notifications are out of scope for v1. The slot takes an optional action instead.
   - `overlay/scrim` for the backdrop behind dialogs. No scrim is drawn yet, because no existing token fits.
-- **Rate limit**: how many attempts are allowed, and how long is the wait? Should the wait be shown as a countdown?
+- **Rate limit** (closed, D12): five failures per username in fifteen minutes; lock for fifteen minutes after the fifth failure; show the unlock clock time in Asia/Jakarta (PRD Q8), not a live countdown.
 - **Q5**: should Reject exist, and does the volunteer see a reason? Reject is drawn but waits on this answer.
 - **Q6**: is the points target one number per project, or set per volunteer? It is drawn as one number.
 - **Still undesigned**, because the PRD has no behavior for them yet:
@@ -280,6 +280,7 @@ REZA approved these on 30 Nov 2026. They live on their own Figma page, **"Missin
   - Layouts narrower than 1920 px
 
 ## Changelog
+- 2026-12-03 v1.0: closed the sign-in rate limit open question (D12) per PRD Q8; §10.2 uses a danger alert with unlock clock time.
 - 2026-12-02 v0.9: runtime canvas scale `0.67`; shell locks to the viewport with the sidebar account profile snapped to the bottom; typography role table for page consistency; shadcn/ui left out because it conflicts with INV-D1.
 - 2026-12-01 v0.8: the Sidebar carries the admin navigation from Figma by default, and Homepage is no longer marked active on other pages.
 - 2026-12-01 v0.7: the DataTable scroll area is a keyboard-focusable region named after the table caption ("<caption> table", so it never repeats the panel name), so a table wider than its panel can be scrolled from the keyboard.
